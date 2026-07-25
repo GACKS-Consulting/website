@@ -1,8 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { CtaSection } from "@/components/ui/cta-section";
 
-const trustedByLogos = ["Computer Club", "Medally"];
+const trustedByLogos = [
+  { name: "Computer Club", src: "/computer_club_logo.svg", width: 63, height: 68 },
+  { name: "Medally", src: "/medally_logo.svg", width: 147, height: 34 },
+];
 
 const productPreviews = ["App screenshot", "Dashboard screenshot", "App screenshot"];
 
@@ -10,22 +14,18 @@ const services = [
   {
     number: "01",
     title: "Website Development",
-    placeholder: "Website screenshot",
   },
   {
     number: "02",
     title: "Business Software",
-    placeholder: "Dashboard screenshot",
   },
   {
     number: "03",
     title: "Mobile Applications",
-    placeholder: "Mobile app screenshot",
   },
   {
     number: "04",
     title: "Design & Branding",
-    placeholder: "Design system preview",
   },
 ];
 
@@ -66,12 +66,15 @@ export function HomeView() {
         <p className="text-center text-xs font-medium tracking-wide text-gray-400 uppercase">
           Trusted by
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-10">
-          {trustedByLogos.map((name) => (
-            <ImagePlaceholder
-              key={name}
-              label={name}
-              className="h-10 w-36 rounded-lg border border-dashed border-gray-300 bg-gray-50"
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-12">
+          {trustedByLogos.map((logo) => (
+            <Image
+              key={logo.name}
+              src={logo.src}
+              alt={logo.name}
+              width={logo.width}
+              height={logo.height}
+              className="h-10 w-auto opacity-60"
             />
           ))}
         </div>
@@ -116,20 +119,69 @@ export function HomeView() {
                 key={service.number}
                 className={
                   index !== 0
-                    ? "flex flex-col bg-[#FBFBFA] px-6 pt-6 lg:border-l lg:border-gray-200"
-                    : "flex flex-col bg-[#FBFBFA] px-6 pt-6"
+                    ? "flex flex-col bg-[#FBFBFA] pt-6 lg:border-l lg:border-gray-200"
+                    : "flex flex-col bg-[#FBFBFA] pt-6"
                 }
               >
-                <p className="text-sm font-normal text-gray-400">
-                  {service.number}
-                </p>
-                <h3 className="mt-3 text-xl font-semibold text-gray-900">
-                  {service.title}
-                </h3>
-                <ImagePlaceholder
-                  label={service.placeholder}
-                  className="mt-8 aspect-[3/4] w-full bg-[#F1EFEC]"
-                />
+                <div className="px-6">
+                  <p className="text-sm font-normal text-gray-400">
+                    {service.number}
+                  </p>
+                  <h3 className="mt-3 text-xl font-semibold text-gray-900">
+                    {service.title}
+                  </h3>
+                </div>
+
+                <div className="relative mt-8 h-72 w-full overflow-hidden">
+                  {service.number === "01" ? (
+                    <>
+                      <Image
+                        src="/01_web_dev_1.svg"
+                        alt="Website development preview"
+                        width={265}
+                        height={274}
+                        className="absolute bottom-0 right-2 w-[70%] max-w-none rotate-3"
+                      />
+                      <Image
+                        src="/01_web_dev_2.svg"
+                        alt="Website development preview"
+                        width={342}
+                        height={264}
+                        className="absolute bottom-0 left-2 w-[75%] max-w-none -rotate-3"
+                      />
+                    </>
+                  ) : null}
+
+                  {service.number === "02" ? (
+                    <Image
+                      src="/02_business_software.svg"
+                      alt="Business software preview"
+                      width={328}
+                      height={268}
+                      className="absolute bottom-0 left-1/2 w-[90%] max-w-none -translate-x-1/2"
+                    />
+                  ) : null}
+
+                  {service.number === "03" ? (
+                    <Image
+                      src="/03_mobile_apps.svg"
+                      alt="Mobile applications preview"
+                      width={359}
+                      height={336}
+                      className="absolute bottom-0 left-1/2 w-[80%] max-w-none -translate-x-1/2"
+                    />
+                  ) : null}
+
+                  {service.number === "04" ? (
+                    <Image
+                      src="/04_design_brand.svg"
+                      alt="Design and branding preview"
+                      width={289}
+                      height={267}
+                      className="absolute bottom-0 left-1/2 w-[85%] max-w-none -translate-x-1/2"
+                    />
+                  ) : null}
+                </div>
               </div>
             ))}
           </div>

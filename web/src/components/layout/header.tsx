@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navLinks } from "@/lib/navigation";
-import { ImagePlaceholder } from "@/components/ui/image-placeholder";
+import { Logo } from "@/components/ui/logo";
 
 export function Header() {
   const pathname = usePathname();
@@ -14,15 +14,7 @@ export function Header() {
   return (
     <header className="border-b border-gray-200">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-        <Link href="/" className="flex items-center gap-2">
-          <ImagePlaceholder
-            label=""
-            className="h-7 w-7 rounded-md border border-dashed border-gray-300 bg-gray-50"
-          />
-          <span className="text-lg font-bold tracking-tight text-gray-900">
-            GACKS
-          </span>
-        </Link>
+        <Logo iconSize={28} />
 
         <div className="flex items-center gap-6">
           <nav>

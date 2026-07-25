@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ImagePlaceholder } from "@/components/ui/image-placeholder";
+import { Logo } from "@/components/ui/logo";
 
 const socialLinks = [
   { label: "Facebook", href: "#", icon: FacebookIcon },
@@ -14,15 +13,10 @@ export function Footer() {
     <footer className="border-t border-gray-200">
       <div className="mx-auto max-w-6xl px-6 py-14">
         <div className="flex flex-col gap-10 sm:flex-row sm:items-start sm:justify-between">
-          <Link href="/" className="flex items-center gap-3">
-            <ImagePlaceholder
-              label=""
-              className="h-11 w-11 rounded-md border border-dashed border-gray-300 bg-gray-50"
-            />
-            <span className="text-2xl font-bold tracking-tight text-gray-900">
-              GACKS
-            </span>
-          </Link>
+          <Logo
+            iconSize={44}
+            textClassName="text-2xl font-bold tracking-tight text-gray-900"
+          />
 
           <div className="flex flex-col gap-3 text-gray-900 sm:items-end sm:text-right">
             <p className="font-bold">A Mauritian Company</p>
