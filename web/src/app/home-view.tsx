@@ -1,9 +1,33 @@
 import Link from "next/link";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
+import { CtaSection } from "@/components/ui/cta-section";
 
 const trustedByLogos = ["Computer Club", "Medally"];
 
 const productPreviews = ["App screenshot", "Dashboard screenshot", "App screenshot"];
+
+const services = [
+  {
+    number: "01",
+    title: "Website Development",
+    placeholder: "Website screenshot",
+  },
+  {
+    number: "02",
+    title: "Business Software",
+    placeholder: "Dashboard screenshot",
+  },
+  {
+    number: "03",
+    title: "Mobile Applications",
+    placeholder: "Mobile app screenshot",
+  },
+  {
+    number: "04",
+    title: "Design & Branding",
+    placeholder: "Design system preview",
+  },
+];
 
 export function HomeView() {
   return (
@@ -44,7 +68,11 @@ export function HomeView() {
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-10">
           {trustedByLogos.map((name) => (
-            <ImagePlaceholder key={name} label={name} className="h-10 w-36" />
+            <ImagePlaceholder
+              key={name}
+              label={name}
+              className="h-10 w-36 rounded-lg border border-dashed border-gray-300 bg-gray-50"
+            />
           ))}
         </div>
       </section>
@@ -55,11 +83,89 @@ export function HomeView() {
             <ImagePlaceholder
               key={`${label}-${index}`}
               label={label}
-              className="aspect-video w-full sm:aspect-[3/4]"
+              className="aspect-video w-full rounded-lg border border-dashed border-gray-300 bg-gray-50 sm:aspect-[3/4]"
             />
           ))}
         </div>
       </section>
+
+      <section className="border-t border-gray-200 bg-white">
+        <div className="mx-auto max-w-6xl px-6 pt-20">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-medium tracking-wide text-gray-400 uppercase">
+                -Services
+              </p>
+              <h2 className="mt-2 text-3xl font-semibold text-gray-900 sm:text-4xl">
+                Providing you with all
+                <br />
+                your digital needs
+              </h2>
+            </div>
+            <p className="max-w-xs text-sm text-gray-500 sm:text-right">
+              Our team contains a lot of experience people to bla bla bla bla
+              do a lot of the the things you may need.
+            </p>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-16 max-w-6xl border-t border-gray-200 px-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+            {services.map((service, index) => (
+              <div
+                key={service.number}
+                className={
+                  index !== 0
+                    ? "flex flex-col bg-[#FBFBFA] px-6 pt-6 lg:border-l lg:border-gray-200"
+                    : "flex flex-col bg-[#FBFBFA] px-6 pt-6"
+                }
+              >
+                <p className="text-sm font-normal text-gray-400">
+                  {service.number}
+                </p>
+                <h3 className="mt-3 text-xl font-semibold text-gray-900">
+                  {service.title}
+                </h3>
+                <ImagePlaceholder
+                  label={service.placeholder}
+                  className="mt-8 aspect-[3/4] w-full bg-[#F1EFEC]"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 py-24">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-gray-400 uppercase">
+              -Featured Product
+            </p>
+            <h2 className="mt-4 text-3xl font-semibold text-gray-900 sm:text-4xl">
+              Digitize your business with a full stack solution
+            </h2>
+            <p className="mt-6 max-w-sm text-sm text-gray-500">
+              This software provide you a website for your customers which
+              fully connects to your Backoffice for you to work
+            </p>
+            <Link
+              href="/products"
+              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gray-900 px-5 py-3 text-sm font-medium text-white hover:bg-gray-700"
+            >
+              View Product
+              <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+
+          <ImagePlaceholder
+            label="Featured product screenshot"
+            className="aspect-[4/3] w-full bg-[#ECECEC]"
+          />
+        </div>
+      </section>
+
+      <CtaSection />
     </div>
   );
 }
