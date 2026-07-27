@@ -32,69 +32,60 @@ const services = [
 export function HomeView() {
   return (
     <div>
-      <section className="mx-auto max-w-5xl px-6 pt-20 pb-6 text-center">
-        <h1 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
-          Grow your <span className="text-blue-600">business</span> with
-        </h1>
-        <p className="mt-1 font-serif text-4xl italic text-gray-900 sm:text-5xl">
-          High Quality Software
-        </p>
+      <section className="flex min-h-screen w-full flex-col items-center justify-center px-6 py-16 text-center">
+        <div className="mx-auto max-w-5xl">
+          <h1 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+            Grow your <span className="text-blue-600">business</span> with
+          </h1>
+          <p className="mt-1 font-serif text-4xl italic text-gray-900 sm:text-5xl">
+            High Quality Software
+          </p>
 
-        <p className="mx-auto mt-6 max-w-2xl text-gray-500">
-          GACKS is a group of developers based in Mauritius dedicated to
-          improving your business operations and helping you scale to more
-          customers with affordable software solutions.
-        </p>
+          <p className="mx-auto mt-6 max-w-2xl text-gray-500">
+            GACKS is a group of developers based in Mauritius dedicated to
+            improving your business operations and helping you scale to more
+            customers with affordable software solutions.
+          </p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <Link
-            href="/contact"
-            className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
-          >
-            Get in Touch
-          </Link>
-          <Link
-            href="/portfolio"
-            className="rounded-lg border border-gray-900 px-6 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50"
-          >
-            View our works
-          </Link>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/contact"
+              className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+            >
+              Get in Touch
+            </Link>
+            <Link
+              href="/portfolio"
+              className="rounded-lg border border-gray-900 px-6 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50"
+            >
+              View our works
+            </Link>
+          </div>
+
+          <div className="mt-16">
+            <p className="text-center text-xs font-medium tracking-wide text-gray-400 uppercase">
+              Trusted by
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-12">
+              {trustedByLogos.map((logo) => (
+                <Image
+                  key={logo.name}
+                  src={logo.src}
+                  alt={logo.name}
+                  width={logo.width}
+                  height={logo.height}
+                  className="h-10 w-auto opacity-60"
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-6 py-12">
-        <p className="text-center text-xs font-medium tracking-wide text-gray-400 uppercase">
-          Trusted by
-        </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-12">
-          {trustedByLogos.map((logo) => (
-            <Image
-              key={logo.name}
-              src={logo.src}
-              alt={logo.name}
-              width={logo.width}
-              height={logo.height}
-              className="h-10 w-auto opacity-60"
-            />
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 pb-20">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-          {productPreviews.map((label, index) => (
-            <ImagePlaceholder
-              key={`${label}-${index}`}
-              label={label}
-              className="aspect-video w-full rounded-lg border border-dashed border-gray-300 bg-gray-50 sm:aspect-[3/4]"
-            />
-          ))}
-        </div>
-      </section>
-
-      <section className="border-t border-gray-200 bg-white">
-        <div className="mx-auto max-w-6xl px-6 pt-20">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <section className="flex min-h-screen w-full items-center border-t border-gray-200 bg-white py-16">
+        <div className="w-full">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-medium tracking-wide text-gray-400 uppercase">
                 -Services
@@ -184,12 +175,13 @@ export function HomeView() {
                 </div>
               </div>
             ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-24">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <section className="flex min-h-screen w-full items-center py-16">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="text-xs font-semibold tracking-wide text-gray-400 uppercase">
               -Featured Product
