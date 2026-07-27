@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree, Geist } from "next/font/google";
+import { Figtree, Geist, Instrument_Serif } from "next/font/google";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import "./globals.css";
@@ -14,6 +14,13 @@ const geist = Geist({
   variable: "--font-geist",
 });
 
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+});
+
 export const metadata: Metadata = {
   title: "Gacks Consulting",
   description: "Gacks Consulting company website",
@@ -25,7 +32,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${figtree.variable} ${geist.variable}`}>
+    <html
+      lang="en"
+      className={`${figtree.variable} ${geist.variable} ${instrumentSerif.variable}`}
+    >
       <body className="relative flex min-h-screen flex-col font-sans antialiased">
         <Header />
         <main className="flex-1">{children}</main>

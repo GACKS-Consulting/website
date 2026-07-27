@@ -38,7 +38,7 @@ export function Footer() {
                 <a
                   href={href}
                   aria-label={label}
-                  className="text-gray-900 hover:text-gray-600"
+                  className="text-gray-900 transition-colors duration-150 ease-out hover:text-gray-600"
                 >
                   <Icon />
                 </a>

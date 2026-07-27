@@ -1,5 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
+import { fadeUp, fadeUpStagger } from "@/lib/motion";
+import { Reveal, RevealItem } from "@/components/ui/reveal";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { CtaSection } from "@/components/ui/cta-section";
 
@@ -33,36 +38,52 @@ export function HomeView() {
   return (
     <div>
       <section className="flex min-h-screen w-full flex-col items-center justify-center px-6 py-16 text-center">
-        <div className="mx-auto max-w-5xl">
-          <h1 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+        <motion.div
+          className="mx-auto max-w-5xl"
+          variants={fadeUpStagger}
+          initial="hidden"
+          animate="visible"
+        >
+          <motion.h1
+            className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl"
+            variants={fadeUp}
+          >
             Grow your <span className="text-blue-600">business</span> with
-          </h1>
-          <p className="mt-1 font-serif text-4xl italic text-gray-900 sm:text-5xl">
-            High Quality Software
-          </p>
+          </motion.h1>
+          <motion.div variants={fadeUp}>
+            <p className="mt-1 font-serif text-4xl italic text-gray-900 sm:text-5xl">
+              High Quality Software
+            </p>
 
-          <p className="mx-auto mt-6 max-w-2xl text-gray-500">
-            GACKS is a group of developers based in Mauritius dedicated to
-            improving your business operations and helping you scale to more
-            customers with affordable software solutions.
-          </p>
+            <p className="mx-auto mt-6 max-w-2xl text-gray-500">
+              GACKS is a group of developers based in Mauritius dedicated to
+              improving your business operations and helping you scale to more
+              customers with affordable software solutions.
+            </p>
+          </motion.div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <motion.div
+            className="mt-8 flex flex-wrap items-center justify-center gap-4"
+            variants={fadeUp}
+          >
             <Link
               href="/contact"
-              className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+              className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition duration-150 ease-out hover:bg-blue-700 active:scale-[0.97]"
             >
               Get in Touch
             </Link>
             <Link
               href="/portfolio"
-              className="rounded-lg border border-gray-900 px-6 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50"
+              className="rounded-lg border border-gray-900 px-6 py-3 text-sm font-medium text-gray-900 transition duration-150 ease-out hover:bg-gray-50 active:scale-[0.97]"
             >
               View our works
             </Link>
-          </div>
+          </motion.div>
 
-          <div className="mt-16 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
+          <motion.div
+            className="mt-16 flex flex-wrap items-center justify-center gap-x-12 gap-y-6"
+            variants={fadeUp}
+          >
             <p className="text-xs font-medium tracking-wide text-gray-400 uppercase">
               Trusted by
             </p>
@@ -78,8 +99,8 @@ export function HomeView() {
                 />
               ))}
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </section>
 
       <section className="flex min-h-screen w-full items-center border-t border-gray-200 bg-white py-16">
@@ -88,7 +109,7 @@ export function HomeView() {
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-medium tracking-wide text-gray-400 uppercase">
-                -Services
+                Services
               </p>
               <h2 className="mt-2 text-3xl font-semibold text-gray-900 sm:text-4xl">
                 Providing you with all
@@ -104,9 +125,9 @@ export function HomeView() {
         </div>
 
         <div className="mx-auto mt-16 max-w-6xl border-t border-gray-200 px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          <Reveal stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             {services.map((service, index) => (
-              <div
+              <RevealItem
                 key={service.number}
                 className={
                   index !== 0
@@ -173,9 +194,9 @@ export function HomeView() {
                     />
                   ) : null}
                 </div>
-              </div>
+              </RevealItem>
             ))}
-            </div>
+          </Reveal>
           </div>
         </div>
       </section>
@@ -184,7 +205,7 @@ export function HomeView() {
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="text-xs font-semibold tracking-wide text-gray-400 uppercase">
-              -Featured Product
+              Featured Product
             </p>
             <h2 className="mt-4 text-3xl font-semibold text-gray-900 sm:text-4xl">
               Digitize your business with a full stack solution
@@ -195,7 +216,7 @@ export function HomeView() {
             </p>
             <Link
               href="/products"
-              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gray-900 px-5 py-3 text-sm font-medium text-white hover:bg-gray-700"
+              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gray-900 px-5 py-3 text-sm font-medium text-white transition duration-150 ease-out hover:bg-gray-700 active:scale-[0.97]"
             >
               View Product
               <span aria-hidden="true">↗</span>

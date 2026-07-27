@@ -26,7 +26,7 @@ export function CtaSection() {
             </p>
             <Link
               href="/contact"
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-5 py-3 font-geist text-[clamp(0.875rem,0.8rem+0.25vw,1rem)] font-semibold text-gray-900 hover:bg-yellow-300"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-5 py-3 font-geist text-[clamp(0.875rem,0.8rem+0.25vw,1rem)] font-semibold text-gray-900 transition duration-150 ease-out hover:bg-yellow-300 active:scale-[0.97]"
             >
               Start a Project
               <span aria-hidden="true">↗</span>

@@ -1,13 +1,14 @@
 export type NavLink = {
   href: string;
   label: string;
+  hasDropdown?: boolean;
 };
 
 export const navLinks: NavLink[] = [
-  { href: "/", label: "Home" },
-  { href: "/products", label: "Products" },
-  { href: "/services", label: "Services" },
+  { href: "/design", label: "Design", hasDropdown: true },
+  { href: "/software", label: "Software" },
+  { href: "/websites", label: "Websites" },
   { href: "/portfolio", label: "Portfolio" },
-  { href: "/about", label: "About" },
+  { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact Us" },
 ];

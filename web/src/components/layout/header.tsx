@@ -1,24 +1,60 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { navLinks } from "@/lib/navigation";
 import { Logo } from "@/components/ui/logo";
+import { easeOut } from "@/lib/motion";
 
 export function Header() {
   const pathname = usePathname();
-  const primaryLinks = navLinks.filter(
-    (link) => link.href !== "/" && link.href !== "/contact",
-  );
+  const reduceMotion = useReducedMotion();
+  const [scrolled, setScrolled] = useState(false);
+
+  const primaryLinks = navLinks.filter((link) => link.href !== "/contact");
+
+  // Light-on-dark only while over a dark full-bleed hero at the top of the page
+  // (e.g. /about). Once scrolled, the white surface fades in and text reverts.
+  const lightOnDark = pathname === "/about" && !scrolled;
+
+  // Toggle the sticky "surface" once the page has moved off the very top.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="absolute top-0 right-0 left-0 z-50">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-        <Logo iconSize={28} />
+    <motion.header
+      // First-paint delight: the bar drops in once. Movement is skipped when
+      // the user prefers reduced motion (opacity-only fallback).
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: easeOut }}
+      data-scrolled={scrolled}
+      className="group fixed inset-x-0 top-0 z-50"
+    >
+      {/* Surface: blurred white bar + hairline + soft shadow. It only exists
+          once scrolled, and fades via opacity alone (GPU-friendly, no layout). */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 border-b border-gray-200/70 bg-white/80 opacity-0 shadow-[0_1px_0_rgba(17,17,17,0.04),0_10px_30px_-18px_rgba(17,17,17,0.25)] backdrop-blur-md transition-opacity duration-250 ease-out group-data-[scrolled=true]:opacity-100"
+      />
 
-        <div className="flex items-center gap-6">
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between px-6 py-4 transition-[padding] duration-250 ease-out group-data-[scrolled=true]:py-2.5">
+        <Logo
+          iconSize={30}
+          textClassName={`text-xl font-bold tracking-[-0.02em] transition-colors duration-200 ease-out ${
+            lightOnDark ? "text-white" : "text-gray-950"
+          }`}
+        />
+
+        <div className="flex items-center gap-7">
           <nav>
-            <ul className="flex flex-wrap items-center gap-6 text-sm">
+            <ul className="flex flex-wrap items-center gap-7 font-geist text-[15px] font-semibold tracking-[-0.01em]">
               {primaryLinks.map((link) => {
                 const isActive = pathname === link.href;
 
@@ -26,13 +62,32 @@ export function Header() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className={
+                      aria-current={isActive ? "page" : undefined}
+                      className={`flex items-center gap-1 transition-colors duration-150 ease-out ${
                         isActive
-                          ? "font-medium text-gray-900"
-                          : "text-gray-500 hover:text-gray-900"
-                      }
+                          ? lightOnDark
+                            ? "text-white"
+                            : "text-gray-950"
+                          : lightOnDark
+                            ? "text-white/75 hover:text-white"
+                            : "text-gray-700 hover:text-gray-950"
+                      }`}
                     >
                       {link.label}
+                      {link.hasDropdown ? (
+                        <svg
+                          aria-hidden
+                          viewBox="0 0 24 24"
+                          className="size-4 text-current"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      ) : null}
                     </Link>
                   </li>
                 );
@@ -42,12 +97,16 @@ export function Header() {
 
           <Link
             href="/contact"
-            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+            className={`rounded-lg px-5 py-2.5 font-geist text-[15px] font-semibold tracking-[-0.01em] transition duration-150 ease-out active:scale-[0.97] ${
+              lightOnDark
+                ? "bg-white text-gray-950 hover:bg-gray-100"
+                : "bg-gray-950 text-white hover:bg-gray-800"
+            }`}
           >
-            Get in Touch
+            Contact Us
           </Link>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }

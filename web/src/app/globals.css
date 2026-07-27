@@ -3,4 +3,25 @@
 @theme {
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-geist: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+
+  /* Strong ease-out, matches the JS curve in src/lib/motion.ts (easeOut) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Continuous horizontal marquee (industries band on /software). The track holds
+   two copies of the list, so shifting by -50% loops seamlessly. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none !important;
+  }
 }
