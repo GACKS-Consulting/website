@@ -12,7 +12,7 @@ export function Header() {
   );
 
   return (
-    <header className="border-b border-gray-200">
+    <header className="absolute top-0 right-0 left-0 z-50">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
         <Logo iconSize={28} />
 

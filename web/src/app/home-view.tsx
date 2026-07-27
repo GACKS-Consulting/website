@@ -62,11 +62,11 @@ export function HomeView() {
             </Link>
           </div>
 
-          <div className="mt-16">
-            <p className="text-center text-xs font-medium tracking-wide text-gray-400 uppercase">
+          <div className="mt-16 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
+            <p className="text-xs font-medium tracking-wide text-gray-400 uppercase">
               Trusted by
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-12">
+            <div className="flex flex-wrap items-center justify-center gap-12">
               {trustedByLogos.map((logo) => (
                 <Image
                   key={logo.name}
