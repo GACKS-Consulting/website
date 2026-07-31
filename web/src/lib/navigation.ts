@@ -6,7 +6,7 @@ export type NavLink = {
 
 export const navLinks: NavLink[] = [
   { href: "/design", label: "Design", hasDropdown: true },
-  { href: "/software", label: "Software" },
+  { href: "/software", label: "Software", hasDropdown: true },
   { href: "/websites", label: "Websites" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/about", label: "About Us" },

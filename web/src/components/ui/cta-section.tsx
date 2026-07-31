@@ -17,16 +17,16 @@ export function CtaSection() {
 
         <div className="relative z-10 px-8 py-8 sm:px-14 sm:py-10">
           <div className="max-w-md">
-            <h2 className="font-sans text-[clamp(1.625rem,1rem+2vw,2.625rem)] leading-[1.1] font-medium text-white">
+            <h2 className="max-w-[479px] font-sans text-[clamp(1.75rem,3.33vw,3rem)] leading-[0.9] font-medium tracking-[-0.05em] text-white">
               Have an idea? Let&apos;s make it real.
             </h2>
-            <p className="mt-4 max-w-[280px] font-geist text-[clamp(0.875rem,0.8rem+0.25vw,1rem)] leading-relaxed font-medium text-white/90">
+            <p className="mt-6 max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed font-medium tracking-[-0.03em] text-white/98">
               Contact us and let&apos;s get started on your project in a
               matter of days.
             </p>
             <Link
               href="/contact"
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-5 py-3 font-geist text-[clamp(0.875rem,0.8rem+0.25vw,1rem)] font-semibold text-gray-900 transition duration-150 ease-out hover:bg-yellow-300 active:scale-[0.97]"
+              className="mt-8 inline-flex items-center gap-1 rounded-lg bg-[#FFE733] px-[18px] py-3 font-geist text-[clamp(1rem,1.25vw,1.125rem)] font-semibold tracking-[-0.05em] text-[#111] transition duration-150 ease-out hover:bg-[#ffef70] active:scale-[0.97]"
             >
               Start a Project
               <span aria-hidden="true">↗</span>

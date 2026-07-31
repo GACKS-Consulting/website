@@ -64,7 +64,7 @@ export function CountryCodeSelect({
           className="flex h-full items-center gap-2 rounded-lg border border-[#cfd3d4] px-3.5 py-2 transition-colors duration-150 ease-out hover:border-[#abafb1] focus:border-gray-900 focus:outline-none"
         >
           <Flag country={selected} />
-          <span className="text-sm text-[#5e6366]">{selected.dial}</span>
+          <span className="text-sm text-[#111]">{selected.dial}</span>
           <ChevronDownIcon open={open} />
         </button>
 
