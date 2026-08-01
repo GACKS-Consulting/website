@@ -91,7 +91,7 @@ export function Footer() {
 
         <p
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[2.6vw] left-[26.1%] font-sans text-[13.5vw] leading-none font-bold text-white select-none"
+          className="pointer-events-none absolute right-[1.8vw] -bottom-[4.2vw] font-sans text-[13.5vw] leading-none font-bold whitespace-nowrap text-white select-none"
         >
           GACKS
         </p>

@@ -6,26 +6,55 @@ import { fadeUp, fadeUpStagger } from "@/lib/motion";
 import { GetInTouchButton } from "@/components/ui/get-in-touch-button";
 import { ViewOurWorksButton } from "@/components/ui/view-our-works-button";
 import { HeroScreens } from "@/components/home/hero-screens";
-import { HeroPixelField } from "@/components/home/hero-pixel-field";
+import PixelBlast from "@/components/PixelBlast";
 
 // The Figma hero is a 1440×900 frame (Home Final → Hero, 82:14404): centred
 // copy over a band of product screens that bleeds off both edges and is cut by
 // the bottom of the section. See HeroScreens for the band's geometry.
 //
-// Behind all of it, HeroPixelField paints the drifting pixel field. It sits at
-// -z-10 inside this section's own stacking context (hence `isolate`), so it's
-// above the white background and below every bit of copy. The headline is
-// handed to it as the focus line, so the field's bright band gathers behind the
-// title rather than at the section's own centre.
+// Behind all of it, PixelBlast paints an interactive WebGL pixel field. It sits
+// at -z-10 inside this section's own stacking context (hence `isolate`), above
+// the white background and below every bit of copy.
 
 export function HomeHero() {
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   return (
     <section className="relative isolate overflow-hidden bg-white">
-      <HeroPixelField
-        focusRef={titleRef}
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to right, black 0%, black 24%, transparent 45%, transparent 55%, black 76%, black 100%)",
+          maskImage:
+            "linear-gradient(to right, black 0%, black 24%, transparent 45%, transparent 55%, black 76%, black 100%)",
+        }}
+      >
+        <PixelBlast
+          variant="square"
+          pixelSize={4}
+          colors={["#1B46F4", "#FACC15", "#0A090B"]}
+          patternScale={5}
+          patternDensity={0.42}
+          enableRipples={false}
+          speed={0.5}
+          transparent
+          edgeFade={0.1}
+          className="h-full w-full"
+        />
+      </div>
+
+      {/* Keep the complete copy column pristine. This opaque centre layer sits
+          above PixelBlast but below all hero content, with soft edges so the
+          side fields fade naturally instead of ending on a hard vertical line. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 left-1/2 z-[-5] w-[min(1120px,82vw)] -translate-x-1/2"
+        style={{
+          background:
+            "linear-gradient(to right, transparent 0%, white 12%, white 88%, transparent 100%)",
+        }}
       />
 
       {/* The pixel field runs the full height of the section, which would put
