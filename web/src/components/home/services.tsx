@@ -1,24 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
 import Image from "next/image";
-import { motion, type Variants } from "framer-motion";
-import { Reveal, RevealItem } from "@/components/ui/reveal";
-import { easeOut } from "@/lib/motion";
+import {
+  ServicesSection,
+  type ServiceCard,
+} from "@/components/ui/services-section";
 
-// Four 360×458 cards sit edge-to-edge across the 1440 artboard (4 × 360 =
-// 1440), so the row is full-bleed rather than living inside the 1312 content
-// column. Each card keeps that aspect ratio and its artwork is placed as a
-// percentage of the card box — that is what makes the screenshots overflow and
-// clip exactly as they do in Figma.
-
-type Service = {
-  number: string;
-  title: ReactNode;
-  art: ReactNode;
-};
-
-const services: Service[] = [
+const services: ServiceCard[] = [
   {
     number: "01",
     title: "Website Development",
@@ -99,84 +87,13 @@ const services: Service[] = [
   },
 ];
 
-// Hover: the card flips to brand blue and the artwork lifts, tilts and grows a
-// touch — the movement is what sells it, the colour alone reads as a flat swap.
-const cardHover: Variants = {
-  rest: { backgroundColor: "#FBFBFA", borderColor: "#E3E4E4" },
-  hover: { backgroundColor: "#1B46F4", borderColor: "#1B46F4" },
-};
-
-const artHover: Variants = {
-  rest: { y: 0, rotate: 0, scale: 1 },
-  hover: { y: -22, rotate: -1.5, scale: 1.03 },
-};
-
-const hoverTransition = { duration: 0.45, ease: easeOut };
-
 export function Services() {
   return (
-    <section className="bg-white py-24 lg:py-32">
-      <Reveal className="mx-auto max-w-[1440px] px-6 lg:px-16">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="font-sans text-sm font-bold tracking-[0.1em] text-[#111]/45 uppercase">
-              -Services
-            </p>
-            <h2 className="mt-3 max-w-[421px] font-sans text-[clamp(2rem,3.33vw,3rem)] leading-[1.05] font-medium tracking-[-0.05em] text-[#111]">
-              Providing you with all your digital needs
-            </h2>
-          </div>
-          <p className="max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.03em] text-[#111]/50 lg:text-right">
-            Our team contains a lot of experience people to bla bla bla bla do a
-            lot of the the things you may need.
-          </p>
-        </div>
-      </Reveal>
-
-      <Reveal
-        stagger
-        className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-      >
-        {services.map((service) => (
-          <RevealItem key={service.number} className="aspect-[360/458]">
-            <motion.div
-              initial="rest"
-              animate="rest"
-              whileHover="hover"
-              variants={cardHover}
-              transition={hoverTransition}
-              className="group relative h-full w-full overflow-hidden border"
-            >
-              <div className="relative z-10 flex items-start justify-between px-[8.6%] pt-[7.2%]">
-                <div>
-                  <p className="font-sans text-[clamp(1.125rem,1.39vw,1.25rem)] leading-[0.795] font-bold tracking-[-0.04em] text-[#111] transition-colors duration-300 ease-out group-hover:text-white">
-                    {service.number}
-                  </p>
-                  <h3 className="mt-[4.8%] font-sans text-[clamp(1.5rem,2.22vw,2rem)] leading-[0.937] font-medium tracking-[-0.04em] text-[#111] transition-colors duration-300 ease-out group-hover:text-white">
-                    {service.title}
-                  </h3>
-                </div>
-                <span
-                  aria-hidden="true"
-                  className="translate-x-1 -translate-y-1 text-lg text-white opacity-0 transition duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
-                >
-                  ↗
-                </span>
-              </div>
-
-              {/* inset-0 so the artwork keeps resolving its percentages against
-                  the card box — the wrapper only exists to carry the transform. */}
-              <motion.div
-                variants={artHover}
-                transition={hoverTransition}
-                className="absolute inset-0"
-              >
-                {service.art}
-              </motion.div>
-            </motion.div>
-          </RevealItem>
-        ))}
-      </Reveal>
-    </section>
+    <ServicesSection
+      eyebrow="-Services"
+      heading="Providing you with all your digital needs"
+      description="Our team contains a lot of experience people to bla bla bla bla do a lot of the the things you may need."
+      services={services}
+    />
   );
 }

@@ -1,0 +1,122 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { motion, type Variants } from "framer-motion";
+import { Reveal, RevealItem } from "@/components/ui/reveal";
+import { easeOut } from "@/lib/motion";
+
+// Four 360×458 cards sit edge-to-edge across the 1440 artboard (4 × 360 =
+// 1440), so the row is full-bleed rather than living inside the 1312 content
+// column. Each card keeps that aspect ratio and its artwork is placed as a
+// percentage of the card box — that is what makes the screenshots overflow and
+// clip exactly as they do in Figma.
+
+export type ServiceCard = {
+  /** Defaults to the card's 1-based position, zero-padded ("01", "02", …). */
+  number?: string;
+  title: ReactNode;
+  /**
+   * Artwork for the card. Position it with `absolute` + percentage insets —
+   * the wrapper is `inset-0` on the card box, so percentages resolve against
+   * the 360×458 card exactly as they do on the Figma artboard.
+   */
+  art: ReactNode;
+};
+
+type ServicesSectionProps = {
+  /** Small uppercase label above the heading. */
+  eyebrow: string;
+  heading: ReactNode;
+  description: ReactNode;
+  services: ServiceCard[];
+};
+
+// Hover: the card flips to brand blue and the artwork lifts, tilts and grows a
+// touch — the movement is what sells it, the colour alone reads as a flat swap.
+const cardHover: Variants = {
+  rest: { backgroundColor: "#FBFBFA", borderColor: "#E3E4E4" },
+  hover: { backgroundColor: "#1B46F4", borderColor: "#1B46F4" },
+};
+
+const artHover: Variants = {
+  rest: { y: 0, rotate: 0, scale: 1 },
+  hover: { y: -22, rotate: -1.5, scale: 1.03 },
+};
+
+const hoverTransition = { duration: 0.45, ease: easeOut };
+
+export function ServicesSection({
+  eyebrow,
+  heading,
+  description,
+  services,
+}: ServicesSectionProps) {
+  return (
+    <section className="bg-white py-24 lg:py-32">
+      <Reveal className="mx-auto max-w-[1440px] px-6 lg:px-16">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="font-sans text-sm font-bold tracking-[0.1em] text-[#111]/45 uppercase">
+              {eyebrow}
+            </p>
+            <h2 className="mt-3 max-w-[421px] font-sans text-[clamp(2rem,3.33vw,3rem)] leading-[1.05] font-medium tracking-[-0.05em] text-[#111]">
+              {heading}
+            </h2>
+          </div>
+          <p className="max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.03em] text-[#111]/50 lg:text-right">
+            {description}
+          </p>
+        </div>
+      </Reveal>
+
+      <Reveal
+        stagger
+        className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {services.map((service, index) => {
+          const number = service.number ?? String(index + 1).padStart(2, "0");
+
+          return (
+            <RevealItem key={number} className="aspect-[360/458]">
+              <motion.div
+                initial="rest"
+                animate="rest"
+                whileHover="hover"
+                variants={cardHover}
+                transition={hoverTransition}
+                className="group relative h-full w-full overflow-hidden border"
+              >
+                <div className="relative z-10 flex items-start justify-between px-[8.6%] pt-[7.2%]">
+                  <div>
+                    <p className="font-sans text-[clamp(1.125rem,1.39vw,1.25rem)] leading-[0.795] font-bold tracking-[-0.04em] text-[#111] transition-colors duration-300 ease-out group-hover:text-white">
+                      {number}
+                    </p>
+                    <h3 className="mt-[4.8%] font-sans text-[clamp(1.5rem,2.22vw,2rem)] leading-[0.937] font-medium tracking-[-0.04em] text-[#111] transition-colors duration-300 ease-out group-hover:text-white">
+                      {service.title}
+                    </h3>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="translate-x-1 -translate-y-1 text-lg text-white opacity-0 transition duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
+                  >
+                    ↗
+                  </span>
+                </div>
+
+                {/* inset-0 so the artwork keeps resolving its percentages against
+                    the card box — the wrapper only exists to carry the transform. */}
+                <motion.div
+                  variants={artHover}
+                  transition={hoverTransition}
+                  className="absolute inset-0"
+                >
+                  {service.art}
+                </motion.div>
+              </motion.div>
+            </RevealItem>
+          );
+        })}
+      </Reveal>
+    </section>
+  );
+}

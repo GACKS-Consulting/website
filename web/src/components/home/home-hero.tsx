@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
 import { fadeUp, fadeUpStagger } from "@/lib/motion";
+import { GetInTouchButton } from "@/components/ui/get-in-touch-button";
+import { ViewOurWorksButton } from "@/components/ui/view-our-works-button";
 
 // The Figma hero is a 1440×900 frame. Everything below the fold-line — the
 // abstract wave and the product-screen collage — is positioned in `vw` off the
@@ -75,18 +76,8 @@ export function HomeHero() {
             variants={fadeUp}
             className="mt-8 flex flex-wrap items-center justify-center gap-[21px]"
           >
-            <Link
-              href="/contact"
-              className="rounded-lg bg-[#1B46F4] px-6 py-2 font-geist text-base font-semibold tracking-[-0.05em] text-white transition duration-150 ease-out hover:bg-[#1739cc] active:scale-[0.97]"
-            >
-              Get in Touch
-            </Link>
-            <Link
-              href="/portfolio"
-              className="rounded-lg border-2 border-[#111] bg-white px-6 py-2 font-geist text-base font-semibold tracking-[-0.05em] text-[#111] transition duration-150 ease-out hover:bg-gray-50 active:scale-[0.97]"
-            >
-              View our works
-            </Link>
+            <GetInTouchButton />
+            <ViewOurWorksButton />
           </motion.div>
 
           <motion.div

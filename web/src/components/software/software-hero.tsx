@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
 import { fadeUp, fadeUpStagger } from "@/lib/motion";
+import { GetInTouchButton } from "@/components/ui/get-in-touch-button";
+import { ViewOurWorksButton } from "@/components/ui/view-our-works-button";
 
 export function SoftwareHero() {
   return (
@@ -37,18 +38,8 @@ export function SoftwareHero() {
             variants={fadeUp}
             className="mt-8 flex flex-wrap items-center justify-center gap-4"
           >
-            <Link
-              href="/contact"
-              className="rounded-lg bg-[#111] px-6 py-3 font-geist text-sm font-semibold tracking-[-0.01em] text-white transition duration-150 ease-out hover:bg-gray-800 active:scale-[0.97]"
-            >
-              Get in Touch
-            </Link>
-            <Link
-              href="/portfolio"
-              className="rounded-lg border-2 border-[#111] px-6 py-3 font-geist text-sm font-semibold tracking-[-0.01em] text-[#111] transition duration-150 ease-out hover:bg-gray-50 active:scale-[0.97]"
-            >
-              View our works
-            </Link>
+            <GetInTouchButton />
+            <ViewOurWorksButton />
           </motion.div>
         </motion.div>
 

@@ -13,6 +13,7 @@ export function Header() {
   const reduceMotion = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
   const primaryLinks = navLinks.filter((link) => link.href !== "/contact");
 
@@ -60,12 +61,22 @@ export function Header() {
             <ul className="flex flex-wrap items-center gap-[21px] font-geist text-base font-semibold tracking-[-0.05em]">
               {primaryLinks.map((link) => {
                 const isActive = pathname === link.href;
+                const hasDropdown = !!link.dropdownItems?.length;
+                const isOpen = openDropdown === link.href;
 
                 return (
-                  <li key={link.href}>
+                  <li
+                    key={link.href}
+                    className="relative"
+                    onMouseEnter={() =>
+                      hasDropdown && setOpenDropdown(link.href)
+                    }
+                    onMouseLeave={() => hasDropdown && setOpenDropdown(null)}
+                  >
                     <Link
                       href={link.href}
                       aria-current={isActive ? "page" : undefined}
+                      aria-expanded={hasDropdown ? isOpen : undefined}
                       className={`flex items-center gap-1 transition-colors duration-150 ease-out ${
                         isActive
                           ? lightOnDark
@@ -77,11 +88,13 @@ export function Header() {
                       }`}
                     >
                       {link.label}
-                      {link.hasDropdown ? (
+                      {hasDropdown ? (
                         <svg
                           aria-hidden
                           viewBox="0 0 24 24"
-                          className="size-4 text-current"
+                          className={`size-4 text-current transition-transform duration-150 ease-out ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -92,6 +105,30 @@ export function Header() {
                         </svg>
                       ) : null}
                     </Link>
+
+                    {hasDropdown ? (
+                      <div
+                        className={`absolute left-0 top-full pt-3 transition-all duration-150 ease-out ${
+                          isOpen
+                            ? "visible translate-y-0 opacity-100"
+                            : "invisible pointer-events-none -translate-y-1 opacity-0"
+                        }`}
+                      >
+                        <ul className="min-w-[220px] rounded-xl border border-gray-200 bg-white p-2 shadow-[0_10px_30px_-12px_rgba(17,17,17,0.25)]">
+                          {link.dropdownItems!.map((item) => (
+                            <li key={item.href}>
+                              <Link
+                                href={item.href}
+                                onClick={() => setOpenDropdown(null)}
+                                className="block rounded-lg px-3 py-2 font-geist text-base font-semibold tracking-[-0.03em] text-gray-700 transition-colors duration-150 ease-out hover:bg-gray-50 hover:text-gray-950"
+                              >
+                                {item.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
                   </li>
                 );
               })}
@@ -154,6 +191,22 @@ export function Header() {
                 >
                   {link.label}
                 </Link>
+
+                {link.dropdownItems?.length ? (
+                  <ul className="mt-3 flex flex-col gap-3 border-l border-gray-200 pl-4 text-sm font-medium text-gray-600">
+                    {link.dropdownItems.map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setMenuOpen(false)}
+                          className="hover:text-gray-950"
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </li>
             ))}
           </ul>

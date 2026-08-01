@@ -1,12 +1,25 @@
+export type NavDropdownItem = {
+  href: string;
+  label: string;
+};
+
 export type NavLink = {
   href: string;
   label: string;
-  hasDropdown?: boolean;
+  dropdownItems?: NavDropdownItem[];
 };
 
 export const navLinks: NavLink[] = [
-  { href: "/design", label: "Design", hasDropdown: true },
-  { href: "/software", label: "Software", hasDropdown: true },
+  {
+    href: "/design",
+    label: "Design",
+    dropdownItems: [
+      { href: "/design#branding", label: "Branding" },
+      { href: "/design#business-materials", label: "Business Materials" },
+      { href: "/design#digital-print", label: "Digital & Print" },
+    ],
+  },
+  { href: "/software", label: "Software" },
   { href: "/websites", label: "Websites" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/about", label: "About Us" },
