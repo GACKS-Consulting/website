@@ -22,8 +22,12 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Gacks Consulting",
-  description: "Gacks Consulting company website",
+  title: "GACKS Consulting",
+  description: "GACKS Consulting company website",
+  icons: {
+    icon: [{ url: "/GACKS%20Logo.svg", type: "image/svg+xml" }],
+    shortcut: "/GACKS%20Logo.svg",
+  },
 };
 
 export default function RootLayout({
