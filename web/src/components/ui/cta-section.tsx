@@ -1,7 +1,20 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-export function CtaSection() {
+type CtaSectionProps = {
+  heading?: ReactNode;
+  description?: ReactNode;
+  ctaLabel?: string;
+  ctaHref?: string;
+};
+
+export function CtaSection({
+  heading = "Have an idea? Let's make it real.",
+  description = "Contact us and let's get started on your project in a matter of days.",
+  ctaLabel = "Start a Project",
+  ctaHref = "/contact",
+}: CtaSectionProps = {}) {
   return (
     <section className="mx-auto max-w-8xl px-6 py-12 sm:px-12 lg:px-24">
       <div className="relative mx-auto flex w-full max-w-[1312px] items-center overflow-hidden rounded-2xl bg-[#1B46F4] sm:aspect-[1312/345]">
@@ -18,17 +31,16 @@ export function CtaSection() {
         <div className="relative z-10 px-8 py-8 sm:px-14 sm:py-10">
           <div className="max-w-md">
             <h2 className="max-w-[479px] font-sans text-[clamp(1.75rem,3.33vw,3rem)] leading-[0.9] font-medium tracking-[-0.05em] text-white">
-              Have an idea? Let&apos;s make it real.
+              {heading}
             </h2>
             <p className="mt-6 max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed font-medium tracking-[-0.03em] text-white/98">
-              Contact us and let&apos;s get started on your project in a
-              matter of days.
+              {description}
             </p>
             <Link
-              href="/contact"
+              href={ctaHref}
               className="mt-8 inline-flex items-center gap-1 rounded-lg bg-[#FFE733] px-[18px] py-3 font-geist text-[clamp(1rem,1.25vw,1.125rem)] font-semibold tracking-[-0.05em] text-[#111] transition duration-150 ease-out hover:bg-[#ffef70] active:scale-[0.97]"
             >
-              Start a Project
+              {ctaLabel}
               <span aria-hidden="true">↗</span>
             </Link>
           </div>

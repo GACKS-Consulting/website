@@ -15,6 +15,10 @@ export type ServiceCard = {
   /** Defaults to the card's 1-based position, zero-padded ("01", "02", …). */
   number?: string;
   title: ReactNode;
+  /** Optional supporting line under the title. */
+  body?: ReactNode;
+  /** Resting card colour. Defaults to "light". */
+  tone?: "light" | "blue";
   /**
    * Artwork for the card. Position it with `absolute` + percentage insets —
    * the wrapper is `inset-0` on the card box, so percentages resolve against
@@ -27,16 +31,34 @@ type ServicesSectionProps = {
   /** Small uppercase label above the heading. */
   eyebrow: string;
   heading: ReactNode;
-  description: ReactNode;
+  /** Supporting line opposite the heading. Omit for a heading-only header. */
+  description?: ReactNode;
   services: ServiceCard[];
 };
 
-// Hover: the card flips to brand blue and the artwork lifts, tilts and grows a
-// touch — the movement is what sells it, the colour alone reads as a flat swap.
-const cardHover: Variants = {
-  rest: { backgroundColor: "#FBFBFA", borderColor: "#E3E4E4" },
-  hover: { backgroundColor: "#1B46F4", borderColor: "#1B46F4" },
-};
+// Hover: the card flips to a deeper colour and the artwork lifts, tilts and
+// grows a touch — the movement is what sells it, the colour alone reads as a
+// flat swap. Cards that already rest on brand blue deepen instead of flipping.
+const tones = {
+  light: {
+    card: {
+      rest: { backgroundColor: "#FBFBFA", borderColor: "#E3E4E4" },
+      hover: { backgroundColor: "#1B46F4", borderColor: "#1B46F4" },
+    } satisfies Variants,
+    number: "text-[#111] group-hover:text-white",
+    title: "text-[#111] group-hover:text-white",
+    body: "text-[#111]/50 group-hover:text-[#F6F8FF]",
+  },
+  blue: {
+    card: {
+      rest: { backgroundColor: "#1B46F4", borderColor: "#E3E4E4" },
+      hover: { backgroundColor: "#1739CC", borderColor: "#1739CC" },
+    } satisfies Variants,
+    number: "text-white",
+    title: "text-white",
+    body: "text-[#F6F8FF]",
+  },
+} as const;
 
 const artHover: Variants = {
   rest: { y: 0, rotate: 0, scale: 1 },
@@ -63,9 +85,11 @@ export function ServicesSection({
               {heading}
             </h2>
           </div>
-          <p className="max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.03em] text-[#111]/50 lg:text-right">
-            {description}
-          </p>
+          {description ? (
+            <p className="max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.03em] text-[#111]/50 lg:text-right">
+              {description}
+            </p>
+          ) : null}
         </div>
       </Reveal>
 
@@ -75,6 +99,7 @@ export function ServicesSection({
       >
         {services.map((service, index) => {
           const number = service.number ?? String(index + 1).padStart(2, "0");
+          const tone = tones[service.tone ?? "light"];
 
           return (
             <RevealItem key={number} className="aspect-[360/458]">
@@ -82,25 +107,41 @@ export function ServicesSection({
                 initial="rest"
                 animate="rest"
                 whileHover="hover"
-                variants={cardHover}
+                variants={tone.card}
                 transition={hoverTransition}
                 className="group relative h-full w-full overflow-hidden border"
               >
-                <div className="relative z-10 flex items-start justify-between px-[8.6%] pt-[7.2%]">
-                  <div>
-                    <p className="font-sans text-[clamp(1.125rem,1.39vw,1.25rem)] leading-[0.795] font-bold tracking-[-0.04em] text-[#111] transition-colors duration-300 ease-out group-hover:text-white">
-                      {number}
-                    </p>
-                    <h3 className="mt-[4.8%] font-sans text-[clamp(1.5rem,2.22vw,2rem)] leading-[0.937] font-medium tracking-[-0.04em] text-[#111] transition-colors duration-300 ease-out group-hover:text-white">
-                      {service.title}
-                    </h3>
+                <div className="relative z-10 px-[8.6%] pt-[7.2%]">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p
+                        className={`font-sans text-[clamp(1.125rem,1.39vw,1.25rem)] leading-[0.795] font-bold tracking-[-0.04em] transition-colors duration-300 ease-out ${tone.number}`}
+                      >
+                        {number}
+                      </p>
+                      <h3
+                        className={`mt-[4.8%] font-sans text-[clamp(1.5rem,2.22vw,2rem)] leading-[0.937] font-medium tracking-[-0.04em] transition-colors duration-300 ease-out ${tone.title}`}
+                      >
+                        {service.title}
+                      </h3>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="translate-x-1 -translate-y-1 text-lg text-white opacity-0 transition duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
+                    >
+                      ↗
+                    </span>
                   </div>
-                  <span
-                    aria-hidden="true"
-                    className="translate-x-1 -translate-y-1 text-lg text-white opacity-0 transition duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
-                  >
-                    ↗
-                  </span>
+
+                  {/* 283 of the 360 card in Figma; the wrapper's content box is
+                      already 82.8% of the card, so 95% of it lands on 78.6%. */}
+                  {service.body ? (
+                    <p
+                      className={`mt-5 max-w-[95%] font-geist text-[clamp(0.9375rem,1.18vw,1.0625rem)] leading-normal tracking-[-0.03em] transition-colors duration-300 ease-out ${tone.body}`}
+                    >
+                      {service.body}
+                    </p>
+                  ) : null}
                 </div>
 
                 {/* inset-0 so the artwork keeps resolving its percentages against
