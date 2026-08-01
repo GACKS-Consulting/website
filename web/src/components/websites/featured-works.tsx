@@ -32,7 +32,7 @@ const works: Work[] = [
 
 export function FeaturedWorks() {
   return (
-    <section className="bg-white py-24 lg:py-32">
+    <section className="bg-white py-12 sm:py-16">
       <Reveal className="mx-auto max-w-[1440px] px-6 lg:px-16">
         <p className="font-sans text-sm font-bold tracking-[0.1em] text-[#111]/45 uppercase">
           Featured

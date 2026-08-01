@@ -19,7 +19,7 @@ const services: ServiceCard[] = [
     number: "01",
     title: "Discovery",
     body: "We learn about your business, your needs, audience and competitors.",
-    tone: "light",
+    tone: "light-static-bg",
     art: (
       <Image
         src="/websites/process-01-discovery.png"
@@ -51,7 +51,7 @@ const services: ServiceCard[] = [
     number: "03",
     title: "Develop",
     body: "We build your website to be fast and responsive across all platforms.",
-    tone: "light",
+    tone: "light-static-bg",
     art: (
       <Image
         src="/websites/process-03-develop.png"
@@ -86,6 +86,7 @@ export function OurProcess() {
     <ServicesSection
       eyebrow="Our process"
       heading="From idea to online"
+      spacing="tight"
       services={services}
     />
   );

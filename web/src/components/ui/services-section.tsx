@@ -17,8 +17,11 @@ export type ServiceCard = {
   title: ReactNode;
   /** Optional supporting line under the title. */
   body?: ReactNode;
-  /** Resting card colour. Defaults to "light". */
-  tone?: "light" | "blue";
+  /**
+   * Resting card colour. Defaults to "light". "light-static-bg" opts a card
+   * out of the hover treatment entirely — background and text stay put.
+   */
+  tone?: "light" | "blue" | "light-static-bg";
   /**
    * Artwork for the card. Position it with `absolute` + percentage insets —
    * the wrapper is `inset-0` on the card box, so percentages resolve against
@@ -33,6 +36,11 @@ type ServicesSectionProps = {
   heading: ReactNode;
   /** Supporting line opposite the heading. Omit for a heading-only header. */
   description?: ReactNode;
+  /**
+   * Vertical breathing room. "default" is the airy homepage rhythm; "tight"
+   * matches the denser stacking of the /websites artboard.
+   */
+  spacing?: "default" | "tight";
   services: ServiceCard[];
 };
 
@@ -48,6 +56,17 @@ const tones = {
     number: "text-[#111] group-hover:text-white",
     title: "text-[#111] group-hover:text-white",
     body: "text-[#111]/50 group-hover:text-[#F6F8FF]",
+    arrow: "text-white",
+  },
+  "light-static-bg": {
+    card: {
+      rest: { backgroundColor: "#FBFBFA", borderColor: "#E3E4E4" },
+      hover: { backgroundColor: "#FBFBFA", borderColor: "#E3E4E4" },
+    } satisfies Variants,
+    number: "text-[#111]",
+    title: "text-[#111]",
+    body: "text-[#111]/50",
+    arrow: "text-[#111]",
   },
   blue: {
     card: {
@@ -57,6 +76,7 @@ const tones = {
     number: "text-white",
     title: "text-white",
     body: "text-[#F6F8FF]",
+    arrow: "text-white",
   },
 } as const;
 
@@ -71,10 +91,15 @@ export function ServicesSection({
   eyebrow,
   heading,
   description,
+  spacing = "default",
   services,
 }: ServicesSectionProps) {
   return (
-    <section className="bg-white py-24 lg:py-32">
+    <section
+      className={`bg-white ${
+        spacing === "tight" ? "py-12 sm:py-16" : "py-24 lg:py-32"
+      }`}
+    >
       <Reveal className="mx-auto max-w-[1440px] px-6 lg:px-16">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -127,7 +152,7 @@ export function ServicesSection({
                     </div>
                     <span
                       aria-hidden="true"
-                      className="translate-x-1 -translate-y-1 text-lg text-white opacity-0 transition duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
+                      className={`translate-x-1 -translate-y-1 text-lg opacity-0 transition duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 ${tone.arrow}`}
                     >
                       ↗
                     </span>

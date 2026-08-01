@@ -12,6 +12,8 @@ type Advantage = {
   body: string;
   tone: "light" | "blue";
   icon: { src: string; width: number; height: number };
+  /** Body text box width on the artboard — it drives where the copy wraps. */
+  bodyWidth: string;
 };
 
 const advantages: Advantage[] = [
@@ -21,6 +23,7 @@ const advantages: Advantage[] = [
     body: "Clean structure, fast load times and proper metadata from day one.",
     tone: "light",
     icon: { src: "/websites/icon-seo.svg", width: 35, height: 43 },
+    bodyWidth: "max-w-[391px]",
   },
   {
     number: "02",
@@ -28,6 +31,7 @@ const advantages: Advantage[] = [
     body: "Every site loads instantly and adapts to any screen size.",
     tone: "blue",
     icon: { src: "/websites/icon-responsive.svg", width: 48, height: 36 },
+    bodyWidth: "max-w-[357px]",
   },
   {
     number: "03",
@@ -35,6 +39,7 @@ const advantages: Advantage[] = [
     body: "A clean, innovative look tailored to your brand - never generic.",
     tone: "blue",
     icon: { src: "/websites/icon-design.svg", width: 48, height: 48 },
+    bodyWidth: "max-w-[391px]",
   },
   {
     number: "04",
@@ -42,6 +47,7 @@ const advantages: Advantage[] = [
     body: "Hand-coded and hosted with care - no page builders, no shortcuts.",
     tone: "light",
     icon: { src: "/websites/icon-build.svg", width: 51, height: 51 },
+    bodyWidth: "max-w-[391px]",
   },
 ];
 
@@ -64,7 +70,7 @@ const tones = {
 
 export function Advantages() {
   return (
-    <section className="bg-white py-24 lg:py-32">
+    <section className="bg-white py-12 sm:py-16">
       <div className="mx-auto max-w-[1440px] px-6 lg:px-16">
         <Reveal>
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -80,8 +86,11 @@ export function Advantages() {
               </h2>
             </div>
             <p className="max-w-[447px] font-geist text-[clamp(1rem,1.53vw,1.375rem)] leading-[1.7] tracking-[-0.03em] text-[#111]/50">
-              Four things every website we ship has in common, no matter the size
-              of the project.
+              Four things every website we ship has{" "}
+              {/* The artboard breaks here rather than after "in". */}
+              <span className="lg:block">
+                in common, no matter the size of the project.
+              </span>
             </p>
           </div>
         </Reveal>
@@ -123,7 +132,7 @@ export function Advantages() {
                   {advantage.title}
                 </h3>
                 <p
-                  className={`mt-5 max-w-[391px] font-geist text-[clamp(1rem,1.53vw,1.375rem)] leading-[1.7] tracking-[-0.03em] ${tone.body}`}
+                  className={`mt-5 ${advantage.bodyWidth} font-geist text-[clamp(1rem,1.53vw,1.375rem)] leading-[1.7] tracking-[-0.03em] ${tone.body}`}
                 >
                   {advantage.body}
                 </p>

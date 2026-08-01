@@ -27,7 +27,7 @@ export function WebsitesHero() {
           variants={fadeUpStagger}
           initial="hidden"
           animate="visible"
-          className="mx-auto flex max-w-[1440px] flex-col gap-8 px-6 pt-28 sm:pt-32 lg:flex-row lg:items-end lg:justify-between lg:gap-[22px] lg:px-16 lg:pt-[9.4rem]"
+          className="mx-auto flex max-w-[1440px] flex-col gap-8 px-6 pt-28 sm:pt-32 lg:flex-row lg:items-start lg:justify-between lg:gap-[22px] lg:px-16 lg:pt-[9.4rem]"
         >
           <motion.h1
             variants={fadeUp}
