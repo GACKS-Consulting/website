@@ -100,14 +100,17 @@ function spawn(p: Pixel, w: number, h: number, focusY: number, seeded: boolean) 
 
   // Rows are picked with a mild pull toward the focus line — the reference is
   // denser through its bright band than at the very top and bottom. The two
-  // spans either side of the focus are scaled independently, so the pull lands
-  // on the focus wherever it sits and the field still fills to both edges.
+  // spans either side of the focus are handled separately so the pull lands on
+  // the focus wherever it sits, and the side is chosen in proportion to its
+  // span: with the focus up at the headline the span below it is roughly three
+  // times the one above, and a straight 50/50 would pack the top edge and
+  // leave the bottom of the section bare.
   const above = Math.max(1, focusY);
   const below = Math.max(1, h - focusY);
-  const s = Math.random() * 2 - 1;
-  const biased = Math.sign(s) * Math.pow(Math.abs(s), 1.2);
-  p.y =
-    Math.round((focusY + biased * (biased < 0 ? above : below)) / ROW) * ROW;
+  const up = Math.random() * (above + below) < above;
+  const span = up ? above : below;
+  const u = Math.pow(Math.random(), 1.2); // biased toward the focus line
+  p.y = Math.round((focusY + (up ? -u : u) * span) / ROW) * ROW;
 
   // 1 on the focus line, 0 at the top and bottom edges. The exponent is what
   // makes the falloff a taper rather than a linear wedge.
