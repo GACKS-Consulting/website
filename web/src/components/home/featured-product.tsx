@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { Reveal } from "@/components/ui/reveal";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
+import { WipeArrow, WipeButton } from "@/components/ui/wipe-button";
 
 // Artboard: copy column x 64→543 (479 wide), product still x 621→1438
 // (817×515), both starting on the same baseline at y 1771.
@@ -22,13 +22,15 @@ export function FeaturedProduct() {
             This software provide you a website for your customers which fully
             connects to your Backoffice for you to work
           </p>
-          <Link
+          <WipeButton
             href="/products"
-            className="mt-10 inline-flex items-center gap-2.5 rounded-lg bg-[#111] px-3.5 py-2 font-geist text-base font-semibold tracking-[-0.05em] text-white transition duration-150 ease-out hover:bg-gray-800 active:scale-[0.97]"
+            wipeColor="#1B46F4"
+            wipeTextColor="#ffffff"
+            className="mt-10 inline-flex rounded-lg bg-[#111] px-3.5 py-2 font-geist text-base font-semibold tracking-[-0.05em] text-white"
           >
             View Product
-            <span aria-hidden="true">↗</span>
-          </Link>
+            <WipeArrow />
+          </WipeButton>
         </div>
 
         <ImagePlaceholder

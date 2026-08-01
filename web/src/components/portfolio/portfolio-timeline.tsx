@@ -16,6 +16,7 @@ import {
 import Image from "next/image";
 import { easeOut } from "@/lib/motion";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
+import { WipeArrow, WipeButton } from "@/components/ui/wipe-button";
 
 type Shot = {
   src: string;
@@ -169,15 +170,15 @@ function subscribeToDesktop(onChange: () => void) {
 
 function ReadMoreButton() {
   return (
-    <button
+    <WipeButton
       type="button"
-      className="inline-flex shrink-0 items-center gap-2.5 rounded-lg bg-[#111] px-3.5 py-2 font-geist text-base font-semibold tracking-[-0.05em] text-white transition duration-150 ease-out hover:bg-[#22252b] active:scale-[0.97]"
+      wipeColor="#1B46F4"
+      wipeTextColor="#ffffff"
+      className="inline-flex shrink-0 rounded-lg bg-[#111] px-3.5 py-2 font-geist text-base font-semibold tracking-[-0.05em] text-white"
     >
       Read More
-      <span aria-hidden="true" className="text-sm">
-        ↗
-      </span>
-    </button>
+      <WipeArrow />
+    </WipeButton>
   );
 }
 

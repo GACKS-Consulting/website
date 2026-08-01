@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { WipeArrow, WipeButton } from "@/components/ui/wipe-button";
 
 type CtaSectionProps = {
   heading?: ReactNode;
@@ -36,13 +36,16 @@ export function CtaSection({
             <p className="mt-6 max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed font-medium tracking-[-0.03em] text-white/98">
               {description}
             </p>
-            <Link
+            <WipeButton
               href={ctaHref}
-              className="mt-8 inline-flex items-center gap-1 rounded-lg bg-[#FFE733] px-[18px] py-3 font-geist text-[clamp(1rem,1.25vw,1.125rem)] font-semibold tracking-[-0.05em] text-[#111] transition duration-150 ease-out hover:bg-[#ffef70] active:scale-[0.97]"
+              wipeColor="#111111"
+              wipeTextColor="#ffffff"
+              contentClassName="gap-1"
+              className="mt-8 inline-flex rounded-lg bg-[#FFE733] px-[18px] py-3 font-geist text-[clamp(1rem,1.25vw,1.125rem)] font-semibold tracking-[-0.05em] text-[#111]"
             >
               {ctaLabel}
-              <span aria-hidden="true">↗</span>
-            </Link>
+              <WipeArrow />
+            </WipeButton>
           </div>
         </div>
       </div>

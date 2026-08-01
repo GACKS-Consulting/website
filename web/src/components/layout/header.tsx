@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { navLinks } from "@/lib/navigation";
 import { Logo } from "@/components/ui/logo";
+import { WipeButton } from "@/components/ui/wipe-button";
 import { easeOut } from "@/lib/motion";
 
 export function Header() {
@@ -135,16 +136,18 @@ export function Header() {
             </ul>
           </nav>
 
-          <Link
+          <WipeButton
             href="/contact"
-            className={`rounded-lg px-6 py-2 font-geist text-base font-semibold tracking-[-0.05em] transition duration-150 ease-out active:scale-[0.97] ${
+            wipeColor={lightOnDark ? "#FFE733" : "#1B46F4"}
+            wipeTextColor={lightOnDark ? "#111111" : "#ffffff"}
+            className={`inline-flex rounded-lg px-6 py-2 font-geist text-base font-semibold tracking-[-0.05em] ${
               lightOnDark
-                ? "bg-white text-gray-950 hover:bg-gray-100"
-                : "bg-gray-950 text-white hover:bg-gray-800"
+                ? "bg-white text-gray-950"
+                : "bg-gray-950 text-white"
             }`}
           >
             Contact Us
-          </Link>
+          </WipeButton>
 
           <button
             type="button"

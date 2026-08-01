@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { CountryCodeSelect } from "@/components/ui/country-code-select";
+import { WipeButton } from "@/components/ui/wipe-button";
 import { easeOut, fadeUp, fadeUpStagger } from "@/lib/motion";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -121,17 +122,17 @@ export function ContactForm() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <motion.button
-            type="submit"
-            variants={fadeUp}
-            disabled={submitting}
-            whileHover={submitting ? undefined : { scale: 1.01 }}
-            whileTap={submitting ? undefined : { scale: 0.97 }}
-            transition={{ duration: 0.16, ease: easeOut }}
-            className="rounded-xl bg-[#111] py-4 text-center font-bold tracking-tight text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {submitting ? "Sending..." : "Sign Up"}
-          </motion.button>
+          <motion.div variants={fadeUp}>
+            <WipeButton
+              type="submit"
+              disabled={submitting}
+              wipeColor="#1B46F4"
+              wipeTextColor="#ffffff"
+              className="inline-flex w-full rounded-xl bg-[#111] py-4 text-center font-bold tracking-tight text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {submitting ? "Sending..." : "Sign Up"}
+            </WipeButton>
+          </motion.div>
 
           <AnimatePresence mode="wait">
             {status === "success" && (

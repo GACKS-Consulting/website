@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
+import { WipeButton } from "@/components/ui/wipe-button";
 
 export function WorkWithUs() {
   return (
@@ -16,12 +16,14 @@ export function WorkWithUs() {
           </p>
         </RevealItem>
         <RevealItem>
-          <Link
+          <WipeButton
             href="/contact"
-            className="mt-8 inline-flex items-center justify-center rounded-lg bg-[#0A090B] px-6 py-3 font-geist text-sm font-semibold text-white transition duration-150 ease-out hover:bg-[#22252b] active:scale-[0.97]"
+            wipeColor="#FFE733"
+            wipeTextColor="#111111"
+            className="mt-8 inline-flex rounded-lg bg-[#0A090B] px-6 py-3 font-geist text-sm font-semibold text-white"
           >
             Get in Touch
-          </Link>
+          </WipeButton>
         </RevealItem>
       </Reveal>
     </section>

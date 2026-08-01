@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { motion, type Variants } from "framer-motion";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
+import { WipeArrow } from "@/components/ui/wipe-button";
 import { easeOut } from "@/lib/motion";
 
 // Four 360×458 cards sit edge-to-edge across the 1440 artboard (4 × 360 =
@@ -152,9 +153,9 @@ export function ServicesSection({
                     </div>
                     <span
                       aria-hidden="true"
-                      className={`translate-x-1 -translate-y-1 text-lg opacity-0 transition duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 ${tone.arrow}`}
+                      className={`text-lg opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 ${tone.arrow}`}
                     >
-                      ↗
+                      <WipeArrow />
                     </span>
                   </div>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SplitText from "@/components/SplitText";
+import { CopyContactButton } from "@/components/layout/copy-contact-button";
 
 // Artboard: a 1408-wide black slab with a 16px top radius, sitting in a 16px
 // gutter. The oversized GACKS wordmark bleeds off the bottom edge and is
@@ -15,9 +16,13 @@ const footerLinks = [
 ];
 
 const socialLinks = [
-  { href: "https://instagram.com", label: "Instagram" },
-  { href: "https://facebook.com", label: "Facebook" },
-  { href: "https://tiktok.com", label: "Tiktok" },
+  { href: "https://www.instagram.com/gacksconsulting", label: "Instagram" },
+  {
+    href: "https://www.facebook.com/profile.php?id=61591654810647",
+    label: "Facebook",
+  },
+  { href: "https://www.tiktok.com/@gacksconsulting", label: "TikTok" },
+  { href: "https://www.linkedin.com/company/gacks/", label: "LinkedIn" },
 ];
 
 export function Footer() {
@@ -45,18 +50,27 @@ export function Footer() {
 
           <div className="mt-7 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-col gap-3 font-sans text-xl font-semibold tracking-[-0.02em] text-white">
-              <a
-                href="mailto:info@gacksconsulting.com"
-                className="transition-colors duration-150 ease-out hover:text-white/70"
-              >
-                info@gacksconsulting.com
-              </a>
-              <a
-                href="tel:+23058018214"
-                className="transition-colors duration-150 ease-out hover:text-white/70"
-              >
-                +230 5801 8214
-              </a>
+              <div className="flex items-center gap-2">
+                <a
+                  href="mailto:info@gacksconsulting.com"
+                  className="transition-colors duration-150 ease-out hover:text-white/70"
+                >
+                  info@gacksconsulting.com
+                </a>
+                <CopyContactButton
+                  value="info@gacksconsulting.com"
+                  label="Email"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href="tel:+23058018214"
+                  className="transition-colors duration-150 ease-out hover:text-white/70"
+                >
+                  +230 5801 8214
+                </a>
+                <CopyContactButton value="+230 5801 8214" label="Phone" />
+              </div>
             </div>
 
             <div className="flex flex-col gap-3 lg:items-end">
