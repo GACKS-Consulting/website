@@ -1,31 +1,61 @@
 "use client";
 
-import Image from "next/image";
 import { motion, MotionConfig } from "framer-motion";
 import { fadeUp, fadeUpStagger } from "@/lib/motion";
+import Plasma from "@/components/Plasma";
 
 export function AboutHero() {
   return (
     <section className="relative overflow-hidden bg-[#0A090B]">
-      {/* Blue smoke in the lower band. A soft mask fades its top edge into the
-          black so there's no hard seam — the glow gradually emerges. Black
-          pixels also drop out via plus-lighter, leaving only the glow. */}
+      {/* Mirrored plasma fields frame the copy and fade out toward the centre. */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] select-none"
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 left-0 w-[58%] select-none"
         style={{
-          maskImage: "linear-gradient(to bottom, transparent 0%, black 58%)",
+          maskImage:
+            "linear-gradient(to right, black 0%, black 38%, transparent 88%)",
           WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0%, black 58%)",
+            "linear-gradient(to right, black 0%, black 38%, transparent 88%)",
         }}
       >
-        <Image
-          src="/about-hero-wave.png"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-bottom opacity-90 mix-blend-plus-lighter"
+        <Plasma
+          color="#1B46F4"
+          speed={1.2}
+          direction="forward"
+          scale={1}
+          opacity={1}
+          mouseInteractive={false}
+          iterations={60}
+          renderScale={0.25}
+          targetFps={60}
+          maxDpr={1.5}
         />
+      </div>
+
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-0 w-[58%] select-none"
+        style={{
+          maskImage:
+            "linear-gradient(to right, transparent 12%, black 62%, black 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 12%, black 62%, black 100%)",
+        }}
+      >
+        <div className="h-full w-full scale-x-[-1]">
+          <Plasma
+            color="#1B46F4"
+            speed={1.2}
+            direction="forward"
+            scale={1}
+            opacity={1}
+            mouseInteractive={false}
+            iterations={60}
+            renderScale={0.25}
+            targetFps={60}
+            maxDpr={1.5}
+          />
+        </div>
       </div>
 
       <div className="relative z-10 mx-auto max-w-4xl px-6 pt-32 pb-24 text-center sm:pt-36 sm:pb-28">
