@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SplitText from "@/components/SplitText";
 
 // Artboard: a 1408-wide black slab with a 16px top radius, sitting in a 16px
 // gutter. The oversized GACKS wordmark bleeds off the bottom edge and is
@@ -89,12 +90,20 @@ export function Footer() {
           </div>
         </div>
 
-        <p
+        <SplitText
           aria-hidden="true"
+          text="GACKS"
+          tag="p"
+          splitType="chars"
+          delay={90}
+          duration={0.9}
+          ease="power3.out"
+          from={{ opacity: 0, y: 140 }}
+          to={{ opacity: 1, y: 0 }}
+          threshold={0.12}
+          rootMargin="-30px"
           className="pointer-events-none absolute right-[1.8vw] -bottom-[4.2vw] font-sans text-[13.5vw] leading-none font-bold whitespace-nowrap text-white select-none"
-        >
-          GACKS
-        </p>
+        />
 
         {/* Below lg the wordmark is wide enough to run under this line, so the
             copyright is lifted clear of it instead of sitting on the edge. */}
