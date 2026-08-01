@@ -1,0 +1,595 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "framer-motion";
+import Image from "next/image";
+import { easeOut } from "@/lib/motion";
+import { ImagePlaceholder } from "@/components/ui/image-placeholder";
+
+type Shot = {
+  src: string;
+  width: number;
+  height: number;
+};
+
+type Project = {
+  name: string;
+  blurb: string;
+  tags: string[];
+  description: string;
+  /** Carousel screens. Rendered at a uniform height, width follows the ratio. */
+  shots?: Shot[];
+};
+
+type Year = {
+  year: string;
+  projects: Project[];
+};
+
+const timeline: Year[] = [
+  {
+    year: "2026",
+    projects: [
+      {
+        name: "Fishly",
+        blurb: "End to End Seafood Platform",
+        tags: ["ERP", "Mobile", "Web Dashboard", "AI Integration"],
+        description:
+          "Fishy was a Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+      },
+      {
+        name: "Bolt",
+        blurb: "Digital finance app for energy",
+        tags: ["CryptoCurrency", "Mobile", "Web Dashboard", "AI Integration"],
+        description:
+          "Bolt was a Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+      },
+      {
+        name: "Gently",
+        blurb: "Mental health companion app",
+        tags: ["Mobile", "AI Chat", "Emotion Detection", "React Native"],
+        description:
+          "Gently is a mobile mental health support app that combines mood tracking, journaling, community chat, AI support, and emotion detection to help users understand and manage their wellbeing.",
+        shots: [
+          { src: "/portfolio/gently-1.png", width: 402, height: 874 },
+          { src: "/portfolio/gently-2.png", width: 390, height: 844 },
+          { src: "/portfolio/gently-3.png", width: 390, height: 844 },
+        ],
+      },
+      {
+        name: "AgreeCult",
+        blurb: "AI CRM for agriculture",
+        tags: ["Salesforce", "Agentforce", "Data Cloud", "AI Agent"],
+        description:
+          "An AI-powered CRM and smart farming assistant built on the Salesforce ecosystem to help agricultural businesses manage customers, orders, deliveries, and farming recommendations.",
+        shots: [
+          { src: "/portfolio/agreecult-1.png", width: 1400, height: 1117 },
+          { src: "/portfolio/agreecult-2.png", width: 1400, height: 592 },
+          { src: "/portfolio/agreecult-3.png", width: 676, height: 1200 },
+        ],
+      },
+      {
+        name: "TripAlly",
+        blurb: "All-in-one travel planner",
+        tags: ["Mobile", "Bookings", "AI Planner", "Maps"],
+        description:
+          "TripAlly is a travel app that helps people organize their trips from start to finish. Users can look for places to stay, plan where they want to go, chat with others, and save memories from their journeys. It also has a separate area for managing bookings, properties, and messages, so the whole travel experience stays in one place and is easier to handle.",
+        shots: [
+          { src: "/portfolio/tripally-1.png", width: 390, height: 844 },
+          { src: "/portfolio/tripally-2.png", width: 390, height: 844 },
+          { src: "/portfolio/tripally-3.png", width: 390, height: 849 },
+        ],
+      },
+      {
+        name: "MauGuard",
+        blurb: "Infrastructure reporting for Mauritius",
+        tags: ["Mobile", "Web Dashboard", "Mapbox", "Civic Tech"],
+        description:
+          "MauGuard turns everyday commuters into a reporting network for broken infrastructure. Spot a pothole, faulty wire or flooding, take a picture, and a report is created and sent to the right authority. On the other side, a dashboard groups incidents by utility and computes optimised repair routes for CWA, CEB and RDA crews.",
+        shots: [
+          { src: "/portfolio/mauguard-0.png", width: 1345, height: 703 },
+          { src: "/portfolio/mauguard-1.png", width: 390, height: 844 },
+          { src: "/portfolio/mauguard-2.png", width: 390, height: 844 },
+          { src: "/portfolio/mauguard-3.png", width: 390, height: 844 },
+          { src: "/portfolio/mauguard-4.png", width: 390, height: 844 },
+          { src: "/portfolio/mauguard-5.png", width: 390, height: 844 },
+          { src: "/portfolio/mauguard-6.png", width: 390, height: 844 },
+          { src: "/portfolio/mauguard-7.png", width: 390, height: 844 },
+          { src: "/portfolio/mauguard-8.png", width: 390, height: 844 },
+        ],
+      },
+      {
+        name: "Servis",
+        blurb: "On-demand services marketplace",
+        tags: ["Mobile", "Marketplace", "Bookings", "Reviews"],
+        description:
+          "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+        shots: [
+          { src: "/portfolio/servis-1.png", width: 432, height: 886 },
+          { src: "/portfolio/servis-2.png", width: 363, height: 785 },
+          { src: "/portfolio/servis-3.png", width: 360, height: 781 },
+        ],
+      },
+    ],
+  },
+];
+
+// Every carousel screen renders at this height; width follows its aspect ratio.
+// Kept as large as the pinned panel allows — phone screens are ~844px tall, so
+// shrinking them further turns their UI text to mush.
+const SHOT_HEIGHT = 440;
+
+// Gap between carousel screens, in px (matches the `gap-3.5` utility).
+const SHOT_GAP = 14;
+
+// Carousel travel speed. Duration is derived per project from the track width
+// so a nine-screen strip drifts at the same pace as a three-screen one.
+const MARQUEE_PX_PER_SECOND = 40;
+
+function marqueeSeconds(shots: Shot[]) {
+  const trackWidth = shots.reduce(
+    (total, shot) =>
+      total + (shot.width / shot.height) * SHOT_HEIGHT + SHOT_GAP,
+    0,
+  );
+
+  return Math.round(trackWidth / MARQUEE_PX_PER_SECOND);
+}
+
+// Each project occupies an equal-height slot so the sliding track steps evenly.
+// Must clear the tallest card (~710px, TripAlly/MauGuard have the longest copy)
+// or it spills into the next slot; the slots also clip, so it can never bleed.
+const SLOT_HEIGHT = 760;
+
+// The artboard has one year band; the stepped behaviour walks its projects.
+const { year, projects } = timeline[0];
+
+// How long one step takes. Input is swallowed for this long so a single wheel
+// gesture advances exactly one project.
+const STEP_MS = 700;
+
+const DESKTOP_QUERY = "(min-width: 768px)";
+
+function subscribeToDesktop(onChange: () => void) {
+  const query = window.matchMedia(DESKTOP_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function ReadMoreButton() {
+  return (
+    <button
+      type="button"
+      className="inline-flex shrink-0 items-center gap-2.5 rounded-lg bg-[#111] px-3.5 py-2 font-geist text-base font-semibold tracking-[-0.05em] text-white transition duration-150 ease-out hover:bg-[#22252b] active:scale-[0.97]"
+    >
+      Read More
+      <span aria-hidden="true" className="text-sm">
+        ↗
+      </span>
+    </button>
+  );
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  const shots = project.shots;
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-6">
+        <h3 className="font-sans text-[clamp(1.75rem,3vw,3rem)] font-medium tracking-[-0.04em] text-[#111]">
+          {project.name}
+        </h3>
+        <ReadMoreButton />
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {project.tags.map((tag) => (
+          <span
+            key={tag}
+            className="rounded-[4px] border border-[#888] px-3 py-1.5 font-geist text-xs tracking-[-0.04em] text-[#111]/50"
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      <p className="mt-4 max-w-[837px] font-geist text-lg text-[#111]/75">
+        {project.description}
+      </p>
+
+      {shots ? (
+        // Auto-sliding carousel. Two identical copies sit side by side, so
+        // translating the track -50% loops seamlessly (same trick as the
+        // industries marquee). The gap lives inside each copy — including a
+        // trailing one — so the seam spacing matches. Movement stops under
+        // prefers-reduced-motion (globals.css).
+        <div className="mt-6 overflow-hidden">
+          <div
+            className="marquee-track flex w-max"
+            style={{
+              animation: `marquee ${marqueeSeconds(shots)}s linear infinite`,
+            }}
+          >
+            {[0, 1].map((copy) => (
+              <div
+                key={copy}
+                aria-hidden={copy === 1}
+                className="flex shrink-0 gap-3.5 pr-3.5"
+              >
+                {shots.map((shot) => (
+                  // No background fill: some screens (e.g. the MauGuard
+                  // dashboard) are transparent PNGs and should sit on the page.
+                  <Image
+                    key={shot.src}
+                    src={shot.src}
+                    alt={`${project.name} screen`}
+                    width={shot.width}
+                    height={shot.height}
+                    quality={95}
+                    className="w-auto shrink-0 rounded-2xl object-contain"
+                    style={{ height: SHOT_HEIGHT }}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-[1fr_0.32fr]">
+          <ImagePlaceholder
+            label={project.name}
+            className="aspect-[654/368] rounded-2xl bg-[#ebebeb]"
+          />
+          <ImagePlaceholder
+            label=""
+            className="aspect-[207/368] rounded-2xl bg-[#ebebeb] sm:aspect-auto"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Left rail. `active` drives which dot is filled; the black progress line grows
+ * from the top of the rail down to the active dot's centre.
+ */
+function TimelineRail({
+  active,
+  onSelect,
+  animated,
+}: {
+  active: number;
+  onSelect: (index: number) => void;
+  animated: boolean;
+}) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [progress, setProgress] = useState(0);
+
+  // Measure the active dot's centre so the progress line stops exactly on it.
+  // Re-measured on resize because the blurbs re-wrap at narrow widths.
+  useEffect(() => {
+    const measure = () => {
+      const dot = dotRefs.current[active];
+      if (!dot) return;
+      setProgress(dot.offsetTop + dot.offsetHeight / 2);
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [active]);
+
+  return (
+    <div className="relative flex gap-6 md:flex-col md:gap-0">
+      {/* Divider between the rail and the project cards. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 right-0 hidden w-px bg-gray-200 md:block"
+      />
+
+      <p className="font-sans text-xl font-bold tracking-[-0.04em] text-[#111] md:mb-8">
+        {year}
+      </p>
+
+      <div className="relative flex-1">
+        {/* Spine: full-height track, plus a black fill up to the active dot. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 left-[9px] hidden w-px -translate-x-1/2 bg-gray-200 md:block"
+        />
+        <motion.div
+          aria-hidden="true"
+          className="absolute top-0 left-[9px] hidden w-px -translate-x-1/2 bg-[#111] md:block"
+          animate={{ height: progress }}
+          transition={
+            animated ? { duration: 0.45, ease: easeOut } : { duration: 0 }
+          }
+        />
+
+        <ul ref={listRef} className="relative flex flex-col gap-10">
+          {projects.map((project, index) => {
+            const isActive = index === active;
+
+            return (
+              <li key={project.name}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(index)}
+                  className="flex gap-3 text-left"
+                  aria-current={isActive ? "true" : undefined}
+                >
+                  <motion.span
+                    ref={(node) => {
+                      dotRefs.current[index] = node;
+                    }}
+                    aria-hidden="true"
+                    className={`mt-1 size-[18px] shrink-0 rounded-full border ${
+                      isActive
+                        ? "border-[#111] bg-[#111]"
+                        : "border-[#111]/40 bg-white"
+                    }`}
+                    animate={{ scale: isActive ? 1 : 0.86 }}
+                    transition={
+                      animated
+                        ? { duration: 0.35, ease: easeOut }
+                        : { duration: 0 }
+                    }
+                  />
+                  <div>
+                    <p
+                      className={`font-sans text-2xl font-medium tracking-[-0.04em] transition-colors duration-300 ease-out ${
+                        isActive ? "text-[#111]" : "text-[#111]/45"
+                      }`}
+                    >
+                      {project.name}
+                    </p>
+                    <p
+                      className={`mt-1 font-geist text-base transition-colors duration-300 ease-out ${
+                        isActive ? "text-[#111]/50" : "text-[#111]/30"
+                      }`}
+                    >
+                      {project.blurb}
+                    </p>
+                  </div>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export function PortfolioTimeline() {
+  const reduceMotion = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  // Pinning is desktop-only: hijacking scroll on touch devices feels broken,
+  // and it's skipped entirely for reduced-motion users. Server-renders as false
+  // so the plain stacked list is what ships in the HTML.
+  const isDesktop = useSyncExternalStore(
+    subscribeToDesktop,
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => false,
+  );
+  const pinned = !reduceMotion && isDesktop;
+
+  // Progress through the pinned container (0 → 1), fed by the scroll listener
+  // below. The card track is bound to it, so the smooth scroll between steps
+  // renders as a slide rather than a cut.
+  const progress = useMotionValue(0);
+  const trackY = useTransform(
+    progress,
+    [0, 1],
+    ["0%", `-${((projects.length - 1) / projects.length) * 100}%`],
+  );
+
+  // Latest index, readable from the (non-reactive) wheel/key listeners.
+  const activeRef = useRef(0);
+  // While a step is animating we swallow further input, so one gesture moves
+  // exactly one project and trackpad momentum can't run through the whole list.
+  const lockedRef = useRef(false);
+  const stepEndsAtRef = useRef(0);
+  const unlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const armUnlock = useCallback((delay: number) => {
+    if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+    unlockTimerRef.current = setTimeout(() => {
+      lockedRef.current = false;
+    }, delay);
+  }, []);
+
+  // Scroll the window to a step. The track transform is scroll-linked, so the
+  // smooth scroll *is* the slide animation.
+  const goToStep = useCallback(
+    (index: number) => {
+      const el = containerRef.current;
+      if (!el || !pinned) {
+        setActive(index);
+        activeRef.current = index;
+        return;
+      }
+
+      const travel = el.offsetHeight - window.innerHeight;
+      const containerTop = window.scrollY + el.getBoundingClientRect().top;
+      const top =
+        containerTop + (travel * index) / Math.max(projects.length - 1, 1);
+
+      activeRef.current = index;
+      setActive(index);
+
+      lockedRef.current = true;
+      stepEndsAtRef.current = Date.now() + STEP_MS;
+      armUnlock(STEP_MS);
+
+      window.scrollTo({ top, behavior: "smooth" });
+    },
+    [pinned, armUnlock],
+  );
+
+  // One wheel gesture (or arrow/page key) = one project. At either end we let
+  // the event through untouched so the page scrolls away normally.
+  useEffect(() => {
+    if (!pinned) return;
+
+    const isEngaged = () => {
+      const el = containerRef.current;
+      if (!el) return false;
+
+      const travel = el.offsetHeight - window.innerHeight;
+      const scrolled = -el.getBoundingClientRect().top;
+      return scrolled >= -1 && scrolled <= travel + 1;
+    };
+
+    const step = (direction: number, event: Event) => {
+      // Swallow everything mid-step — including at the ends — so the tail of a
+      // trackpad flick can't leak past the project it just landed on.
+      if (lockedRef.current) {
+        event.preventDefault();
+        armUnlock(Math.max(150, stepEndsAtRef.current - Date.now()));
+        return;
+      }
+
+      const next = activeRef.current + direction;
+      // Past the first/last project: release, so the page keeps scrolling.
+      if (next < 0 || next > projects.length - 1) return;
+
+      event.preventDefault();
+      goToStep(next);
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (!isEngaged() || Math.abs(event.deltaY) < 2) return;
+      step(event.deltaY > 0 ? 1 : -1, event);
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isEngaged()) return;
+
+      const down = ["ArrowDown", "PageDown", " "].includes(event.key);
+      const up = ["ArrowUp", "PageUp"].includes(event.key);
+      if (!down && !up) return;
+
+      step(down ? 1 : -1, event);
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [pinned, goToStep, armUnlock]);
+
+  // Drives the slide, and keeps the rail in sync when the user drags the
+  // scrollbar. Progress updates on every frame — including mid-step — while the
+  // active index is held steady during a step we initiated.
+  useEffect(() => {
+    if (!pinned) return;
+
+    const onScroll = () => {
+      const el = containerRef.current;
+      if (!el) return;
+
+      const travel = el.offsetHeight - window.innerHeight;
+      if (travel <= 0) return;
+
+      const ratio = Math.min(
+        Math.max(-el.getBoundingClientRect().top / travel, 0),
+        1,
+      );
+      progress.set(ratio);
+
+      if (lockedRef.current) return;
+
+      const index = Math.round(ratio * (projects.length - 1));
+      activeRef.current = index;
+      setActive(index);
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pinned, progress]);
+
+  useEffect(
+    () => () => {
+      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+    },
+    [],
+  );
+
+  // Fallback: plain stacked list (mobile, reduced motion, and pre-hydration).
+  if (!pinned) {
+    return (
+      <section className="mx-auto w-full max-w-[1440px] px-6 sm:px-12 lg:px-16">
+        <div className="border-t border-gray-200 py-12">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-[280px_1fr] md:gap-16 lg:grid-cols-[383px_1fr] lg:gap-[53px]">
+            <TimelineRail
+              active={active}
+              onSelect={setActive}
+              animated={false}
+            />
+
+            <div className="flex flex-col gap-16">
+              {projects.map((project) => (
+                <ProjectCard key={project.name} project={project} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative"
+      style={{ height: `${projects.length * 100}vh` }}
+    >
+      <div className="sticky top-0 flex h-screen items-start overflow-hidden">
+        <section className="mx-auto w-full max-w-[1440px] px-6 pt-24 sm:px-12 lg:px-16">
+          <div className="border-t border-gray-200 pt-10">
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-[280px_1fr] md:gap-16 lg:grid-cols-[383px_1fr] lg:gap-[53px]">
+              <TimelineRail active={active} onSelect={goToStep} animated />
+
+              {/* A viewport onto a vertical track: scrolling slides the track
+                  so the next project rises into place, rather than cross-fading. */}
+              <div
+                className="relative overflow-hidden"
+                style={{ height: SLOT_HEIGHT }}
+              >
+                <motion.div style={{ y: trackY }}>
+                  {projects.map((project) => (
+                    <div
+                      key={project.name}
+                      className="overflow-hidden"
+                      style={{ height: SLOT_HEIGHT }}
+                    >
+                      <ProjectCard project={project} />
+                    </div>
+                  ))}
+                </motion.div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
