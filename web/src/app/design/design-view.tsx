@@ -1,49 +1,21 @@
-import { PageHeader } from "@/components/ui/page-header";
-
-const categories = [
-  {
-    id: "branding",
-    name: "Branding",
-    description: "Placeholder description for branding services.",
-  },
-  {
-    id: "business-materials",
-    name: "Business Materials",
-    description: "Placeholder description for business materials.",
-  },
-  {
-    id: "digital-print",
-    name: "Digital & Print",
-    description: "Placeholder description for digital & print design.",
-  },
-];
+import { DesignHero } from "@/components/design/design-hero";
+import { WhatWeDesign } from "@/components/design/what-we-design";
+import { BrandIdentity } from "@/components/design/brand-identity";
+import { BusinessMaterials } from "@/components/design/business-materials";
+import { DigitalPrint } from "@/components/design/digital-print";
+import { DesignProcess } from "@/components/design/design-process";
+import { Packages } from "@/components/design/packages";
 
 export function DesignView() {
   return (
     <div>
-      <PageHeader
-        title="Design"
-        description="Placeholder overview of the design services offered by Gacks Consulting."
-      />
-
-      <section className="mx-auto max-w-5xl px-6 py-16">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-          {categories.map((category) => (
-            <div
-              key={category.id}
-              id={category.id}
-              className="scroll-mt-24 rounded-lg border border-gray-200 p-6"
-            >
-              <h2 className="text-lg font-medium text-gray-900">
-                {category.name}
-              </h2>
-              <p className="mt-2 text-sm text-gray-600">
-                {category.description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <DesignHero />
+      <WhatWeDesign />
+      <BrandIdentity />
+      <BusinessMaterials />
+      <DigitalPrint />
+      <DesignProcess />
+      <Packages />
     </div>
   );
 }

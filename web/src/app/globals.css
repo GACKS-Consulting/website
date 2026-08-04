@@ -20,6 +20,18 @@
   }
 }
 
+/* Same loop the other way. A second keyframe rather than animation-direction,
+   because the `animate-[…]` shorthand utility would reset the direction
+   longhand depending on which rule Tailwind emits last. */
+@keyframes marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none !important;

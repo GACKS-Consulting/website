@@ -53,7 +53,9 @@ export function WhatWeOffer() {
             key={offer.title}
             className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-16"
           >
-            <div className={index % 2 === 1 ? "lg:order-2" : ""}>
+            {/* Figma leads with the illustration: ERP and E-Commerce put the
+                image on the left, CRM and Custom Systems on the right. */}
+            <div className={index % 2 === 0 ? "lg:order-2" : ""}>
               <div className="max-w-md border-t border-gray-200 pt-6">
                 <h3 className="font-sans text-[clamp(1.75rem,3vw,2.75rem)] font-medium tracking-[-0.03em] text-[#111]">
                   {offer.title}
@@ -65,7 +67,7 @@ export function WhatWeOffer() {
             </div>
             <div
               className={`relative aspect-4/3 w-full ${
-                index % 2 === 1 ? "lg:order-1" : ""
+                index % 2 === 0 ? "lg:order-1" : ""
               }`}
             >
               <Image

@@ -22,6 +22,7 @@ export const navLinks: NavLink[] = [
   { href: "/software", label: "Software" },
   { href: "/websites", label: "Websites" },
   { href: "/portfolio", label: "Portfolio" },
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact Us" },
 ];

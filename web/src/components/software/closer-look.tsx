@@ -37,7 +37,7 @@ export function CloserLook() {
       <Reveal className="relative mt-6 aspect-video w-full overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-[0px_4px_18px_0px_rgba(0,0,0,0.05)]">
         <Image
           src="/software/closer-wide.png"
-          alt="Purchase order management screen inside the Fishly platform"
+          alt="Sales and customer analytics dashboard inside the Fishly platform"
           fill
           sizes="(max-width: 1152px) 100vw, 1152px"
           className="object-cover object-top"

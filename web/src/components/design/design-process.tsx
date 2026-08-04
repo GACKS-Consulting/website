@@ -1,0 +1,118 @@
+import { Reveal, RevealItem } from "@/components/ui/reveal";
+import { TrendUpIcon } from "@/components/design/design-icons";
+
+// Figma: four 639×300 cards in a 2×2 grid, rounded-8, 32px padding, alternating
+// white / brand blue. Inside each, a 57×64 icon and an Instrument Serif italic
+// numeral 48/-2.4 sit on one row, then Figtree Medium 32/-1.28 at 93.72% over
+// Geist 22/-0.66 at 50% ink.
+//
+// The artboard ships every card with placeholder copy ("Discover" × 4 and one
+// repeated line); the steps below are the real process written to match.
+
+type Step = {
+  number: string;
+  title: string;
+  body: string;
+  tone: "light" | "blue";
+};
+
+const steps: Step[] = [
+  {
+    number: "01",
+    title: "Discover",
+    body: "We learn your business, your customers and the competitors you are up against.",
+    tone: "light",
+  },
+  {
+    number: "02",
+    title: "Define",
+    body: "We agree the direction — positioning, tone and the look the brand should own.",
+    tone: "blue",
+  },
+  {
+    number: "03",
+    title: "Design",
+    body: "We craft the identity and every asset that carries it, then refine it with you.",
+    tone: "blue",
+  },
+  {
+    number: "04",
+    title: "Deliver",
+    body: "We hand over guidelines and print-ready exports in SVG, PDF and PNG.",
+    tone: "light",
+  },
+];
+
+const tones = {
+  light: {
+    card: "border-[#E3E4E4] bg-white",
+    icon: "text-[#1B46F4]",
+    numeral: "text-[#111]",
+    title: "text-[#111]",
+    body: "text-[#111]/50",
+  },
+  blue: {
+    card: "border-[#1B46F4] bg-[#1B46F4]",
+    icon: "text-white",
+    numeral: "text-white",
+    title: "text-white",
+    body: "text-[#F6F8FF]/80",
+  },
+} as const;
+
+export function DesignProcess() {
+  return (
+    <section className="mx-auto max-w-[1440px] px-6 py-12 sm:py-16 lg:px-16">
+      <Reveal>
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="font-sans text-sm font-bold tracking-[0.1em] text-[#111]/45 uppercase">
+              Our design process
+            </p>
+            <h2 className="mt-3 max-w-[583px] font-sans text-[clamp(2rem,3.33vw,3rem)] leading-[1.05] font-medium tracking-[-0.05em] text-[#111]">
+              Handling your brand with care, every step of the way
+            </h2>
+          </div>
+          <p className="max-w-[449px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.03em] text-[#111]/50 lg:text-right">
+            At GACKS, we have a structured approach in order to provide you with
+            the best quality work possible.
+          </p>
+        </div>
+      </Reveal>
+
+      <Reveal stagger className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
+        {steps.map((step) => {
+          const t = tones[step.tone];
+          return (
+            <RevealItem key={step.number}>
+              <div
+                className={`flex h-full flex-col justify-between gap-10 rounded-lg border p-8 sm:gap-16 ${t.card}`}
+              >
+                <div className="flex items-start justify-between">
+                  <TrendUpIcon className={`h-16 w-[57px] ${t.icon}`} />
+                  <span
+                    className={`font-serif text-5xl leading-none tracking-[-0.05em] italic ${t.numeral}`}
+                  >
+                    {step.number}
+                  </span>
+                </div>
+                <div className="max-w-[373px]">
+                  <h3
+                    className={`font-sans text-[clamp(1.5rem,2.22vw,2rem)] leading-[0.937] font-medium tracking-[-0.04em] ${t.title}`}
+                  >
+                    {step.title}
+                  </h3>
+                  <p
+                    className={`mt-3.5 font-geist text-[clamp(1rem,1.53vw,1.375rem)] leading-normal tracking-[-0.03em] ${t.body}`}
+                  >
+                    {step.body}
+                  </p>
+                </div>
+              </div>
+            </RevealItem>
+          );
+        })}
+      </Reveal>
+    </section>
+  );
+}

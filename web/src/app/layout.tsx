@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Figtree, Geist, Instrument_Serif } from "next/font/google";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -22,11 +23,26 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "GACKS Consulting",
-  description: "GACKS Consulting company website",
+  // Every relative URL in a page's metadata (canonicals, OG images) resolves
+  // against this, so it has to be absolute and environment-aware.
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "GACKS Consulting",
+    // Pages that set a plain string title get the brand appended for free;
+    // pages that already carry it (e.g. "Websites — GACKS Consulting") set
+    // `title.absolute` or keep their own suffix.
+    template: "%s — GACKS Consulting",
+  },
+  description:
+    "GACKS Consulting builds websites, custom software and the tracking behind them for businesses in Mauritius, the UAE and across Africa.",
   icons: {
     icon: [{ url: "/GACKS%20Logo.svg", type: "image/svg+xml" }],
     shortcut: "/GACKS%20Logo.svg",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "GACKS Consulting",
+    locale: "en",
   },
 };
 

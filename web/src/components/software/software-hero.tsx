@@ -53,7 +53,7 @@ export function SoftwareHero() {
           <div className="mx-auto max-w-2xl px-6 lg:hidden">
             <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-gray-200 shadow-[0px_12px_34px_-16px_rgba(0,0,0,0.3)]">
               <Image
-                src="/software/closer-wide.png"
+                src="/software/hero-po.png"
                 alt="Create purchase order screen in the GACKS platform"
                 fill
                 priority
@@ -97,7 +97,7 @@ export function SoftwareHero() {
                 bleeds off the bottom edge. */}
             <div className="absolute top-[24%] left-1/2 z-20 w-[56%] -translate-x-1/2 overflow-hidden rounded-xl border border-gray-800 shadow-[0px_26px_56px_-20px_rgba(0,0,0,0.5)]">
               <Image
-                src="/software/closer-wide.png"
+                src="/software/hero-po.png"
                 alt="Create purchase order screen in the GACKS platform"
                 width={1906}
                 height={1079}

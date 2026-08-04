@@ -11,6 +11,7 @@ const footerLinks = [
   { href: "/design", label: "Design" },
   { href: "/software", label: "Software" },
   { href: "/portfolio", label: "Portfolio" },
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ];
