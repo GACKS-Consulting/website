@@ -111,7 +111,7 @@ export function ArticleHero({
                 contentClassName="gap-1.5"
                 className="inline-flex rounded-lg bg-[#111] px-6 py-3 font-geist text-base font-semibold tracking-[-0.03em] text-white"
               >
-                Book a 15-min demo
+                Book a free demo
                 <WipeArrow />
               </WipeButton>
             </motion.div>

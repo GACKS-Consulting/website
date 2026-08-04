@@ -92,7 +92,7 @@ export function Services() {
     <ServicesSection
       eyebrow="-Services"
       heading="Providing you with all your digital needs"
-      description="Our team contains a lot of experience people to bla bla bla bla do a lot of the the things you may need."
+      description="From websites and custom software to mobile apps and branding, our team covers every part of your digital presence under one roof."
       services={services}
     />
   );

@@ -24,6 +24,8 @@ type Payload = {
   focus?: string;
   preferredTime?: string;
   notes?: string;
+  /** Which article the request came from — becomes the Message headline. */
+  topic?: string;
   source?: string;
   company?: string; // honeypot
 };
@@ -71,7 +73,7 @@ export async function POST(request: Request) {
   }
 
   const message = [
-    "15-minute demo request — Meta Ads × WordPress",
+    `15-minute demo request — ${clean(body.topic) || "website enquiry"}`,
     `Website: ${clean(body.website) || "—"}`,
     `Main focus: ${clean(body.focus) || "—"}`,
     `Preferred slot: ${clean(body.preferredTime) || "—"}`,

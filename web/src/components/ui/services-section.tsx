@@ -119,71 +119,86 @@ export function ServicesSection({
         </div>
       </Reveal>
 
-      <Reveal
-        stagger
-        className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-      >
-        {services.map((service, index) => {
-          const number = service.number ?? String(index + 1).padStart(2, "0");
-          const tone = tones[service.tone ?? "light"];
+      {/* Mobile keeps the cards on one swipeable row: each card is 80% of the
+          viewport so the next one always peeks in from the right, and the
+          gradient below fades that edge so the row reads as scrollable rather
+          than clipped. From sm up it snaps back to the Figma grid. */}
+      <div className="relative">
+        <Reveal
+          stagger
+          className="mt-16 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 scrollbar-none sm:grid sm:grid-cols-2 sm:gap-0 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+        >
+          {services.map((service, index) => {
+            const number = service.number ?? String(index + 1).padStart(2, "0");
+            const tone = tones[service.tone ?? "light"];
 
-          return (
-            <RevealItem key={number} className="aspect-[360/458]">
-              <motion.div
-                initial="rest"
-                animate="rest"
-                whileHover="hover"
-                variants={tone.card}
-                transition={hoverTransition}
-                className="group relative h-full w-full overflow-hidden border"
+            return (
+              <RevealItem
+                key={number}
+                className="aspect-[360/458] w-[80%] shrink-0 snap-start sm:w-auto sm:shrink"
               >
-                <div className="relative z-10 px-[8.6%] pt-[7.2%]">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p
-                        className={`font-sans text-[clamp(1.125rem,1.39vw,1.25rem)] leading-[0.795] font-bold tracking-[-0.04em] transition-colors duration-300 ease-out ${tone.number}`}
+                <motion.div
+                  initial="rest"
+                  animate="rest"
+                  whileHover="hover"
+                  variants={tone.card}
+                  transition={hoverTransition}
+                  className="group relative h-full w-full overflow-hidden rounded-2xl border sm:rounded-none"
+                >
+                  <div className="relative z-10 px-[8.6%] pt-[7.2%]">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <p
+                          className={`font-sans text-[clamp(1.125rem,1.39vw,1.25rem)] leading-[0.795] font-bold tracking-[-0.04em] transition-colors duration-300 ease-out ${tone.number}`}
+                        >
+                          {number}
+                        </p>
+                        <h3
+                          className={`mt-[4.8%] font-sans text-[clamp(1.5rem,2.22vw,2rem)] leading-[0.937] font-medium tracking-[-0.04em] transition-colors duration-300 ease-out ${tone.title}`}
+                        >
+                          {service.title}
+                        </h3>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className={`text-lg opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 ${tone.arrow}`}
                       >
-                        {number}
-                      </p>
-                      <h3
-                        className={`mt-[4.8%] font-sans text-[clamp(1.5rem,2.22vw,2rem)] leading-[0.937] font-medium tracking-[-0.04em] transition-colors duration-300 ease-out ${tone.title}`}
-                      >
-                        {service.title}
-                      </h3>
+                        <WipeArrow />
+                      </span>
                     </div>
-                    <span
-                      aria-hidden="true"
-                      className={`text-lg opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 ${tone.arrow}`}
-                    >
-                      <WipeArrow />
-                    </span>
+
+                    {/* 283 of the 360 card in Figma; the wrapper's content box is
+                        already 82.8% of the card, so 95% of it lands on 78.6%. */}
+                    {service.body ? (
+                      <p
+                        className={`mt-5 max-w-[95%] font-geist text-[clamp(0.9375rem,1.18vw,1.0625rem)] leading-normal tracking-[-0.03em] transition-colors duration-300 ease-out ${tone.body}`}
+                      >
+                        {service.body}
+                      </p>
+                    ) : null}
                   </div>
 
-                  {/* 283 of the 360 card in Figma; the wrapper's content box is
-                      already 82.8% of the card, so 95% of it lands on 78.6%. */}
-                  {service.body ? (
-                    <p
-                      className={`mt-5 max-w-[95%] font-geist text-[clamp(0.9375rem,1.18vw,1.0625rem)] leading-normal tracking-[-0.03em] transition-colors duration-300 ease-out ${tone.body}`}
-                    >
-                      {service.body}
-                    </p>
-                  ) : null}
-                </div>
-
-                {/* inset-0 so the artwork keeps resolving its percentages against
-                    the card box — the wrapper only exists to carry the transform. */}
-                <motion.div
-                  variants={artHover}
-                  transition={hoverTransition}
-                  className="absolute inset-0"
-                >
-                  {service.art}
+                  {/* inset-0 so the artwork keeps resolving its percentages against
+                      the card box — the wrapper only exists to carry the transform. */}
+                  <motion.div
+                    variants={artHover}
+                    transition={hoverTransition}
+                    className="absolute inset-0"
+                  >
+                    {service.art}
+                  </motion.div>
                 </motion.div>
-              </motion.div>
-            </RevealItem>
-          );
-        })}
-      </Reveal>
+              </RevealItem>
+            );
+          })}
+        </Reveal>
+
+        {/* Right-edge fade: the only static cue that the row keeps going. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-white to-transparent sm:hidden"
+        />
+      </div>
     </section>
   );
 }

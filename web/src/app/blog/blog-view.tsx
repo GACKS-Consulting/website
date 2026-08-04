@@ -17,6 +17,12 @@ const COVERS: Record<
     width: 1195,
     height: 828,
   },
+  "seo-targeting-for-mauritian-businesses": {
+    src: "/blogs/seo-1.png",
+    alt: "Semrush position tracking scoped to Mauritius showing 9.38% visibility and top keyword positions, beside a site audit health score of 93%",
+    width: 1541,
+    height: 480,
+  },
 };
 
 const TOPICS = [
@@ -35,32 +41,26 @@ const TOPICS = [
 ];
 
 export function BlogView() {
-  const [featured, ...rest] = sortedArticles;
+  // One column of identically-sized cards. An explicit `featured: true` only
+  // decides which post leads — it no longer changes how a card looks, so the
+  // second article never reads as a lesser one.
+  const featured = sortedArticles.find((article) => article.featured);
+  const ordered = featured
+    ? [featured, ...sortedArticles.filter((article) => article !== featured)]
+    : sortedArticles;
 
   return (
     <div>
       <BlogHero />
 
       <section className="mx-auto max-w-[1240px] px-6 pb-6 sm:px-10">
-        {featured ? (
-          <Reveal>
-            <ArticleCard
-              article={featured}
-              featured
-              image={COVERS[featured.slug]}
-            />
-          </Reveal>
-        ) : null}
-
-        {rest.length > 0 ? (
-          <Reveal stagger className="mt-8 grid gap-8 md:grid-cols-2">
-            {rest.map((article) => (
-              <RevealItem key={article.slug}>
-                <ArticleCard article={article} image={COVERS[article.slug]} />
-              </RevealItem>
-            ))}
-          </Reveal>
-        ) : null}
+        <Reveal stagger className="flex flex-col gap-8">
+          {ordered.map((article) => (
+            <RevealItem key={article.slug}>
+              <ArticleCard article={article} image={COVERS[article.slug]} />
+            </RevealItem>
+          ))}
+        </Reveal>
       </section>
 
       <div className="mt-14">
@@ -100,8 +100,8 @@ export function BlogView() {
 
       <CtaSection
         heading="Want this run on your account?"
-        description="Book a 15-minute call and we'll show you exactly where your tracking is leaking."
-        ctaLabel="Book a 15-min demo"
+        description="Book a free 15-minute call and we'll show you exactly where your tracking is leaking."
+        ctaLabel="Book a free demo"
         ctaHref="/blog/meta-ads-integration-with-wordpress-website#book-a-demo"
       />
     </div>

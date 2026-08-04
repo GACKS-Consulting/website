@@ -28,6 +28,34 @@ export type Article = {
 
 export const articles: Article[] = [
   {
+    slug: "seo-targeting-for-mauritian-businesses",
+    title: "SEO Targeting for Mauritian Businesses",
+    metaTitle: "SEO Targeting for Mauritian Businesses",
+    description:
+      "Ranking #1 in Mauritius is a different game to ranking globally. How we use Semrush position tracking, competitor analysis and site audits to move Mauritian businesses onto page one — and why your dashboard says zero when you're already ranking.",
+    excerpt:
+      "A Mauritian store ranking #2 and #3 on Google.mu had an Authority Score of 7 and a reported organic traffic of zero. Both were true. Here's how to read local SEO data properly — and what to do with it.",
+    category: "SEO & Search",
+    publishedAt: "2026-08-05",
+    updatedAt: "2026-08-05",
+    readMinutes: 13,
+    author: { name: "GACKS Consulting", role: "Growth engineering team" },
+    keywords: [
+      "seo mauritius",
+      "seo agency mauritius",
+      "seo targeting for mauritian businesses",
+      "rank on google mauritius",
+      "semrush position tracking mauritius",
+      "competitor analysis seo",
+      "local seo mauritius",
+      "google business profile mauritius",
+      "ai search visibility",
+    ],
+    regions: ["Mauritius", "Indian Ocean", "Africa"],
+    coverLabel:
+      "Semrush position tracking scoped to Mauritius alongside a site audit health score",
+  },
+  {
     slug: "meta-ads-integration-with-wordpress-website",
     title: "Meta Ads Integration with WordPress Website",
     metaTitle: "Meta Ads Integration with a WordPress Website",

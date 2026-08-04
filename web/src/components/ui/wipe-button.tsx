@@ -86,7 +86,7 @@ export function WipeButton({
           duration: reduceMotion ? 0 : 0.34,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className={`pointer-events-none absolute inset-0 z-20 inline-flex w-full items-center justify-center ${contentClassName}`}
+        className={`pointer-events-none absolute -inset-px z-20 inline-flex items-center justify-center ${contentClassName}`}
         style={{ backgroundColor: wipeColor, color: wipeTextColor }}
       >
         {children}
@@ -94,7 +94,10 @@ export function WipeButton({
     </>
   );
 
-  const sharedClassName = `relative isolate overflow-hidden ${className}`;
+  // The UA focus ring is a blue `auto` outline that clashes with the wipe, and
+  // it reads as a hover artifact because whileFocus plays the same wipe. Swap it
+  // for an on-brand ring that only shows for keyboard focus.
+  const sharedClassName = `relative isolate overflow-hidden focus:outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${className}`;
 
   if (href) {
     return (

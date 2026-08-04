@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Figtree, Geist, Instrument_Serif } from "next/font/google";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { ContactFab } from "@/components/layout/contact-fab";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -60,6 +61,8 @@ export default function RootLayout({
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
+        {/* Site-wide, minus /contact and /blog/* — see the component. */}
+        <ContactFab />
       </body>
     </html>
   );

@@ -80,39 +80,56 @@ export function DesignProcess() {
         </div>
       </Reveal>
 
-      <Reveal stagger className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
-        {steps.map((step) => {
-          const t = tones[step.tone];
-          return (
-            <RevealItem key={step.number}>
-              <div
-                className={`flex h-full flex-col justify-between gap-10 rounded-lg border p-8 sm:gap-16 ${t.card}`}
+      {/* Mobile swipes the steps sideways instead of stacking four tall cards:
+          80%-wide cards leave the next one peeking, and the gradient fades the
+          right edge so the row reads as scrollable. Grid returns from sm up. */}
+      <div className="relative">
+        <Reveal
+          stagger
+          className="mt-10 -mx-6 flex snap-x snap-mandatory scroll-px-6 items-stretch gap-4 overflow-x-auto px-6 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-1 sm:gap-8 sm:overflow-visible sm:px-0 lg:grid-cols-2 [&::-webkit-scrollbar]:hidden"
+        >
+          {steps.map((step) => {
+            const t = tones[step.tone];
+            return (
+              <RevealItem
+                key={step.number}
+                className="w-[80%] shrink-0 snap-start sm:w-auto sm:shrink"
               >
-                <div className="flex items-start justify-between">
-                  <TrendUpIcon className={`h-16 w-[57px] ${t.icon}`} />
-                  <span
-                    className={`font-serif text-5xl leading-none tracking-[-0.05em] italic ${t.numeral}`}
-                  >
-                    {step.number}
-                  </span>
+                <div
+                  className={`flex h-full flex-col justify-between gap-10 rounded-lg border p-8 sm:gap-16 ${t.card}`}
+                >
+                  <div className="flex items-start justify-between">
+                    <TrendUpIcon className={`h-16 w-[57px] ${t.icon}`} />
+                    <span
+                      className={`font-serif text-5xl leading-none tracking-[-0.05em] italic ${t.numeral}`}
+                    >
+                      {step.number}
+                    </span>
+                  </div>
+                  <div className="max-w-[373px]">
+                    <h3
+                      className={`font-sans text-[clamp(1.5rem,2.22vw,2rem)] leading-[0.937] font-medium tracking-[-0.04em] ${t.title}`}
+                    >
+                      {step.title}
+                    </h3>
+                    <p
+                      className={`mt-3.5 font-geist text-[clamp(1rem,1.53vw,1.375rem)] leading-normal tracking-[-0.03em] ${t.body}`}
+                    >
+                      {step.body}
+                    </p>
+                  </div>
                 </div>
-                <div className="max-w-[373px]">
-                  <h3
-                    className={`font-sans text-[clamp(1.5rem,2.22vw,2rem)] leading-[0.937] font-medium tracking-[-0.04em] ${t.title}`}
-                  >
-                    {step.title}
-                  </h3>
-                  <p
-                    className={`mt-3.5 font-geist text-[clamp(1rem,1.53vw,1.375rem)] leading-normal tracking-[-0.03em] ${t.body}`}
-                  >
-                    {step.body}
-                  </p>
-                </div>
-              </div>
-            </RevealItem>
-          );
-        })}
-      </Reveal>
+              </RevealItem>
+            );
+          })}
+        </Reveal>
+
+        {/* Right-edge fade: the only static cue that the row keeps going. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -right-6 w-10 bg-linear-to-l from-white to-transparent sm:hidden"
+        />
+      </div>
     </section>
   );
 }

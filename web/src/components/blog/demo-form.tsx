@@ -14,13 +14,13 @@ import { easeOut, fadeUp, fadeUpStagger } from "@/lib/motion";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-const FOCUS_OPTIONS = [
-  { value: "", label: "Select the closest one" },
-  { value: "Running Meta Ads but leads aren't tracked", label: "Running Meta Ads but leads aren't tracked" },
-  { value: "Leads arrive by email and get lost", label: "Leads arrive by email and get lost" },
-  { value: "No CRM yet — need one set up", label: "No CRM yet — need one set up" },
-  { value: "WordPress site needs rebuilding for conversions", label: "WordPress site needs rebuilding for conversions" },
-  { value: "Not advertising yet — starting from zero", label: "Not advertising yet — starting from zero" },
+/** Default focus list. Articles pass their own via `focusOptions`. */
+const DEFAULT_FOCUS = [
+  "Running Meta Ads but leads aren't tracked",
+  "Leads arrive by email and get lost",
+  "No CRM yet — need one set up",
+  "WordPress site needs rebuilding for conversions",
+  "Not advertising yet — starting from zero",
 ];
 
 const TIME_OPTIONS = [
@@ -30,7 +30,23 @@ const TIME_OPTIONS = [
   { value: "Evening (17:00–20:00)", label: "Evening (17:00–20:00)" },
 ];
 
-export function DemoForm({ source = "blog-meta-ads-demo" }: { source?: string }) {
+type DemoFormProps = {
+  /** Tags the row in the Leads sheet so demo sources can be reported on. */
+  source?: string;
+  /** Headline of the Message column — say which article this came from. */
+  topic?: string;
+  blurb?: string;
+  focusOptions?: string[];
+  notesPlaceholder?: string;
+};
+
+export function DemoForm({
+  source = "blog-demo",
+  topic = "website enquiry",
+  blurb = "No pitch deck. We look at your site and your ad account, show you exactly where leads are leaking, and tell you what it takes to fix it. If we're not the right fit, we'll say so.",
+  focusOptions = DEFAULT_FOCUS,
+  notesPlaceholder = "We spend about MUR 40k/month on Meta and have no idea what converts...",
+}: DemoFormProps) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -48,7 +64,7 @@ export function DemoForm({ source = "blog-meta-ads-demo" }: { source?: string })
       const response = await fetch("/api/demo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source }),
+        body: JSON.stringify({ ...data, source, topic }),
       });
       const result = await response.json().catch(() => ({ ok: false }));
 
@@ -75,21 +91,23 @@ export function DemoForm({ source = "blog-meta-ads-demo" }: { source?: string })
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-80px" }}
-      className="w-full rounded-2xl border border-[#dde2e5] bg-white p-6 shadow-[0px_10px_30px_-18px_rgba(0,0,0,0.35)] sm:p-8"
+      className="w-full"
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-7">
         <motion.div variants={fadeUp}>
-          <h3 className="font-sans text-xl font-medium tracking-[-0.03em] text-[#111]">
-            Book your 15-minute demo
+          <h3 className="font-sans text-[1.5rem] leading-tight font-medium tracking-[-0.035em] text-[#111]">
+            Book your{" "}
+            <span className="font-serif font-normal italic tracking-normal text-[#1B46F4]">
+              free
+            </span>{" "}
+            demo
           </h3>
-          <p className="mt-2 font-geist text-sm leading-relaxed text-[#111]/55">
-            No pitch deck. We look at your site and your ad account, show you
-            exactly where leads are leaking, and tell you what it takes to fix
-            it. If we&apos;re not the right fit, we&apos;ll say so.
+          <p className="mt-2 max-w-md font-geist text-sm leading-relaxed text-[#5e6366]">
+            {blurb}
           </p>
         </motion.div>
 
-        <div className="flex flex-col gap-5">
+        <div className="grid gap-4 sm:grid-cols-2">
           <motion.div variants={fadeUp}>
             <TextField
               label="Full Name"
@@ -116,7 +134,7 @@ export function DemoForm({ source = "blog-meta-ads-demo" }: { source?: string })
           <motion.div variants={fadeUp} className="flex gap-2">
             <CountryCodeSelect />
             <TextField
-              className="flex-1"
+              className="min-w-0 flex-1"
               label="WhatsApp / Phone"
               name="phone"
               type="tel"
@@ -137,16 +155,19 @@ export function DemoForm({ source = "blog-meta-ads-demo" }: { source?: string })
             />
           </motion.div>
 
-          <motion.div variants={fadeUp}>
+          <motion.div variants={fadeUp} className="sm:col-span-2">
             <SelectField
               label="What should we look at first?"
               name="focus"
-              options={FOCUS_OPTIONS}
+              options={[
+                { value: "", label: "Select the closest one" },
+                ...focusOptions.map((value) => ({ value, label: value })),
+              ]}
               disabled={submitting}
             />
           </motion.div>
 
-          <motion.div variants={fadeUp}>
+          <motion.div variants={fadeUp} className="sm:col-span-2">
             <SelectField
               label="Preferred time (your local time)"
               name="preferredTime"
@@ -155,12 +176,12 @@ export function DemoForm({ source = "blog-meta-ads-demo" }: { source?: string })
             />
           </motion.div>
 
-          <motion.div variants={fadeUp}>
+          <motion.div variants={fadeUp} className="sm:col-span-2">
             <TextAreaField
               label="Anything else? (optional)"
               name="notes"
               rows={2}
-              placeholder="We spend about MUR 40k/month on Meta and have no idea what converts..."
+              placeholder={notesPlaceholder}
               disabled={submitting}
             />
           </motion.div>
@@ -183,18 +204,18 @@ export function DemoForm({ source = "blog-meta-ads-demo" }: { source?: string })
               disabled={submitting}
               wipeColor="#1B46F4"
               wipeTextColor="#ffffff"
-              className="inline-flex w-full rounded-xl bg-[#111] py-4 text-center font-geist font-bold tracking-tight text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex w-full rounded-lg bg-[#111] py-4 text-center font-geist font-semibold tracking-[-0.02em] text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting ? "Booking..." : "Schedule my 15-minute demo"}
+              {submitting ? "Booking..." : "Book my free demo"}
             </WipeButton>
           </motion.div>
 
           <motion.p
             variants={fadeUp}
-            className="text-center font-geist text-xs leading-relaxed text-[#111]/40"
+            className="text-center font-geist text-xs leading-relaxed text-[#abafb1]"
           >
-            We reply within one business day. Your details go to our team only —
-            never resold, never added to a mailing list.
+            Free, no obligation, no card. We reply within one business day. Your
+            details go to our team only
           </motion.p>
 
           <AnimatePresence mode="wait">
@@ -230,8 +251,10 @@ function Feedback({
       exit={{ opacity: 0, y: -4 }}
       transition={{ duration: 0.18, ease: easeOut }}
       role="status"
-      className={`font-geist text-sm ${
-        tone === "success" ? "text-[#111]" : "text-[#b42318]"
+      className={`rounded-lg border px-4 py-3 font-geist text-sm leading-relaxed ${
+        tone === "success"
+          ? "border-[#1B46F4]/20 bg-[#1B46F4]/5 text-[#111]"
+          : "border-[#b42318]/20 bg-[#b42318]/5 text-[#b42318]"
       }`}
     >
       {children}

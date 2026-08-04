@@ -4,6 +4,7 @@ import { ArticleImage } from "@/components/blog/article-image";
 import { ArticleFigure } from "@/components/blog/article-figure";
 import { IntegrationTicker } from "@/components/blog/integration-ticker";
 import { ReadingProgress } from "@/components/blog/reading-progress";
+import { DemoFab } from "@/components/blog/demo-fab";
 import { StatBand } from "@/components/blog/stat-band";
 import { TableOfContents } from "@/components/blog/table-of-contents";
 import { DemoCta } from "@/components/blog/demo-cta";
@@ -45,6 +46,7 @@ export function ArticleView() {
   return (
     <div>
       <ReadingProgress targetId="article-body" />
+      <DemoFab />
 
       <ArticleHero article={article}>
         Meta Ads Integration with a{" "}
@@ -272,8 +274,8 @@ export function ArticleView() {
               WooCommerce already knows everything Meta wants: the product ID,
               the value, the currency, the customer&apos;s email and phone, and
               the order status. The work is passing it correctly —{" "}
-              <code>content_ids</code> matching the catalogue&apos;s item IDs
-              exactly, <code>value</code> and <code>currency</code> on every
+              <code>content_ids</code>{" "}
+              matching the catalogue&apos;s item IDs exactly, <code>value</code> and <code>currency</code> on every
               commerce event, and the customer parameters hashed before they
               leave the server. Mismatched <code>content_ids</code> is the single
               most common reason Advantage+ catalogue ads underperform: the ad
@@ -585,7 +587,24 @@ export function ArticleView() {
         </div>
       </div>
 
-      <DemoCta />
+      <DemoCta
+        source="blog-meta-ads-demo"
+        topic="Meta Ads × WordPress"
+        promises={[
+          "A screen-share audit of your Meta Pixel and Conversions API setup",
+          "Where your WordPress forms are dropping leads — and the fix",
+          "What a CRM would actually change for your follow-up speed",
+          "A straight answer on cost and timeline before you spend anything",
+        ]}
+        formBlurb="No pitch deck. We look at your site and your ad account, show you exactly where leads are leaking, and tell you what it takes to fix it. If we're not the right fit, we'll say so."
+        focusOptions={[
+          "Running Meta Ads but leads aren't tracked",
+          "Leads arrive by email and get lost",
+          "No CRM yet — need one set up",
+          "WordPress site needs rebuilding for conversions",
+          "Not advertising yet — starting from zero",
+        ]}
+      />
     </div>
   );
 }

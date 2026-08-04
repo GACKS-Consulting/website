@@ -8,7 +8,12 @@ import type { ReactNode } from "react";
 
 export function Lede({ children }: { children: ReactNode }) {
   return (
-    <p className="font-geist text-[clamp(1.125rem,1.5vw,1.3rem)] leading-[1.65] tracking-[-0.01em] text-[#111]/70">
+    // The id marks where the read begins — DemoFab watches it to know when to
+    // introduce itself.
+    <p
+      id="article-lede"
+      className="font-geist text-[clamp(1.125rem,1.5vw,1.3rem)] leading-[1.65] tracking-[-0.01em] text-[#111]/70"
+    >
       {children}
     </p>
   );
