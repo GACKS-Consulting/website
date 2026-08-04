@@ -18,8 +18,11 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# local env files
-.env*.local
+# env files — everything except the committed .env.example template. .env.prod
+# holds the real production secrets and must never be committed.
+.env
+.env.*
+!.env.example
 
 # typescript
 *.tsbuildinfo

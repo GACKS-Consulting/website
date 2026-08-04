@@ -1,0 +1,31 @@
+# Nixpacks build for the Next.js app.
+#
+# This file is the build root, so the deploy platform's "base directory" must be
+# set to `web` (the repo root holds no app). Runtime env vars — NEXT_PUBLIC_SITE_URL,
+# GOOGLE_SCRIPT_URL, GOOGLE_SCRIPT_SECRET — come from the platform, see .env.prod.
+
+providers = ["node"]
+
+[variables]
+# Node 22 LTS. `engines.node` in package.json says the same thing; this pins it
+# even if the platform ignores engines.
+NIXPACKS_NODE_VERSION = "22"
+# Nixpacks defaults NODE_ENV=production, which would make `npm ci` drop
+# devDependencies — tailwind, typescript and eslint-config-next are all devDeps
+# and the build needs them.
+NPM_CONFIG_PRODUCTION = "false"
+NEXT_TELEMETRY_DISABLED = "1"
+
+[phases.setup]
+nixPkgs = ["nodejs_22"]
+
+[phases.install]
+cmds = ["npm ci --include=dev"]
+
+[phases.build]
+cmds = ["npm run build"]
+
+[start]
+# `next start` already binds 0.0.0.0 and honours $PORT, which is what the
+# platform injects.
+cmd = "npm run start"
