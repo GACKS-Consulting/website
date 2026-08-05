@@ -31,7 +31,7 @@ export function WebsitesHero() {
         >
           <motion.h1
             variants={fadeUp}
-            className="max-w-[740px] font-sans text-[clamp(2.5rem,4.44vw,4rem)] leading-[0.795] font-medium tracking-[-0.05em] text-[#111]"
+            className="max-w-[740px] font-sans text-[clamp(2.5rem,4.44vw,4rem)] leading-[0.95] font-medium tracking-[-0.05em] text-[#111]"
           >
             Grow your <span className="text-[#1B46F4]">online</span> presence
             {/* Block, not a natural wrap: the artboard's 740px text box breaks

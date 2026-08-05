@@ -47,14 +47,14 @@ const timeline: Year[] = [
         blurb: "End to End Seafood Platform",
         tags: ["ERP", "Mobile", "Web Dashboard", "AI Integration"],
         description:
-          "Fishy was a Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+          "Fishly is a supply-chain and procurement platform that brings inventory, orders, purchase orders, invoicing, deliveries, suppliers, customers, fleet and warehouse management into one place. Real-time routing, analytics and intelligent procurement tools give teams clearer visibility and faster, more confident decisions.",
       },
       {
-        name: "Bolt",
-        blurb: "Digital finance app for energy",
+        name: "Buzz",
+        blurb: "Energy insights for better habits",
         tags: ["CryptoCurrency", "Mobile", "Web Dashboard", "AI Integration"],
         description:
-          "Bolt was a Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+          "Buzz helps people and organisations understand, track and improve their energy use. Clear insights and practical actions make it easier to reduce waste, make smarter decisions and build more sustainable habits over time.",
       },
       {
         name: "Gently",
@@ -115,7 +115,7 @@ const timeline: Year[] = [
         blurb: "On-demand services marketplace",
         tags: ["Mobile", "Marketplace", "Bookings", "Reviews"],
         description:
-          "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+          "Servis connects clients and freelancers through a streamlined hiring experience. Users can explore services and opportunities, view profiles, post or apply for jobs, manage chats and schedules, and access AI-assisted support in one secure app.",
         shots: [
           { src: "/portfolio/servis-1.png", width: 432, height: 886 },
           { src: "/portfolio/servis-2.png", width: 363, height: 785 },
@@ -127,7 +127,7 @@ const timeline: Year[] = [
 ];
 
 // Every carousel screen renders at this height; width follows its aspect ratio.
-// Kept as large as the pinned panel allows — phone screens are ~844px tall, so
+// Kept as large as the pinned panel allows. Phone screens are ~844px tall, so
 // shrinking them further turns their UI text to mush.
 const SHOT_HEIGHT = 440;
 
@@ -212,8 +212,8 @@ function ProjectCard({ project }: { project: Project }) {
       {shots ? (
         // Auto-sliding carousel. Two identical copies sit side by side, so
         // translating the track -50% loops seamlessly (same trick as the
-        // industries marquee). The gap lives inside each copy — including a
-        // trailing one — so the seam spacing matches. Movement stops under
+        // industries marquee). The gap lives inside each copy, including a
+        // trailing one, so the seam spacing matches. Movement stops under
         // prefers-reduced-motion (globals.css).
         <div className="mt-6 overflow-hidden">
           <div
@@ -457,7 +457,7 @@ export function PortfolioTimeline() {
     };
 
     const step = (direction: number, event: Event) => {
-      // Swallow everything mid-step — including at the ends — so the tail of a
+      // Swallow everything mid-step, including at the ends, so the tail of a
       // trackpad flick can't leak past the project it just landed on.
       if (lockedRef.current) {
         event.preventDefault();
@@ -497,7 +497,7 @@ export function PortfolioTimeline() {
   }, [pinned, goToStep, armUnlock]);
 
   // Drives the slide, and keeps the rail in sync when the user drags the
-  // scrollbar. Progress updates on every frame — including mid-step — while the
+  // scrollbar. Progress updates on every frame, including mid-step, while the
   // active index is held steady during a step we initiated.
   useEffect(() => {
     if (!pinned) return;

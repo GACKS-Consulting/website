@@ -13,7 +13,7 @@ export function WhoWeAre() {
           </RevealItem>
           <RevealItem>
             <h2 className="mt-4 max-w-md font-sans text-[clamp(2rem,4vw,3rem)] leading-[1.05] font-medium tracking-[-0.03em] text-[#111]">
-              This says something about us or our origins
+              Built by curious people who care about doing work that lasts.
             </h2>
           </RevealItem>
           <RevealItem>

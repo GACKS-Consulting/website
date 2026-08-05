@@ -12,8 +12,9 @@ export function PortfolioHero() {
         </h1>
 
         <p className="max-w-md font-geist text-lg text-[#111]/75 sm:text-right">
-          Throughout the years, we&apos;ve had the opportunity to work on some
-          really interesting and impacts projects. Below is a compilation
+          Over the years, we&apos;ve had the opportunity to work on ambitious,
+          impactful projects. Here is a selection of the products, platforms
+          and experiences we&apos;ve brought to life.
         </p>
       </div>
     </section>

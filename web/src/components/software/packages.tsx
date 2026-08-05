@@ -5,13 +5,13 @@ import {
 
 const tiers: PackageTier[] = [
   {
-    name: "Single Module",
-    blurb: "One workflow, fully digitized according to your need and ready to use.",
+    name: "Single Workflow",
+    blurb: "Digitise one essential workflow across up to three connected modules, tailored to the way your team works.",
     features: [
-      "One core module built end-to-end",
+      "Up to 3 connected modules",
       "Up to 3 user roles",
-      "Basic reporting",
-      "2 rounds of revisions",
+      "Essential reporting",
+      "Two refinement rounds",
     ],
     theme: "light",
   },

@@ -9,14 +9,14 @@ import { TrendUpIcon } from "@/components/design/design-icons";
 // The artboard ships every card with placeholder copy ("Discover" × 4 and one
 // repeated line); the steps below are the real process written to match.
 
-type Step = {
+export type ProcessCard = {
   number: string;
   title: string;
   body: string;
   tone: "light" | "blue";
 };
 
-const steps: Step[] = [
+const steps: ProcessCard[] = [
   {
     number: "01",
     title: "Discover",
@@ -60,22 +60,35 @@ const tones = {
   },
 } as const;
 
-export function DesignProcess() {
+type ProcessCardsProps = {
+  eyebrow: string;
+  heading: string;
+  description: string;
+  steps: ProcessCard[];
+  compact?: boolean;
+};
+
+export function ProcessCards({
+  eyebrow,
+  heading,
+  description,
+  steps,
+  compact = false,
+}: ProcessCardsProps) {
   return (
     <section className="mx-auto max-w-[1440px] px-6 py-12 sm:py-16 lg:px-16">
       <Reveal>
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="font-sans text-sm font-bold tracking-[0.1em] text-[#111]/45 uppercase">
-              Our design process
+              {eyebrow}
             </p>
             <h2 className="mt-3 max-w-[583px] font-sans text-[clamp(2rem,3.33vw,3rem)] leading-[1.05] font-medium tracking-[-0.05em] text-[#111]">
-              Handling your brand with care, every step of the way
+              {heading}
             </h2>
           </div>
           <p className="max-w-[449px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.03em] text-[#111]/50 lg:text-right">
-            At GACKS, we have a structured approach in order to provide you with
-            the best quality work possible.
+            {description}
           </p>
         </div>
       </Reveal>
@@ -96,24 +109,28 @@ export function DesignProcess() {
                 className="w-[80%] shrink-0 snap-start sm:w-auto sm:shrink"
               >
                 <div
-                  className={`flex h-full flex-col justify-between gap-10 rounded-lg border p-8 sm:gap-16 ${t.card}`}
+                  className={`flex h-full flex-col justify-between rounded-lg border ${
+                    compact ? "gap-8 p-6 sm:gap-10" : "gap-10 p-8 sm:gap-16"
+                  } ${t.card}`}
                 >
                   <div className="flex items-start justify-between">
-                    <TrendUpIcon className={`h-16 w-[57px] ${t.icon}`} />
+                    <TrendUpIcon
+                      className={`${compact ? "h-12 w-[43px]" : "h-16 w-[57px]"} ${t.icon}`}
+                    />
                     <span
-                      className={`font-serif text-5xl leading-none tracking-[-0.05em] italic ${t.numeral}`}
+                      className={`font-serif ${compact ? "text-4xl" : "text-5xl"} leading-none tracking-[-0.05em] italic ${t.numeral}`}
                     >
                       {step.number}
                     </span>
                   </div>
                   <div className="max-w-[373px]">
                     <h3
-                      className={`font-sans text-[clamp(1.5rem,2.22vw,2rem)] leading-[0.937] font-medium tracking-[-0.04em] ${t.title}`}
+                      className={`font-sans ${compact ? "text-[clamp(1.35rem,1.8vw,1.65rem)]" : "text-[clamp(1.5rem,2.22vw,2rem)]"} leading-[0.937] font-medium tracking-[-0.04em] ${t.title}`}
                     >
                       {step.title}
                     </h3>
                     <p
-                      className={`mt-3.5 font-geist text-[clamp(1rem,1.53vw,1.375rem)] leading-normal tracking-[-0.03em] ${t.body}`}
+                      className={`mt-3.5 font-geist ${compact ? "text-[clamp(0.95rem,1.2vw,1.1rem)]" : "text-[clamp(1rem,1.53vw,1.375rem)]"} leading-normal tracking-[-0.03em] ${t.body}`}
                     >
                       {step.body}
                     </p>
@@ -131,5 +148,16 @@ export function DesignProcess() {
         />
       </div>
     </section>
+  );
+}
+
+export function DesignProcess() {
+  return (
+    <ProcessCards
+      eyebrow="Our design process"
+      heading="Handling your brand with care, every step of the way"
+      description="At GACKS, we have a structured approach in order to provide you with the best quality work possible."
+      steps={steps}
+    />
   );
 }

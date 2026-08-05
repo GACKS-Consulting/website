@@ -19,8 +19,9 @@ export function FeaturedProduct() {
             Digitize your business with a full stack solution
           </h2>
           <p className="mt-8 max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.03em] text-[#111]/50">
-            This software provide you a website for your customers which fully
-            connects to your Backoffice for you to work
+            Manage customers, inventory and internal operations from one
+            connected system, while giving your customers a seamless online
+            experience.
           </p>
           <WipeButton
             href="/products"

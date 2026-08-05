@@ -3,7 +3,7 @@ import { Reveal, RevealItem } from "@/components/ui/reveal";
 const columns = [
   {
     title: "Map your process",
-    body: "We start from how your business already works — the steps, the people and the edge cases — not a template.",
+    body: "We start from how your business already works: the steps, the people and the edge cases, not a template.",
   },
   {
     title: "Design around it",

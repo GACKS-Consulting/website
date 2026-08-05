@@ -17,7 +17,8 @@ export function ContactHero() {
         variants={fadeUp}
         className="mt-8 max-w-md text-lg tracking-tight text-[#111]/50"
       >
-        Fill out our form and we&apos;ll get back to you ASAP.
+        Tell us what you&apos;re looking to build. We&apos;ll get back to you with the
+        right next steps.
       </motion.p>
     </motion.div>
   );
