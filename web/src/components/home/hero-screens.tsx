@@ -114,7 +114,9 @@ export function HeroScreens() {
                     copy === 0 && screen.src === "https://files.catbox.moe/xyycg3.png"
                   }
                   loading={
-                    copy === 0 && screen.src === "https://files.catbox.moe/xyycg3.png"
+                    screen.src === "https://files.catbox.moe/xyycg3.png" ||
+                    (copy === 0 &&
+                      screen.src === "https://files.catbox.moe/oxqvpu.webp")
                       ? "eager"
                       : "lazy"
                   }
