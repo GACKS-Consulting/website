@@ -16,8 +16,8 @@ export function CtaSection({
   ctaHref = "/contact",
 }: CtaSectionProps = {}) {
   return (
-    <section className="mx-auto max-w-8xl px-6 pt-12 pb-24 sm:px-12 lg:px-24">
-      <div className="relative mx-auto flex w-full max-w-[1312px] items-center overflow-hidden rounded-2xl bg-[#1B46F4] sm:aspect-[1312/345]">
+    <section className="mx-auto max-w-8xl px-4 pt-12 pb-6 sm:px-12 sm:pb-24 lg:px-24">
+      <div className="relative mx-auto flex aspect-[369/675] w-full max-w-[1312px] items-start overflow-hidden rounded-2xl bg-[#1B46F4] sm:aspect-[1312/345] sm:items-center">
         {/* 3D logo artwork, bleeding off the top/right/bottom on the right side */}
         <Image
           src="/cta_logo_art.png"
@@ -25,15 +25,15 @@ export function CtaSection({
           width={1670}
           height={942}
           priority
-          className="pointer-events-none absolute top-[70%] left-[-10%] h-[180%] w-auto max-w-none -translate-y-1/2 select-none sm:left-0 md:left-[15%] lg:left-[20%]"
+          className="pointer-events-none absolute top-[46.67%] left-[-136.3%] h-auto w-[345.8%] max-w-none select-none sm:top-[70%] sm:left-[12%] sm:h-[180%] sm:w-auto sm:-translate-y-1/2 md:left-[15%] lg:left-[20%]"
         />
 
-        <div className="relative z-10 px-8 py-8 sm:px-14 sm:py-10">
-          <div className="max-w-md">
-            <h2 className="max-w-[479px] font-sans text-[clamp(1.75rem,3.33vw,3rem)] leading-[0.9] font-medium tracking-[-0.05em] text-white">
+        <div className="relative z-10 w-full px-4 pt-[16.53%] text-center sm:w-auto sm:px-14 sm:pt-10 sm:pb-10 sm:text-left">
+          <div className="mx-auto max-w-md sm:mx-0">
+            <h2 className="mx-auto max-w-[305px] font-sans text-[2.5rem] leading-[0.954] font-medium tracking-[-0.05em] text-white sm:mx-0 sm:max-w-[479px] sm:text-[clamp(1.75rem,3.33vw,3rem)] sm:leading-[0.9]">
               {heading}
             </h2>
-            <p className="mt-6 max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed font-medium tracking-[-0.03em] text-white/98">
+            <p className="mx-auto mt-[18px] max-w-[343px] font-geist text-[1.125rem] leading-normal font-medium tracking-[-0.03em] text-white/98 sm:mx-0 sm:mt-6 sm:text-[clamp(1rem,1.25vw,1.125rem)] sm:leading-relaxed">
               {description}
             </p>
             <WipeButton
@@ -41,7 +41,7 @@ export function CtaSection({
               wipeColor="#111111"
               wipeTextColor="#ffffff"
               contentClassName="gap-1"
-              className="mt-8 inline-flex rounded-lg bg-[#FFE733] px-[18px] py-3 font-geist text-[clamp(1rem,1.25vw,1.125rem)] font-semibold tracking-[-0.05em] text-[#111]"
+              className="mt-[26px] inline-flex rounded-lg bg-[#FFE733] px-[18px] py-3 font-geist text-[1.125rem] font-semibold tracking-[-0.05em] text-[#111] sm:mt-8 sm:text-[clamp(1rem,1.25vw,1.125rem)]"
             >
               {ctaLabel}
               <WipeArrow />

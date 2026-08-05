@@ -77,7 +77,7 @@ export function HomeHero() {
           <motion.h1
             ref={titleRef}
             variants={fadeUp}
-            className="font-sans text-[clamp(2.5rem,5.83vw,5.25rem)] leading-[0.795] font-medium tracking-[-0.05em] text-[#111]"
+            className="font-sans text-[clamp(2.5rem,5.83vw,5.25rem)] leading-[0.86] font-medium tracking-[-0.05em] text-[#111]"
           >
             Grow your <span className="text-[#1B46F4]">business</span> with
             {/* Block, not a natural wrap: the artboard's 874px text box breaks

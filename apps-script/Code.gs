@@ -32,6 +32,10 @@ var COLUMNS = [
   { key: 'countryCode', header: 'Country Code', width: 100 },
   { key: 'phone',       header: 'Phone',        width: 130 },
   { key: 'fullPhone',   header: 'Full Phone',   width: 150 },
+  { key: 'service',     header: 'Service',      width: 150 },
+  { key: 'billingPreference', header: 'Billing Preference', width: 170 },
+  { key: 'budget',      header: 'Budget',       width: 140 },
+  { key: 'timeframe',   header: 'Timeframe',    width: 160 },
   { key: 'message',     header: 'Message',      width: 420 },
   { key: 'status',      header: 'Status',       width: 120 },
   { key: 'owner',       header: 'Owner',        width: 140 },
@@ -125,6 +129,10 @@ function normalize(p) {
     countryCode: countryCode,
     phone: phone,
     fullPhone: phone ? (countryCode + ' ' + phone).trim() : '',
+    service: str(p.service),
+    billingPreference: str(p.billingPreference),
+    budget: str(p.budget),
+    timeframe: str(p.timeframe),
     message: str(p.message),
     status: STATUS_OPTIONS[0],
     owner: '',
@@ -139,8 +147,8 @@ function normalize(p) {
 function validate(lead) {
   var errors = [];
   if (!lead.fullName) errors.push('fullName');
-  if (!lead.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email)) errors.push('email');
-  if (!lead.message) errors.push('message');
+  if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email)) errors.push('email');
+  if (!lead.email && !lead.phone) errors.push('contact');
   return errors;
 }
 
@@ -240,6 +248,10 @@ function notify(lead) {
     'Name:    ' + lead.fullName,
     'Email:   ' + lead.email,
     'Phone:   ' + phone,
+    'Service: ' + lead.service,
+    'Billing: ' + lead.billingPreference,
+    'Budget:  ' + lead.budget,
+    'Timing:  ' + lead.timeframe,
     'Page:    ' + (lead.pageUrl || '—'),
     '',
     'Message:',
@@ -256,6 +268,10 @@ function notify(lead) {
     row('Name', escapeHtml(lead.fullName)),
     row('Email', '<a href="mailto:' + escapeHtml(lead.email) + '" style="color:#111">' + escapeHtml(lead.email) + '</a>'),
     row('Phone', phone === '—' ? '—' : '<a href="tel:' + escapeHtml(lead.fullPhone.replace(/\s/g, '')) + '" style="color:#111">' + escapeHtml(phone) + '</a>'),
+    row('Service', escapeHtml(lead.service)),
+    row('Billing', escapeHtml(lead.billingPreference)),
+    row('Budget', escapeHtml(lead.budget)),
+    row('Timeframe', escapeHtml(lead.timeframe)),
     row('Page', escapeHtml(lead.pageUrl || '—')),
     row('Lead ID', escapeHtml(lead.leadId)),
     '</table>',
@@ -346,6 +362,10 @@ function testInsert() {
         email: 'test@example.com',
         countryCode: '+230',
         phone: '58018214',
+        service: 'software',
+        billingPreference: 'Monthly partnership',
+        budget: 'MUR 20,000',
+        timeframe: '1-month',
         message: 'This is a test submission.',
         source: 'manual-test',
         pageUrl: 'https://gacksconsulting.com/contact',

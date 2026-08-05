@@ -1,7 +1,7 @@
 "use client";
 
+import Image from "next/image";
 import { Reveal } from "@/components/ui/reveal";
-import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { WipeArrow, WipeButton } from "@/components/ui/wipe-button";
 
 // Artboard: copy column x 64→543 (479 wide), product still x 621→1438
@@ -34,9 +34,13 @@ export function FeaturedProduct() {
           </WipeButton>
         </div>
 
-        <ImagePlaceholder
-          label="Featured product screenshot"
-          className="aspect-[817/515] w-full bg-[#EBEBEB]"
+        <Image
+          src="/home/featured%20product.png"
+          alt="GACKS featured product dashboard"
+          width={1634}
+          height={1030}
+          sizes="(min-width: 1024px) 57vw, 100vw"
+          className="aspect-[817/515] w-full object-cover"
         />
       </Reveal>
     </section>

@@ -57,7 +57,7 @@ export function Packages() {
         description:
           "Contact us and let's get started on your project in a matter of days.",
         ctaLabel: "Start a Project",
-        ctaHref: "/contact",
+        ctaHref: "/contact?service=design",
       }}
     />
   );

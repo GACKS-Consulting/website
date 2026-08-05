@@ -23,11 +23,9 @@ const BAND_HEIGHT = 299; // 900 (section bottom) − 601 (row top)
 // the loop uses their mean for the seam between the two copies.
 const GUTTER = 18.71;
 
-// The PNGs are currently 1× Figma exports, so above a 1440px viewport — or on
-// any HiDPI screen — the band is upscaling them and the small UI text goes
-// soft. Re-export the same four frames at 3× and bump this to 3; every other
-// number here is in artboard units and stays put.
-const EXPORT_SCALE = 1;
+// The PNGs are 4× Figma exports. Every other number remains in artboard units,
+// so this only tells Next the source files' true density.
+const EXPORT_SCALE = 4;
 
 // x/frameWidth are the Figma frame's; width/height are the PNG's, in artboard
 // units (i.e. what a 1× export measures).
@@ -114,10 +112,18 @@ export function HeroScreens() {
                   // can actually serve the band's rendered width.
                   width={Math.round(screen.width * EXPORT_SCALE)}
                   height={Math.round(screen.height * EXPORT_SCALE)}
-                  priority={copy === 0}
-                  // Dense product UI — the default q75 re-encode softens the
-                  // dashboard's small text (same reason as the portfolio grid).
-                  quality={95}
+                  // These are already lossless 4× source exports. Serving
+                  // them directly prevents the image optimizer from choosing
+                  // a smaller responsive variant for the dense UI artwork.
+                  unoptimized
+                  priority={
+                    copy === 0 && screen.src === "/home/hero-fishly.png"
+                  }
+                  loading={
+                    copy === 0 && screen.src === "/home/hero-fishly.png"
+                      ? "eager"
+                      : "lazy"
+                  }
                   // The band is always exactly the viewport's width now, so a
                   // screen's rendered width is a flat fraction of it at every
                   // breakpoint.

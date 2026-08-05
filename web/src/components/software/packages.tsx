@@ -49,7 +49,7 @@ export function Packages() {
       tiers={tiers}
       // Same shared <CtaSection> as the homepage; only the heading differs —
       // its description and button already matched the defaults.
-      banner={{ heading: "Need something specific?" }}
+      banner={{ heading: "Need something specific?", ctaHref: "/contact?service=software" }}
     />
   );
 }

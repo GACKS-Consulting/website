@@ -13,6 +13,10 @@ type Payload = {
   email?: string;
   countryCode?: string;
   phone?: string;
+  service?: string;
+  budget?: string;
+  billingPreference?: string;
+  timeframe?: string;
   message?: string;
   company?: string; // honeypot
 };
@@ -37,12 +41,17 @@ export async function POST(request: Request) {
 
   const fullName = body.fullName?.trim() ?? "";
   const email = body.email?.trim().toLowerCase() ?? "";
+  const phone = body.phone?.trim() ?? "";
   const message = body.message?.trim() ?? "";
+  const service = body.service?.trim() ?? "";
+  const budget = body.budget?.trim() ?? "";
+  const billingPreference = body.billingPreference?.trim() ?? "";
+  const timeframe = body.timeframe?.trim() ?? "";
 
   const fields: string[] = [];
   if (!fullName) fields.push("fullName");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) fields.push("email");
-  if (!message) fields.push("message");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) fields.push("email");
+  if (!email && !phone) fields.push("contact");
   if (fields.length) {
     return NextResponse.json({ ok: false, error: "validation_failed", fields }, { status: 400 });
   }
@@ -59,7 +68,11 @@ export async function POST(request: Request) {
         fullName,
         email,
         countryCode: body.countryCode?.trim() ?? "",
-        phone: body.phone?.trim() ?? "",
+        phone,
+        service,
+        budget,
+        billingPreference,
+        timeframe,
         message,
         source: "website-contact",
         pageUrl: headers.get("referer") ?? "",
