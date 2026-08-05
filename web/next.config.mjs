@@ -1,9 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    // Portfolio screenshots are dense UI. The default q75 WebP re-encode leaves
-    // their small text soft, so allow a higher quality alongside the default.
-    qualities: [75, 95],
+    // Dense UI screenshots need a little more detail than Next's default q75.
+    // AVIF is preferred where supported, with WebP as the broad fallback.
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 85, 95],
 
     // The logo mark, the "Trusted by" logos and the /websites advantage icons
     // are SVGs; without this the optimizer refuses them with a 400. Every SVG

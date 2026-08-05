@@ -115,7 +115,9 @@ export function HeroScreens() {
                   // These are already lossless 4× source exports. Serving
                   // them directly prevents the image optimizer from choosing
                   // a smaller responsive variant for the dense UI artwork.
-                  unoptimized
+                  // Serve responsive AVIF/WebP variants instead of the
+                  // original 4x PNG exports.
+                  quality={85}
                   priority={
                     copy === 0 && screen.src === "/home/hero-fishly.png"
                   }
