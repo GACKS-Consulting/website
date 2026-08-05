@@ -1,12 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "files.catbox.moe",
-      },
-    ],
     // Dense UI screenshots need a little more detail than Next's default q75.
     // AVIF is preferred where supported, with WebP as the broad fallback.
     formats: ["image/avif", "image/webp"],

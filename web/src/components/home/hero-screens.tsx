@@ -30,7 +30,7 @@ const EXPORT_SCALE = 4;
 const screens = [
   {
     // Account Access — 82:14430
-    src: "https://files.catbox.moe/oxqvpu.webp",
+    src: "https://assets.gacksconsulting.com/home/hero-incidents.webp",
     alt: "Community incident-reporting app built by GACKS",
     x: -42,
     frameWidth: 235.66,
@@ -39,7 +39,7 @@ const screens = [
   },
   {
     // image 11, the Fishly dashboard — 82:14429
-    src: "https://files.catbox.moe/xyycg3.png",
+    src: "https://assets.gacksconsulting.com/home/hero-fishly.png",
     alt: "Fishly sales and customer dashboard built by GACKS",
     x: 212,
     frameWidth: 876,
@@ -48,7 +48,7 @@ const screens = [
   },
   {
     // Template Page — 82:14503
-    src: "https://files.catbox.moe/14iqhz.webp",
+    src: "https://assets.gacksconsulting.com/home/hero-trips.webp",
     alt: "Tripally trip-planning app built by GACKS",
     x: 1107,
     frameWidth: 228.21,
@@ -57,7 +57,7 @@ const screens = [
   },
   {
     // Frame 427320886, the servis sign-up — 82:14543
-    src: "https://files.catbox.moe/bv7jcl.webp",
+    src: "https://assets.gacksconsulting.com/home/hero-servis.webp",
     alt: "Servis service-marketplace app built by GACKS",
     x: 1354,
     frameWidth: 228,
@@ -111,12 +111,12 @@ export function HeroScreens() {
                   height={Math.round(screen.height * EXPORT_SCALE)}
                   unoptimized
                   priority={
-                    copy === 0 && screen.src === "https://files.catbox.moe/xyycg3.png"
+                    copy === 0 && screen.src === "https://assets.gacksconsulting.com/home/hero-fishly.png"
                   }
                   loading={
-                    screen.src === "https://files.catbox.moe/xyycg3.png" ||
+                    screen.src === "https://assets.gacksconsulting.com/home/hero-fishly.png" ||
                     (copy === 0 &&
-                      screen.src === "https://files.catbox.moe/oxqvpu.webp")
+                      screen.src === "https://assets.gacksconsulting.com/home/hero-incidents.webp")
                       ? "eager"
                       : "lazy"
                   }

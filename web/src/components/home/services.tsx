@@ -36,7 +36,7 @@ const services: ServiceCard[] = [
     title: "Business Software",
     art: (
       <Image
-        src="https://files.catbox.moe/fruetq.png"
+        src="https://assets.gacksconsulting.com/home/service-02-business.png"
         alt="Purchase-order screen in a GACKS business platform"
         width={1906}
         height={1079}
@@ -59,7 +59,7 @@ const services: ServiceCard[] = [
     ),
     art: (
       <Image
-        src="https://files.catbox.moe/zkl3oe.webp"
+        src="https://assets.gacksconsulting.com/home/service-03-mobile.webp"
         alt="Trip-planning mobile app built by GACKS"
         width={852}
         height={1846}
@@ -80,7 +80,7 @@ const services: ServiceCard[] = [
     ),
     art: (
       <Image
-        src="https://files.catbox.moe/105bh6.webp"
+        src="https://assets.gacksconsulting.com/home/service-04-brand.webp"
         alt="Tripally brand guideline card designed by GACKS"
         width={289}
         height={267}
