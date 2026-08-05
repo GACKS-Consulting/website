@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { CountryCodeSelect } from "@/components/ui/country-code-select";
+import { FieldError } from "@/components/ui/field-error";
 import { SelectField } from "@/components/ui/select-field";
 import { WipeButton } from "@/components/ui/wipe-button";
 import { easeOut, fadeUp, fadeUpStagger } from "@/lib/motion";
@@ -29,12 +30,105 @@ const timeframes = [
 const monthlyBudgetOptions = ["MUR 2,000", "MUR 5,000", "MUR 7,500", "MUR 10,000+"];
 const oneTimeBudgetOptions = ["MUR 10,000", "MUR 20,000", "MUR 50,000", "MUR 100,000+"];
 
+const MESSAGE_MAX = 2000;
+
+// Same shape the API route checks, so the browser never sends something the
+// server will only bounce back as a 400.
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+type FieldName = "fullName" | "email" | "phone" | "message" | "service" | "timeframe";
+type Errors = Partial<Record<FieldName, string>>;
+
+type Values = Record<FieldName, string>;
+
+/** Order errors are surfaced in — matches how the fields read down the page. */
+const fieldOrder: FieldName[] = [
+  "fullName",
+  "email",
+  "phone",
+  "message",
+  "service",
+  "timeframe",
+];
+
+function readValues(form: HTMLFormElement): Values {
+  const data = new FormData(form);
+  const get = (key: FieldName) => String(data.get(key) ?? "").trim();
+
+  return {
+    fullName: get("fullName"),
+    email: get("email"),
+    phone: get("phone"),
+    message: get("message"),
+    service: get("service"),
+    timeframe: get("timeframe"),
+  };
+}
+
+function validate(values: Values): Errors {
+  const errors: Errors = {};
+
+  if (!values.fullName) {
+    errors.fullName = "Please enter your full name.";
+  } else if (values.fullName.length < 2) {
+    errors.fullName = "That name looks a little short.";
+  }
+
+  if (!values.email) {
+    errors.email = "Please enter your email address.";
+  } else if (!values.email.includes("@")) {
+    errors.email = "An email address needs an @ — like you@company.com.";
+  } else if (!emailPattern.test(values.email)) {
+    errors.email = "That email doesn't look right. Check it and try again.";
+  }
+
+  const digits = values.phone.replace(/\D/g, "");
+  if (!values.phone) {
+    errors.phone = "Please enter your phone number.";
+  } else if (!/^[\d\s()+.-]+$/.test(values.phone)) {
+    errors.phone = "Use digits only — no letters.";
+  } else if (digits.length < 6 || digits.length > 15) {
+    errors.phone = "Enter a phone number between 6 and 15 digits.";
+  }
+
+  if (!values.message) {
+    errors.message = "Tell us a little about what you need.";
+  } else if (values.message.length < 10) {
+    errors.message = "A sentence or two helps us reply properly.";
+  } else if (values.message.length > MESSAGE_MAX) {
+    errors.message = `Keep it under ${MESSAGE_MAX} characters.`;
+  }
+
+  if (!values.service) errors.service = "Pick the service you need.";
+  if (!values.timeframe) errors.timeframe = "Let us know when you need it.";
+
+  return errors;
+}
+
+/** Maps the API route's `fields` array back onto the inline messages. */
+function errorsFromServer(fields: unknown): Errors {
+  if (!Array.isArray(fields)) return {};
+
+  const errors: Errors = {};
+  for (const field of fields) {
+    if (field === "fullName") errors.fullName = "Please enter your full name.";
+    if (field === "email") errors.email = "That email doesn't look right.";
+    if (field === "contact") errors.email = "Please enter your email address.";
+  }
+  return errors;
+}
+
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Errors>({});
+  // Errors stay hidden until the first submit attempt, then update live.
+  const [showErrors, setShowErrors] = useState(false);
   const [service, setService] = useState("");
+  const [timeframe, setTimeframe] = useState("");
   const [budgetIndex, setBudgetIndex] = useState(1);
   const [billingPreference, setBillingPreference] = useState<"monthly" | "one-time">("monthly");
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -46,11 +140,40 @@ export function ContactForm() {
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
+  function revalidate() {
+    if (!showErrors || !formRef.current) return;
+    setErrors(validate(readValues(formRef.current)));
+  }
+
+  function focusFirstInvalid(form: HTMLFormElement, nextErrors: Errors) {
+    const first = fieldOrder.find((field) => nextErrors[field]);
+    if (!first) return;
+
+    const element = form.elements.namedItem(first);
+    if (element instanceof HTMLElement) {
+      element.focus();
+      element.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "submitting") return;
 
     const form = event.currentTarget;
+    const values = readValues(form);
+    const nextErrors = validate(values);
+
+    setShowErrors(true);
+    setErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length) {
+      setStatus("idle");
+      setError(null);
+      focusFirstInvalid(form, nextErrors);
+      return;
+    }
+
     const data = Object.fromEntries(new FormData(form));
 
     setStatus("submitting");
@@ -65,10 +188,23 @@ export function ContactForm() {
       const result = await response.json().catch(() => ({ ok: false }));
 
       if (!response.ok || !result.ok) {
+        // The server runs the same checks — surface them inline rather than as
+        // a generic failure the person can't act on.
+        if (result.error === "validation_failed") {
+          const serverErrors = errorsFromServer(result.fields);
+          setErrors(serverErrors);
+          setStatus("idle");
+          focusFirstInvalid(form, serverErrors);
+          return;
+        }
         throw new Error(result.error ?? "request_failed");
       }
 
       form.reset();
+      setService("");
+      setTimeframe("");
+      setErrors({});
+      setShowErrors(false);
       setStatus("success");
     } catch (err) {
       console.error(err);
@@ -80,13 +216,21 @@ export function ContactForm() {
   }
 
   const submitting = status === "submitting";
+  const fieldError = (field: FieldName) => (showErrors ? errors[field] : undefined);
 
   return (
     <motion.div
       variants={fadeUpStagger}
       className="w-full rounded-lg border border-[#dde2e5] bg-white p-6 shadow-[0px_4px_8px_rgba(0,0,0,0.07)] sm:p-8"
     >
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-8">
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        onChange={revalidate}
+        onBlur={revalidate}
+        noValidate
+        className="flex flex-col gap-8"
+      >
         <motion.h2
           variants={fadeUp}
           className="text-xl font-semibold tracking-tight text-[#2b2f32]"
@@ -103,44 +247,57 @@ export function ContactForm() {
               autoComplete="name"
               required
               disabled={submitting}
+              error={fieldError("fullName")}
             />
           </motion.div>
 
           <motion.div variants={fadeUp}>
-            <p className="mb-2 text-xs font-medium text-[#5e6366]">
-              Email or phone number <span className="text-[#1B46F4]">*</span>
-            </p>
             <TextField
-              label="Email"
+              label="Email *"
               name="email"
               type="email"
               placeholder="info@gacksconsulting.com"
               autoComplete="email"
+              required
               disabled={submitting}
-            />
-          </motion.div>
-
-          <motion.div variants={fadeUp} className="flex gap-2">
-            <CountryCodeSelect />
-
-            <TextField
-              className="flex-1"
-              label="Phone Number"
-              name="phone"
-              type="tel"
-              placeholder="58018214"
-              autoComplete="tel"
-              disabled={submitting}
+              error={fieldError("email")}
             />
           </motion.div>
 
           <motion.div variants={fadeUp}>
+            <div className="flex gap-2">
+              <CountryCodeSelect />
+
+              <TextField
+                className="flex-1"
+                label="Phone Number *"
+                name="phone"
+                type="tel"
+                placeholder="58018214"
+                autoComplete="tel"
+                required
+                disabled={submitting}
+                invalid={Boolean(fieldError("phone"))}
+                aria-describedby={fieldError("phone") ? "phone-error" : undefined}
+              />
+            </div>
+            {fieldError("phone") && (
+              <div className="mt-1.5">
+                <FieldError id="phone-error">{fieldError("phone")}</FieldError>
+              </div>
+            )}
+          </motion.div>
+
+          <motion.div variants={fadeUp}>
             <TextAreaField
-              label="Message"
+              label="Message *"
               name="message"
               rows={3}
+              maxLength={MESSAGE_MAX}
               placeholder="I need to start a project...."
+              required
               disabled={submitting}
+              error={fieldError("message")}
             />
           </motion.div>
 
@@ -170,12 +327,14 @@ export function ContactForm() {
 
           <motion.div variants={fadeUp}>
             <SelectField
-              label="What service do you need?"
+              label="What service do you need? *"
               name="service"
               options={services}
               value={service}
               onChange={(event) => setService(event.target.value)}
+              required
               disabled={submitting}
+              error={fieldError("service")}
             />
           </motion.div>
 
@@ -191,14 +350,23 @@ export function ContactForm() {
 
           <motion.div variants={fadeUp}>
             <SelectField
-              label="When do you need it?"
+              label="When do you need it? *"
               name="timeframe"
               options={timeframes}
+              value={timeframe}
+              onChange={(event) => setTimeframe(event.target.value)}
+              required
               disabled={submitting}
+              error={fieldError("timeframe")}
             />
           </motion.div>
 
           <AnimatePresence mode="wait">
+            {showErrors && Object.keys(errors).length > 0 && status !== "success" && (
+              <Feedback key="invalid" tone="error">
+                Please fix the highlighted fields and try again.
+              </Feedback>
+            )}
             {status === "success" && (
               <Feedback key="success" tone="success">
                 Thanks — we&apos;ve got your message. We&apos;ll be in touch within one
