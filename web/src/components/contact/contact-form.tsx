@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { CountryCodeSelect } from "@/components/ui/country-code-select";
@@ -31,16 +30,21 @@ const monthlyBudgetOptions = ["MUR 2,000", "MUR 5,000", "MUR 7,500", "MUR 10,000
 const oneTimeBudgetOptions = ["MUR 10,000", "MUR 20,000", "MUR 50,000", "MUR 100,000+"];
 
 export function ContactForm() {
-  const searchParams = useSearchParams();
-  const requestedService = searchParams.get("service");
-  const initialService = services.some((service) => service.value === requestedService)
-    ? requestedService ?? ""
-    : "";
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
-  const [service, setService] = useState(initialService);
+  const [service, setService] = useState("");
   const [budgetIndex, setBudgetIndex] = useState(1);
   const [billingPreference, setBillingPreference] = useState<"monthly" | "one-time">("monthly");
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const requestedService = new URLSearchParams(window.location.search).get("service");
+      if (services.some((option) => option.value === requestedService)) {
+        setService(requestedService ?? "");
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
