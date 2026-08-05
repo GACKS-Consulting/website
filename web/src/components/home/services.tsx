@@ -40,6 +40,9 @@ const services: ServiceCard[] = [
         alt="Purchase-order screen in a GACKS business platform"
         width={1906}
         height={1079}
+        // This high-detail screenshot is already compressed as a small PNG.
+        // Avoid a server-side re-encode that can make its fine UI text soft.
+        unoptimized
         sizes="(max-width: 640px) 185vw, (max-width: 1024px) 93vw, 47vw"
         className="absolute top-[41.3%] left-[8.6%] w-[185%] max-w-none rounded-2xl"
       />
@@ -56,7 +59,7 @@ const services: ServiceCard[] = [
     ),
     art: (
       <Image
-        src="/home/service-03-mobile.png"
+        src="/home/service-03-mobile.webp"
         alt="Trip-planning mobile app built by GACKS"
         width={852}
         height={1846}
@@ -76,7 +79,7 @@ const services: ServiceCard[] = [
     ),
     art: (
       <Image
-        src="/home/service-04-brand.png"
+        src="/home/service-04-brand.webp"
         alt="Tripally brand guideline card designed by GACKS"
         width={289}
         height={267}

@@ -5,6 +5,10 @@ const nextConfig = {
     // AVIF is preferred where supported, with WebP as the broad fallback.
     formats: ["image/avif", "image/webp"],
     qualities: [75, 85, 95],
+    // Keep dynamic optimization within the sizes this site actually renders.
+    // In particular, avoid expensive 3840px transformations on the VPS.
+    deviceSizes: [360, 640, 768, 1024, 1280, 1536],
+    imageSizes: [64, 128, 256, 384, 512],
 
     // The logo mark, the "Trusted by" logos and the /websites advantage icons
     // are SVGs; without this the optimizer refuses them with a 400. Every SVG

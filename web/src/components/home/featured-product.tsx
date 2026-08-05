@@ -35,7 +35,7 @@ export function FeaturedProduct() {
         </div>
 
         <Image
-          src="/home/featured%20product.png"
+          src="/home/featured%20product.webp"
           alt="GACKS featured product dashboard"
           width={1634}
           height={1030}

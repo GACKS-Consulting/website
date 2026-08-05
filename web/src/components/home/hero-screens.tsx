@@ -32,7 +32,7 @@ const EXPORT_SCALE = 4;
 const screens = [
   {
     // Account Access — 82:14430
-    src: "/home/hero-incidents.png",
+    src: "/home/hero-incidents.webp",
     alt: "Community incident-reporting app built by GACKS",
     x: -42,
     frameWidth: 235.66,
@@ -50,7 +50,7 @@ const screens = [
   },
   {
     // Template Page — 82:14503
-    src: "/home/hero-trips.png",
+    src: "/home/hero-trips.webp",
     alt: "Tripally trip-planning app built by GACKS",
     x: 1107,
     frameWidth: 228.21,
@@ -59,7 +59,7 @@ const screens = [
   },
   {
     // Frame 427320886, the servis sign-up — 82:14543
-    src: "/home/hero-servis.png",
+    src: "/home/hero-servis.webp",
     alt: "Servis service-marketplace app built by GACKS",
     x: 1354,
     frameWidth: 228,
@@ -115,9 +115,10 @@ export function HeroScreens() {
                   // These are already lossless 4× source exports. Serving
                   // them directly prevents the image optimizer from choosing
                   // a smaller responsive variant for the dense UI artwork.
-                  // Serve responsive AVIF/WebP variants instead of the
-                  // original 4x PNG exports.
-                  quality={85}
+                  // These files are pre-compressed WebP assets. Serving them
+                  // directly avoids CPU-heavy first-request optimization on
+                  // the production VPS.
+                  unoptimized
                   priority={
                     copy === 0 && screen.src === "/home/hero-fishly.png"
                   }
