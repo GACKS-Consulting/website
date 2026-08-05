@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 // The product-screen band at the bottom of the hero (Home Final → Hero,
 // 82:14404). On the 1440×900 artboard the four screens sit in one row at
 // y=601: the incidents phone bleeds off the left edge, the servis phone off
@@ -33,6 +31,8 @@ const screens = [
   {
     // Account Access — 82:14430
     src: "/home/hero-incidents.webp",
+    srcSet:
+      "/home/hero-incidents-320.webp 320w, /home/hero-incidents-640.webp 640w, /home/hero-incidents-960.webp 960w",
     alt: "Community incident-reporting app built by GACKS",
     x: -42,
     frameWidth: 235.66,
@@ -42,6 +42,8 @@ const screens = [
   {
     // image 11, the Fishly dashboard — 82:14429
     src: "/home/hero-fishly.png",
+    srcSet:
+      "/home/hero-fishly-480.webp 480w, /home/hero-fishly-960.webp 960w, /home/hero-fishly-1440.webp 1440w, /home/hero-fishly-1920.webp 1920w",
     alt: "Fishly sales and customer dashboard built by GACKS",
     x: 212,
     frameWidth: 876,
@@ -51,6 +53,8 @@ const screens = [
   {
     // Template Page — 82:14503
     src: "/home/hero-trips.webp",
+    srcSet:
+      "/home/hero-trips-320.webp 320w, /home/hero-trips-640.webp 640w, /home/hero-trips-960.webp 960w",
     alt: "Tripally trip-planning app built by GACKS",
     x: 1107,
     frameWidth: 228.21,
@@ -60,6 +64,8 @@ const screens = [
   {
     // Frame 427320886, the servis sign-up — 82:14543
     src: "/home/hero-servis.webp",
+    srcSet:
+      "/home/hero-servis-320.webp 320w, /home/hero-servis-640.webp 640w, /home/hero-servis-960.webp 960w",
     alt: "Servis service-marketplace app built by GACKS",
     x: 1354,
     frameWidth: 228,
@@ -104,40 +110,45 @@ export function HeroScreens() {
               className="relative h-full w-1/2 shrink-0"
             >
               {screens.map((screen) => (
-                <Image
+                <picture
                   key={screen.src}
-                  src={screen.src}
-                  alt={copy === 0 ? screen.alt : ""}
-                  // The file's real pixel size, so Next builds a srcset that
-                  // can actually serve the band's rendered width.
-                  width={Math.round(screen.width * EXPORT_SCALE)}
-                  height={Math.round(screen.height * EXPORT_SCALE)}
+                  className="absolute block max-w-none"
                   // These are already lossless 4× source exports. Serving
                   // them directly prevents the image optimizer from choosing
                   // a smaller responsive variant for the dense UI artwork.
                   // These files are pre-compressed WebP assets. Serving them
                   // directly avoids CPU-heavy first-request optimization on
                   // the production VPS.
-                  unoptimized
-                  priority={
-                    copy === 0 && screen.src === "/home/hero-fishly.png"
-                  }
-                  loading={
-                    copy === 0 && screen.src === "/home/hero-fishly.png"
-                      ? "eager"
-                      : "lazy"
-                  }
                   // The band is always exactly the viewport's width now, so a
                   // screen's rendered width is a flat fraction of it at every
                   // breakpoint.
-                  sizes={`${((screen.width / BAND_WIDTH) * 100).toFixed(2)}vw`}
-                  className="absolute h-auto max-w-none select-none"
                   style={{
                     left: pct(screen.x - SHADOW_LEFT - ORIGIN, PERIOD),
                     top: pct(-SHADOW_TOP, BAND_HEIGHT),
                     width: pct(screen.width, PERIOD),
                   }}
-                />
+                >
+                  <img
+                    src={screen.src}
+                    srcSet={screen.srcSet}
+                    sizes={`${((screen.width / BAND_WIDTH) * 100).toFixed(2)}vw`}
+                    alt={copy === 0 ? screen.alt : ""}
+                    width={Math.round(screen.width * EXPORT_SCALE)}
+                    height={Math.round(screen.height * EXPORT_SCALE)}
+                    loading={
+                      copy === 0 && screen.src === "/home/hero-fishly.png"
+                        ? "eager"
+                        : "lazy"
+                    }
+                    fetchPriority={
+                      copy === 0 && screen.src === "/home/hero-fishly.png"
+                        ? "high"
+                        : "auto"
+                    }
+                    decoding="async"
+                    className="h-auto w-full select-none"
+                  />
+                </picture>
               ))}
             </div>
           ))}
