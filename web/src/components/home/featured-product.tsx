@@ -35,10 +35,11 @@ export function FeaturedProduct() {
         </div>
 
         <Image
-          src="/home/featured%20product.webp"
+          src="https://files.catbox.moe/rjgeof.webp"
           alt="GACKS featured product dashboard"
           width={1634}
           height={1030}
+          unoptimized
           sizes="(min-width: 1024px) 57vw, 100vw"
           className="aspect-[817/515] w-full object-cover"
         />
