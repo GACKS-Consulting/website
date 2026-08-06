@@ -19,8 +19,17 @@ import {
 //   biz-receipt   1038px → 519    clipped right  →  left 63.96%  top  6.29%  w 36.04%
 //   biz-quotation  870px → 435    clipped left   →  left 0       top 30.54%  w 30.21%
 //
-// Below lg the box drops its aspect ratio, the scattered layer is dropped and
-// the same three images fall into a plain row under the copy.
+// Below lg the same thing happens, just in a portrait box: the copy still sits
+// centred *over* the collage and the three pieces keep the desktop arrangement
+// (cards top-left, receipt right, quotation bottom-left), each anchored to the
+// edge Figma clipped it against so they bleed off the frame the same way. Only
+// the box ratio and the percentages change — one set of images, positioned
+// twice — so mobile reads as the same design rather than a separate one.
+//
+// A phone has none of the 1440 box's side margins, so there the copy lands on
+// top of the artwork instead of beside it. The scrim below keeps it legible:
+// white at the centre fading to transparent at the edges, so the collage still
+// shows through around the text. Same trick as the home hero's centre layer.
 
 const pills = [
   { label: "Business Cards", Icon: CardIcon },
@@ -28,27 +37,37 @@ const pills = [
   { label: "Quotes & Invoices", Icon: ReceiptIcon },
 ];
 
+// The unprefixed classes place the piece on the portrait mobile box; the `lg:`
+// ones move it onto the 1440×720 desktop box. Anything the mobile side anchors
+// that desktop doesn't (a `right`/`bottom` edge) has to be reset with `-auto`,
+// or both edges would apply at lg and stretch the image.
 const collateral = [
   {
     src: "/design/biz-cards.png",
     alt: "Branded business cards for Piko",
     width: 743,
     height: 711,
-    className: "top-0 left-0 w-[25.8%]",
+    className: "top-0 left-0 w-[52%] lg:top-0 lg:left-0 lg:w-[25.8%]",
+    sizes: "(min-width: 1024px) 26vw, 52vw",
   },
   {
     src: "/design/biz-receipt.png",
     alt: "Printed restaurant receipt branded for Lamer Table",
     width: 1038,
     height: 1351,
-    className: "top-[6.29%] left-[63.96%] w-[36.04%]",
+    // Clipped on its right edge, so `right-0` reproduces the desktop bleed.
+    className:
+      "top-[6%] right-0 w-[42%] lg:top-[6.29%] lg:right-auto lg:left-[63.96%] lg:w-[36.04%]",
+    sizes: "(min-width: 1024px) 36vw, 42vw",
   },
   {
     src: "/design/biz-quotation.png",
     alt: "Branded property quotation document for Moriva",
     width: 870,
     height: 995,
-    className: "top-[30.54%] left-0 w-[30.21%]",
+    className:
+      "bottom-0 left-0 w-[47%] lg:top-[30.54%] lg:bottom-auto lg:left-0 lg:w-[30.21%]",
+    sizes: "(min-width: 1024px) 31vw, 50vw",
   },
 ];
 
@@ -58,21 +77,42 @@ export function BusinessMaterials() {
       id="business-materials"
       className="scroll-mt-24 overflow-hidden bg-white py-12 sm:py-16"
     >
-      <div className="relative mx-auto max-w-[1440px] lg:aspect-[1440/720]">
+      {/* The box ends where the last piece ends. Any slack below the bottom
+          piece reads as extra section padding, which made the gap down to the
+          next section visibly deeper than the one above it. */}
+      <div className="relative mx-auto aspect-[13/20] max-w-[1440px] sm:aspect-[5/6] lg:aspect-[1440/720]">
         {collateral.map((item) => (
           <Image
             key={item.src}
             src={item.src}
-            alt=""
-            aria-hidden
+            alt={item.alt}
             width={item.width}
             height={item.height}
-            sizes="(max-width: 1024px) 1px, 36vw"
-            className={`pointer-events-none absolute hidden max-w-none select-none lg:block ${item.className}`}
+            sizes={item.sizes}
+            className={`pointer-events-none absolute max-w-none select-none ${item.className}`}
           />
         ))}
 
-        <Reveal className="relative z-10 px-6 text-center lg:absolute lg:inset-x-0 lg:top-[17.9%] lg:px-16">
+        {/* The portrait box is sized so the pieces land in the bands above and
+            below the copy rather than under it, but the copy's height moves
+            with the font and the wrap. This scrim is the safety margin for
+            that: a soft white haze confined to the text band, strong enough to
+            hold a line that drifts onto artwork, weak enough to leave the
+            collage at full strength everywhere else. */}
+        {/* Spans the whole box on purpose. Clipping it to the text band instead
+            leaves the ellipse still partly opaque where the rectangle ends,
+            which draws a hard seam across whatever art it crosses; sized to
+            reach zero at the box's own edges, there is nothing to seam. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[5] lg:hidden"
+          style={{
+            background:
+              "radial-gradient(52% 32% at 50% 49%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.8) 45%, rgba(255,255,255,0.5) 72%, rgba(255,255,255,0) 100%)",
+          }}
+        />
+
+        <Reveal className="absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 px-6 text-center lg:top-[17.9%] lg:translate-y-0 lg:px-16">
           <p className="font-sans text-xs font-bold tracking-[0.16em] text-[#111]/45 uppercase">
             Business materials
           </p>
@@ -87,20 +127,6 @@ export function BusinessMaterials() {
             <FeaturePills pills={pills} />
           </div>
         </Reveal>
-
-        <div className="mt-10 grid grid-cols-3 items-center gap-4 px-6 lg:hidden">
-          {collateral.map((item) => (
-            <Image
-              key={item.src}
-              src={item.src}
-              alt={item.alt}
-              width={item.width}
-              height={item.height}
-              sizes="30vw"
-              className="w-full"
-            />
-          ))}
-        </div>
       </div>
     </section>
   );

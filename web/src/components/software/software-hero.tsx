@@ -49,60 +49,59 @@ export function SoftwareHero() {
           animate="visible"
           className="mt-8 w-full"
         >
-          {/* Small screens: a single framed product screen. */}
-          <div className="mx-auto max-w-2xl px-6 lg:hidden">
-            <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-gray-200 shadow-[0px_12px_34px_-16px_rgba(0,0,0,0.3)]">
-              <Image
-                src="/software/hero-po.png"
-                alt="Create purchase order screen in the GACKS platform"
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover object-top"
-              />
-            </div>
-          </div>
+          {/* Full-bleed collage of three overlapping product screens fanned
+              around a straight, front-and-centre screen — matching the Gacks
+              Branding Figma hero.
 
-          {/* Large screens: full-bleed collage of three overlapping product
-              screens fanned around a straight, front-and-center screen —
-              matching the Gacks Branding Figma hero. */}
-          <div className="relative hidden h-[36vw] w-full lg:block">
+              One collage at every size. It used to collapse below lg to a
+              single framed screenshot, which read as a different hero.
+
+              Below lg it is the same composition at 1.5×: the band height and
+              every width are scaled by that factor, and the left offsets are
+              scaled about the centre line (x → 50 + (x − 50) × 1.5), so the
+              fan keeps its exact proportions and only gets bigger relative to
+              the viewport. Because the band scales with the art, all three
+              pieces still overrun the bottom edge and the section's
+              overflow-hidden cuts them off against the marquee below, exactly
+              as the artboard does. The `top` percentages are untouched — they
+              are relative to a height that scaled with everything else. */}
+          <div className="relative h-[54vw] w-full lg:h-[36vw]">
             {/* Left — seed-buying app (exported already tilted counter-clockwise),
                 bleeding off the left edge. */}
-            <div className="absolute top-[6%] left-[-9%] z-10 w-[46%] drop-shadow-[0px_18px_40px_rgba(0,0,0,0.16)]">
+            <div className="absolute top-[6%] left-[-38.5%] z-10 w-[69%] drop-shadow-[0px_18px_40px_rgba(0,0,0,0.16)] lg:left-[-9%] lg:w-[46%]">
               <Image
                 src="/software/hero-screen-app.png"
                 alt="Seed-buying app built by GACKS"
                 width={614}
                 height={501}
-                sizes="45vw"
+                sizes="(min-width: 1024px) 45vw, 69vw"
                 className="h-auto w-full"
               />
             </div>
 
             {/* Right — analytics dashboard, tilted +15° and bleeding off the
                 right edge. */}
-            <div className="absolute top-[22%] left-[66%] z-10 w-[48%] rotate-15 overflow-hidden rounded-xl border border-gray-200 shadow-[0px_16px_40px_-16px_rgba(0,0,0,0.28)]">
+            <div className="absolute top-[22%] left-[74%] z-10 w-[72%] rotate-15 overflow-hidden rounded-xl border border-gray-200 shadow-[0px_16px_40px_-16px_rgba(0,0,0,0.28)] lg:left-[66%] lg:w-[48%]">
               <Image
                 src="/software/hero-dashboard.png"
                 alt="Sales and customer analytics dashboard"
                 width={1919}
                 height={1079}
-                sizes="52vw"
+                sizes="(min-width: 1024px) 52vw, 72vw"
                 className="h-auto w-full"
               />
             </div>
 
             {/* Center — purchase-order screen, straight, front and largest;
                 bleeds off the bottom edge. */}
-            <div className="absolute top-[24%] left-1/2 z-20 w-[56%] -translate-x-1/2 overflow-hidden rounded-xl border border-gray-800 shadow-[0px_26px_56px_-20px_rgba(0,0,0,0.5)]">
+            <div className="absolute top-[24%] left-1/2 z-20 w-[84%] -translate-x-1/2 overflow-hidden rounded-xl border border-gray-800 shadow-[0px_26px_56px_-20px_rgba(0,0,0,0.5)] lg:w-[56%]">
               <Image
                 src="/software/hero-po.png"
                 alt="Create purchase order screen in the GACKS platform"
                 width={1906}
                 height={1079}
                 priority
-                sizes="56vw"
+                sizes="(min-width: 1024px) 56vw, 84vw"
                 className="h-auto w-full"
               />
             </div>

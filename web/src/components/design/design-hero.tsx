@@ -13,8 +13,10 @@ import { ViewOurWorksButton } from "@/components/ui/view-our-works-button";
 // underneath — a small negative margin restores the ~30px the buttons overlap.
 
 export function DesignHero() {
+  // The hero carries its own bottom padding so the gap down to the next
+  // section matches every other section-to-section gap on the page.
   return (
-    <section className="relative overflow-hidden bg-white">
+    <section className="relative overflow-hidden bg-white pb-12 sm:pb-16">
       <MotionConfig reducedMotion="user">
         <motion.div
           variants={fadeUpStagger}

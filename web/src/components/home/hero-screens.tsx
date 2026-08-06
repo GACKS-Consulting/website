@@ -80,14 +80,29 @@ const ORIGIN = first.x - SHADOW_LEFT;
 const pct = (value: number, basis: number) => `${(value / basis) * 100}%`;
 
 export function HeroScreens() {
-  // The band is the artboard: it holds the 1440/299 ratio at exactly the
-  // viewport's width and cuts the screens off left, right and bottom the way
-  // the frame does. It used to be pinned to a 64rem minimum and centred, so
-  // below 1024px the sides ran off-screen; now it scales all the way down so
-  // the hero always fits the screen width.
+  // The band is the artboard: it holds the 1440/299 ratio and cuts the
+  // screens off left, right and bottom the way the frame does. It used to be
+  // pinned to a 64rem minimum and centred, so below 1024px the sides ran
+  // off-screen; then it was changed to scale all the way down with the
+  // viewport, but a flat fraction of a phone-narrow screen reads as
+  // illegibly tiny.
+  //
+  // Below `lg`, the band itself is widened past 100% and recentred with a
+  // matching negative margin — a real layout width, not a transform. Because
+  // width and height both come from the same `aspect-[1440/299]` box, the
+  // extra width brings proportionally extra height with it, so the row
+  // zooms in (bigger images, more cropped left/right) without cropping any
+  // more off the top or bottom than the desktop layout already does. The
+  // outer `overflow-hidden` still clips the excess back to the viewport.
+  //
+  // The multipliers are set from the narrowest screen a phone frame has to
+  // stay readable on: a frame is 235.66/1440 = 16.4% of the band, so at 240%
+  // it renders ~39% of a 375px viewport (~147px) instead of the ~61px a flat
+  // 100% band would give. The row is wider than the screen at that zoom, so
+  // fewer screens are visible at once and the marquee carries the rest past.
   return (
     <div className="overflow-hidden">
-      <div className="relative aspect-[1440/299] w-full overflow-hidden">
+      <div className="relative aspect-[1440/299] w-[240%] -ml-[70%] overflow-hidden sm:w-[170%] sm:-ml-[35%] md:w-[115%] md:-ml-[7.5%] lg:ml-0 lg:w-full">
         <div
           className="marquee-track absolute top-0 flex h-full animate-[marquee_45s_linear_infinite]"
           style={{
@@ -120,16 +135,15 @@ export function HeroScreens() {
                       ? "eager"
                       : "lazy"
                   }
-                  sizes={`${((screen.width / BAND_WIDTH) * 100).toFixed(2)}vw`}
-                  // These are already lossless 4× source exports. Serving
-                  // them directly prevents the image optimizer from choosing
-                  // a smaller responsive variant for the dense UI artwork.
-                  // These files are pre-compressed WebP assets. Serving them
-                  // directly avoids CPU-heavy first-request optimization on
-                  // the production VPS.
-                  // The band is always exactly the viewport's width now, so a
-                  // screen's rendered width is a flat fraction of it at every
-                  // breakpoint.
+                  // These files are pre-compressed WebP assets on the CDN.
+                  // Serving them directly (see `unoptimized` above) avoids
+                  // CPU-heavy first-request optimization on the production
+                  // VPS, so no srcset is generated and `sizes` is only a hint
+                  // — kept in step with the band's real width so it stays
+                  // correct if the images are ever optimized again. The band
+                  // widens past the viewport below `lg`, so a flat vw figure
+                  // would understate a screen's rendered width there.
+                  sizes={`(max-width: 639px) ${((screen.width / BAND_WIDTH) * 240).toFixed(2)}vw, (max-width: 767px) ${((screen.width / BAND_WIDTH) * 170).toFixed(2)}vw, (max-width: 1023px) ${((screen.width / BAND_WIDTH) * 115).toFixed(2)}vw, ${((screen.width / BAND_WIDTH) * 100).toFixed(2)}vw`}
                   style={{
                     left: pct(screen.x - SHADOW_LEFT - ORIGIN, PERIOD),
                     top: pct(-SHADOW_TOP, BAND_HEIGHT),

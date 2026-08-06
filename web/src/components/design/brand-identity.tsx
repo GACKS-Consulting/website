@@ -17,7 +17,7 @@ const pills = [
 
 export function BrandIdentity() {
   return (
-    <section id="branding" className="scroll-mt-24 bg-white pt-12 sm:pt-16">
+    <section id="branding" className="scroll-mt-24 bg-white py-12 sm:py-16">
       <Reveal className="mx-auto max-w-[1440px] px-6 text-center lg:px-16">
         <p className="font-sans text-xs font-bold tracking-[0.16em] text-[#111]/45 uppercase">
           Brand identity

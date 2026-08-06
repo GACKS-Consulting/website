@@ -16,7 +16,7 @@ export function CtaSection({
   ctaHref = "/contact",
 }: CtaSectionProps = {}) {
   return (
-    <section className="mx-auto max-w-8xl px-4 pt-12 pb-6 sm:px-12 sm:pb-24 lg:px-24">
+    <section className="mx-auto max-w-8xl px-4 pt-12 pb-6 sm:px-12 sm:pt-16 sm:pb-24 lg:px-24">
       <div className="relative mx-auto flex aspect-[369/675] w-full max-w-[1312px] items-start overflow-hidden rounded-2xl bg-[#1B46F4] sm:aspect-[1312/345] sm:items-center">
         {/* 3D logo artwork, bleeding off the top/right/bottom on the right side */}
         <Image
