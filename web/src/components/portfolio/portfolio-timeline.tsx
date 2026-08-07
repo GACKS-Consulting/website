@@ -171,14 +171,19 @@ function marqueeSeconds(shots: Shot[]) {
   return Math.round(trackWidth / MARQUEE_PX_PER_SECOND);
 }
 
+// Gap under the rule that tops the timeline. The rule keeps its place in the
+// flow on every step (only its colour changes), so this is spent whichever
+// project is showing and has to come out of the slot below.
+const TOP_RULE_GAP = 24;
+
 // Each project occupies an equal-height slot so the sliding track steps evenly.
 // It has to fit inside the pinned viewport, which a fixed 760px did not on a
 // laptop: whatever ran past the bottom was cut off by the panel's
 // overflow-hidden and the card lost its gap. Capped at the artboard's height,
 // then bounded by what the viewport actually has, less the section's pt-20
-// (80px) and a small buffer. The track is translated in percentages (see
-// trackY), so a viewport-relative slot steps just as evenly.
-const SLOT_HEIGHT = "min(760px, calc(100vh - 104px))";
+// (80px), the rule above the grid, and a small buffer. The track is translated
+// in percentages (see trackY), so a viewport-relative slot steps just as evenly.
+const SLOT_HEIGHT = `min(760px, calc(100vh - ${104 + TOP_RULE_GAP + 1}px))`;
 
 // The artboard has one year band; the stepped behaviour walks its projects.
 const { year, projects } = timeline[0];
@@ -677,10 +682,19 @@ export function PortfolioTimeline() {
             floating in from it. Everything the centring used to spend on side
             margins goes to the screens. */}
         <section className="mx-auto w-full max-w-[1440px] px-6 pt-20 sm:px-12 lg:mx-0 lg:max-w-none lg:px-16">
-          {/* No rule above the title here: the panel is pinned, so the line sat
-              in the same spot through every project and only cost the screens
-              vertical room. */}
           <div>
+            {/* Rule above the first project only — it reads as the top edge of
+                the timeline, not as a divider repeated over every card. The
+                element stays in the flow whatever the step, and only its colour
+                changes, so the cards below it never shift as you advance. */}
+            <div
+              aria-hidden="true"
+              className={`h-px transition-colors duration-300 ease-out ${
+                active === 0 ? "bg-gray-200" : "bg-transparent"
+              }`}
+              style={{ marginBottom: TOP_RULE_GAP }}
+            />
+
             {/* The rail keeps the artboard's 383px only once there is room for
                 it; on a laptop that column is width the screens need more, so
                 it steps down and hands the difference to the media. */}
