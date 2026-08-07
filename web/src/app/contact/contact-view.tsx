@@ -33,6 +33,18 @@ export function ContactView() {
         />
       </div>
 
+      {/* The mask above keeps pixels visible on the left 0-20% band, which is
+          exactly where the copy column sits. Fade them back to white there so
+          the heading and paragraph stay legible. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[-5]"
+        style={{
+          background:
+            "linear-gradient(to right, white 0%, white 24%, transparent 46%)",
+        }}
+      />
+
       <MotionConfig reducedMotion="user">
         <motion.section
           variants={sceneStagger}
