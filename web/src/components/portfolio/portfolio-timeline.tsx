@@ -126,10 +126,16 @@ const timeline: Year[] = [
   },
 ];
 
-// Every carousel screen renders at this height; width follows its aspect ratio.
-// Kept as large as the pinned panel allows. Phone screens are ~844px tall, so
-// shrinking them further turns their UI text to mush.
+// The carousel fills whatever height the card has left, so a project with a
+// longer description gets a slightly shorter strip rather than one that crowds
+// the bottom of the slot — every card then ends on the same gap. This value is
+// only the nominal height used to estimate the marquee's duration; the rendered
+// height comes from the flex row (see ProjectCard).
 const SHOT_HEIGHT = 440;
+
+// Breathing room under the carousel, matching the gap the placeholder cards
+// already leave. Reserved by the strip's own margin so `flex-1` cannot eat it.
+const SHOT_BOTTOM_GAP = 120;
 
 // Gap between carousel screens, in px (matches the `gap-3.5` utility).
 const SHOT_GAP = 14;
@@ -185,8 +191,11 @@ function ReadMoreButton() {
 function ProjectCard({ project }: { project: Project }) {
   const shots = project.shots;
 
+  // The card fills its slot so the carousel below can flex into the leftover
+  // space. Cards whose media is a fixed-ratio placeholder keep their natural
+  // height and simply leave the remainder empty, as before.
   return (
-    <div>
+    <div className="flex h-full flex-col">
       <div className="flex items-center justify-between gap-6">
         <h3 className="font-sans text-[clamp(1.75rem,3vw,3rem)] font-medium tracking-[-0.04em] text-[#111]">
           {project.name}
@@ -215,9 +224,15 @@ function ProjectCard({ project }: { project: Project }) {
         // industries marquee). The gap lives inside each copy, including a
         // trailing one, so the seam spacing matches. Movement stops under
         // prefers-reduced-motion (globals.css).
-        <div className="mt-6 overflow-hidden">
+        // `min-h-0` lets this shrink below the intrinsic height of the images
+        // it holds; without it a flex item refuses to go under its content and
+        // the strip would push past the slot again.
+        <div
+          className="mt-6 min-h-0 flex-1 overflow-hidden"
+          style={{ marginBottom: SHOT_BOTTOM_GAP }}
+        >
           <div
-            className="marquee-track flex w-max"
+            className="marquee-track flex h-full w-max"
             style={{
               animation: `marquee ${marqueeSeconds(shots)}s linear infinite`,
             }}
@@ -226,11 +241,12 @@ function ProjectCard({ project }: { project: Project }) {
               <div
                 key={copy}
                 aria-hidden={copy === 1}
-                className="flex shrink-0 gap-3.5 pr-3.5"
+                className="flex h-full shrink-0 gap-3.5 pr-3.5"
               >
                 {shots.map((shot) => (
                   // No background fill: some screens (e.g. the MauGuard
                   // dashboard) are transparent PNGs and should sit on the page.
+                  // Height comes from the row, width follows the aspect ratio.
                   <Image
                     key={shot.src}
                     src={shot.src}
@@ -238,8 +254,7 @@ function ProjectCard({ project }: { project: Project }) {
                     width={shot.width}
                     height={shot.height}
                     quality={95}
-                    className="w-auto shrink-0 rounded-2xl object-contain"
-                    style={{ height: SHOT_HEIGHT }}
+                    className="h-full w-auto shrink-0 rounded-2xl object-contain"
                   />
                 ))}
               </div>
