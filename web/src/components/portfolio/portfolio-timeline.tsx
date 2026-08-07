@@ -48,6 +48,17 @@ const timeline: Year[] = [
         tags: ["ERP", "Mobile", "Web Dashboard", "AI Integration"],
         description:
           "Fishly is a supply-chain and procurement platform that brings inventory, orders, purchase orders, invoicing, deliveries, suppliers, customers, fleet and warehouse management into one place. Real-time routing, analytics and intelligent procurement tools give teams clearer visibility and faster, more confident decisions.",
+        // Dashboards and phone screens alternate so the strip does not run four
+        // wide landscape shots together before reaching the mobile ones.
+        shots: [
+          { src: "/portfolio/fishly-1.png", width: 5996, height: 3748 },
+          { src: "/portfolio/fishly-2.png", width: 2952, height: 5804 },
+          { src: "/portfolio/fishly-3.png", width: 5972, height: 3732 },
+          { src: "/portfolio/fishly-4.png", width: 2952, height: 5812 },
+          { src: "/portfolio/fishly-6.png", width: 5880, height: 3676 },
+          { src: "/portfolio/fishly-5.png", width: 2632, height: 5424 },
+          { src: "/portfolio/fishly-7.png", width: 6012, height: 3760 },
+        ],
       },
       {
         name: "Buzz",
@@ -55,6 +66,11 @@ const timeline: Year[] = [
         tags: ["CryptoCurrency", "Mobile", "Web Dashboard", "AI Integration"],
         description:
           "Buzz helps people and organisations understand, track and improve their energy use. Clear insights and practical actions make it easier to reduce waste, make smarter decisions and build more sustainable habits over time.",
+        shots: [
+          { src: "/portfolio/buzz-1.png", width: 1560, height: 3688 },
+          { src: "/portfolio/buzz-2.png", width: 1560, height: 3376 },
+          { src: "/portfolio/buzz-3.png", width: 1560, height: 3376 },
+        ],
       },
       {
         name: "Gently",
@@ -273,6 +289,11 @@ function ProjectCard({
                     width={shot.width}
                     height={shot.height}
                     quality={95}
+                    // A shot is laid out by height, so its rendered width is
+                    // just its ratio times the row. Spelling that out keeps the
+                    // browser off the full-size source — some of these are
+                    // 6000px exports and it would otherwise assume 100vw.
+                    sizes={`${Math.round(SHOT_HEIGHT * (shot.width / shot.height))}px`}
                     className={`w-auto shrink-0 rounded-2xl object-contain ${
                       fillSlot ? "h-full" : ""
                     }`}
