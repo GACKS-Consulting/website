@@ -133,9 +133,10 @@ const timeline: Year[] = [
 // height comes from the flex row (see ProjectCard).
 const SHOT_HEIGHT = 440;
 
-// Breathing room under the carousel, matching the gap the placeholder cards
-// already leave. Reserved by the strip's own margin so `flex-1` cannot eat it.
-const SHOT_BOTTOM_GAP = 120;
+// Breathing room under the carousel, reserved by the strip's own margin so
+// `flex-1` cannot eat it. Every pixel here comes straight off the screens, so
+// it buys just enough separation from the next section and no more.
+const SHOT_BOTTOM_GAP = 32;
 
 // Gap between carousel screens, in px (matches the `gap-3.5` utility).
 const SHOT_GAP = 14;
@@ -155,9 +156,13 @@ function marqueeSeconds(shots: Shot[]) {
 }
 
 // Each project occupies an equal-height slot so the sliding track steps evenly.
-// Must clear the tallest card (~710px, TripAlly/MauGuard have the longest copy)
-// or it spills into the next slot; the slots also clip, so it can never bleed.
-const SLOT_HEIGHT = 760;
+// It has to fit inside the pinned viewport, which a fixed 760px did not on a
+// laptop: whatever ran past the bottom was cut off by the panel's
+// overflow-hidden and the card lost its gap. Capped at the artboard's height,
+// then bounded by what the viewport actually has, less the section's pt-20
+// (80px) and a small buffer. The track is translated in percentages (see
+// trackY), so a viewport-relative slot steps just as evenly.
+const SLOT_HEIGHT = "min(760px, calc(100vh - 104px))";
 
 // The artboard has one year band; the stepped behaviour walks its projects.
 const { year, projects } = timeline[0];
@@ -188,14 +193,25 @@ function ReadMoreButton() {
   );
 }
 
-function ProjectCard({ project }: { project: Project }) {
+/**
+ * `fillSlot` is on only for the pinned layout, where the card sits in a slot of
+ * known height. There the media absorbs whatever the copy leaves over, so every
+ * card ends on the same gap no matter how long its description runs or how tall
+ * a fixed-ratio placeholder would like to be. The stacked layout has no such
+ * height to divide up — percentage heights against an auto-height parent would
+ * resolve to nothing — so it keeps the natural, intrinsic sizing.
+ */
+function ProjectCard({
+  project,
+  fillSlot = false,
+}: {
+  project: Project;
+  fillSlot?: boolean;
+}) {
   const shots = project.shots;
 
-  // The card fills its slot so the carousel below can flex into the leftover
-  // space. Cards whose media is a fixed-ratio placeholder keep their natural
-  // height and simply leave the remainder empty, as before.
   return (
-    <div className="flex h-full flex-col">
+    <div className={fillSlot ? "flex h-full flex-col" : undefined}>
       <div className="flex items-center justify-between gap-6">
         <h3 className="font-sans text-[clamp(1.75rem,3vw,3rem)] font-medium tracking-[-0.04em] text-[#111]">
           {project.name}
@@ -224,15 +240,19 @@ function ProjectCard({ project }: { project: Project }) {
         // industries marquee). The gap lives inside each copy, including a
         // trailing one, so the seam spacing matches. Movement stops under
         // prefers-reduced-motion (globals.css).
-        // `min-h-0` lets this shrink below the intrinsic height of the images
-        // it holds; without it a flex item refuses to go under its content and
-        // the strip would push past the slot again.
+        // When filling, `min-h-0` is what lets this shrink past the intrinsic
+        // height of the images inside it — a flex item otherwise refuses to go
+        // under its content and the strip pushes out of the slot again.
         <div
-          className="mt-6 min-h-0 flex-1 overflow-hidden"
-          style={{ marginBottom: SHOT_BOTTOM_GAP }}
+          className={
+            fillSlot
+              ? "mt-6 min-h-0 flex-1 overflow-hidden"
+              : "mt-6 overflow-hidden"
+          }
+          style={fillSlot ? { marginBottom: SHOT_BOTTOM_GAP } : undefined}
         >
           <div
-            className="marquee-track flex h-full w-max"
+            className={`marquee-track flex w-max ${fillSlot ? "h-full" : ""}`}
             style={{
               animation: `marquee ${marqueeSeconds(shots)}s linear infinite`,
             }}
@@ -241,12 +261,11 @@ function ProjectCard({ project }: { project: Project }) {
               <div
                 key={copy}
                 aria-hidden={copy === 1}
-                className="flex h-full shrink-0 gap-3.5 pr-3.5"
+                className={`flex shrink-0 gap-3.5 pr-3.5 ${fillSlot ? "h-full" : ""}`}
               >
                 {shots.map((shot) => (
                   // No background fill: some screens (e.g. the MauGuard
                   // dashboard) are transparent PNGs and should sit on the page.
-                  // Height comes from the row, width follows the aspect ratio.
                   <Image
                     key={shot.src}
                     src={shot.src}
@@ -254,7 +273,10 @@ function ProjectCard({ project }: { project: Project }) {
                     width={shot.width}
                     height={shot.height}
                     quality={95}
-                    className="h-full w-auto shrink-0 rounded-2xl object-contain"
+                    className={`w-auto shrink-0 rounded-2xl object-contain ${
+                      fillSlot ? "h-full" : ""
+                    }`}
+                    style={fillSlot ? undefined : { height: SHOT_HEIGHT }}
                   />
                 ))}
               </div>
@@ -262,14 +284,28 @@ function ProjectCard({ project }: { project: Project }) {
           </div>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-[1fr_0.32fr]">
+        // Same deal for the placeholders: their aspect ratio is driven by the
+        // column's width, so on a wide screen they grew taller than the slot
+        // and were cut off. Filling, they take the leftover height instead.
+        <div
+          className={
+            fillSlot
+              ? "mt-6 grid min-h-0 flex-1 grid-cols-1 gap-3.5 sm:grid-cols-[1fr_0.32fr]"
+              : "mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-[1fr_0.32fr]"
+          }
+          style={fillSlot ? { marginBottom: SHOT_BOTTOM_GAP } : undefined}
+        >
           <ImagePlaceholder
             label={project.name}
-            className="aspect-[654/368] rounded-2xl bg-[#ebebeb]"
+            className={`rounded-2xl bg-[#ebebeb] ${
+              fillSlot ? "h-full" : "aspect-[654/368]"
+            }`}
           />
           <ImagePlaceholder
             label=""
-            className="aspect-[207/368] rounded-2xl bg-[#ebebeb] sm:aspect-auto"
+            className={`rounded-2xl bg-[#ebebeb] ${
+              fillSlot ? "h-full" : "aspect-[207/368] sm:aspect-auto"
+            }`}
           />
         </div>
       )}
@@ -579,9 +615,19 @@ export function PortfolioTimeline() {
       style={{ height: `${projects.length * 100}vh` }}
     >
       <div className="sticky top-0 flex h-screen items-start overflow-hidden">
-        <section className="mx-auto w-full max-w-[1440px] px-6 pt-24 sm:px-12 lg:px-16">
-          <div className="border-t border-gray-200 pt-10">
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-[280px_1fr] md:gap-16 lg:grid-cols-[383px_1fr] lg:gap-[53px]">
+        {/* Pinned, the panel drops the centred 1440 column and runs the full
+            width instead, so the rail sits against the left edge rather than
+            floating in from it. Everything the centring used to spend on side
+            margins goes to the screens. */}
+        <section className="mx-auto w-full max-w-[1440px] px-6 pt-20 sm:px-12 lg:mx-0 lg:max-w-none lg:px-16">
+          {/* No rule above the title here: the panel is pinned, so the line sat
+              in the same spot through every project and only cost the screens
+              vertical room. */}
+          <div>
+            {/* The rail keeps the artboard's 383px only once there is room for
+                it; on a laptop that column is width the screens need more, so
+                it steps down and hands the difference to the media. */}
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-[280px_1fr] md:gap-16 lg:grid-cols-[300px_1fr] lg:gap-[53px] 2xl:grid-cols-[383px_1fr]">
               <TimelineRail active={active} onSelect={goToStep} animated />
 
               {/* A viewport onto a vertical track: scrolling slides the track
@@ -597,7 +643,7 @@ export function PortfolioTimeline() {
                       className="overflow-hidden"
                       style={{ height: SLOT_HEIGHT }}
                     >
-                      <ProjectCard project={project} />
+                      <ProjectCard project={project} fillSlot />
                     </div>
                   ))}
                 </motion.div>
