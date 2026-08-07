@@ -56,16 +56,19 @@ export function SoftwareHero() {
               One collage at every size. It used to collapse below lg to a
               single framed screenshot, which read as a different hero.
 
-              Below lg it is the same composition at 1.5×: the band height and
-              every width are scaled by that factor, and the left offsets are
-              scaled about the centre line (x → 50 + (x − 50) × 1.5), so the
-              fan keeps its exact proportions and only gets bigger relative to
-              the viewport. Because the band scales with the art, all three
-              pieces still overrun the bottom edge and the section's
-              overflow-hidden cuts them off against the marquee below, exactly
-              as the artboard does. The `top` percentages are untouched — they
-              are relative to a height that scaled with everything else. */}
-          <div className="relative h-[54vw] w-full lg:h-[36vw]">
+              Below lg it is the same composition at 1.5×: every width is
+              scaled by that factor and the left offsets are scaled about the
+              centre line (x → 50 + (x − 50) × 1.5), so the fan keeps its
+              proportions and only grows against the viewport. All three pieces
+              overrun the bottom edge, and the section's overflow-hidden cuts
+              them off against the marquee below just as the artboard does.
+
+              At that zoom the front screen spans most of the width, so the two
+              behind it would survive only as slivers down the edges. The band
+              is therefore a little taller than a pure scale and the front
+              screen sits lower in it, which opens a full-width strip where the
+              app and the dashboard read before it covers them. */}
+          <div className="relative h-[62vw] w-full lg:h-[36vw]">
             {/* Left — seed-buying app (exported already tilted counter-clockwise),
                 bleeding off the left edge. */}
             <div className="absolute top-[6%] left-[-38.5%] z-10 w-[69%] drop-shadow-[0px_18px_40px_rgba(0,0,0,0.16)] lg:left-[-9%] lg:w-[46%]">
@@ -94,7 +97,7 @@ export function SoftwareHero() {
 
             {/* Center — purchase-order screen, straight, front and largest;
                 bleeds off the bottom edge. */}
-            <div className="absolute top-[24%] left-1/2 z-20 w-[84%] -translate-x-1/2 overflow-hidden rounded-xl border border-gray-800 shadow-[0px_26px_56px_-20px_rgba(0,0,0,0.5)] lg:w-[56%]">
+            <div className="absolute top-[34%] left-1/2 z-20 w-[84%] -translate-x-1/2 overflow-hidden rounded-xl border border-gray-800 shadow-[0px_26px_56px_-20px_rgba(0,0,0,0.5)] lg:top-[24%] lg:w-[56%]">
               <Image
                 src="/software/hero-po.png"
                 alt="Create purchase order screen in the GACKS platform"
