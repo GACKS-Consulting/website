@@ -321,12 +321,20 @@ function TimelineRail({
   active,
   onSelect,
   animated,
+  scrollHeight,
 }: {
   active: number;
   onSelect: (index: number) => void;
   animated: boolean;
+  /**
+   * Pinned only. Bounds the rail to the panel and lets the list scroll inside
+   * it — the full list is taller than a laptop viewport, so without this the
+   * last projects sit below the fold and the panel's overflow-hidden eats them.
+   */
+  scrollHeight?: string;
 }) {
   const listRef = useRef<HTMLUListElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [progress, setProgress] = useState(0);
 
@@ -344,8 +352,27 @@ function TimelineRail({
     return () => window.removeEventListener("resize", measure);
   }, [active]);
 
+  // Keep the active project on screen as the stepper advances. Scrolled by
+  // hand rather than scrollIntoView: the page's own scroll is what drives the
+  // stepper, and scrollIntoView would walk up and move that too.
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    const item = dotRefs.current[active]?.closest("li") as HTMLElement | null;
+    if (!scroller || !item) return;
+    if (scroller.scrollHeight <= scroller.clientHeight) return;
+
+    const target = item.offsetTop - (scroller.clientHeight - item.offsetHeight) / 2;
+    scroller.scrollTo({
+      top: Math.max(0, target),
+      behavior: animated ? "smooth" : "auto",
+    });
+  }, [active, animated]);
+
   return (
-    <div className="relative flex gap-6 md:flex-col md:gap-0">
+    <div
+      className="relative flex gap-6 md:flex-col md:gap-0"
+      style={scrollHeight ? { height: scrollHeight } : undefined}
+    >
       {/* Divider between the rail and the project cards. */}
       <div
         aria-hidden="true"
@@ -356,7 +383,16 @@ function TimelineRail({
         {year}
       </p>
 
-      <div className="relative flex-1">
+      {/* Scrolls only when bounded (pinned). The scrollbar is hidden because the
+          rail is driven by the stepper, not by dragging it. */}
+      <div
+        ref={scrollRef}
+        className={`relative flex-1 ${
+          scrollHeight
+            ? "min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            : ""
+        }`}
+      >
         {/* Spine: full-height track, plus a black fill up to the active dot. */}
         <div
           aria-hidden="true"
@@ -628,7 +664,12 @@ export function PortfolioTimeline() {
                 it; on a laptop that column is width the screens need more, so
                 it steps down and hands the difference to the media. */}
             <div className="grid grid-cols-1 gap-10 md:grid-cols-[280px_1fr] md:gap-16 lg:grid-cols-[300px_1fr] lg:gap-[53px] 2xl:grid-cols-[383px_1fr]">
-              <TimelineRail active={active} onSelect={goToStep} animated />
+              <TimelineRail
+                active={active}
+                onSelect={goToStep}
+                animated
+                scrollHeight={SLOT_HEIGHT}
+              />
 
               {/* A viewport onto a vertical track: scrolling slides the track
                   so the next project rises into place, rather than cross-fading. */}
