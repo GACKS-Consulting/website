@@ -3,8 +3,23 @@ import { Figtree, Geist, Instrument_Serif } from "next/font/google";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { ContactFab } from "@/components/layout/contact-fab";
-import { siteUrl } from "@/lib/site";
+import { absoluteUrl, organization, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${siteUrl}#organization`,
+  name: organization.name,
+  alternateName: organization.alternateName,
+  url: organization.url,
+  logo: organization.logo,
+  description: organization.description,
+  email: organization.email,
+  telephone: organization.telephone,
+  areaServed: organization.areaServed,
+  sameAs: organization.sameAs,
+};
 
 const figtree = Figtree({
   subsets: ["latin"],
@@ -30,9 +45,9 @@ export const metadata: Metadata = {
   title: {
     default: "GACKS Consulting",
     // Pages that set a plain string title get the brand appended for free;
-    // pages that already carry it (e.g. "Websites — GACKS Consulting") set
+    // pages that already carry it (e.g. "Websites - GACKS Consulting") set
     // `title.absolute` or keep their own suffix.
-    template: "%s — GACKS Consulting",
+    template: "%s - GACKS Consulting",
   },
   description:
     "GACKS Consulting builds websites, custom software and the tracking behind them for businesses in Mauritius, the UAE and across Africa.",
@@ -42,8 +57,10 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    siteName: "GACKS Consulting",
+    siteName,
     locale: "en",
+    // Fallback social-share image for any page that doesn't set its own.
+    images: [{ url: absoluteUrl("/og-default.png"), width: 1050, height: 630 }],
   },
 };
 
@@ -58,6 +75,10 @@ export default function RootLayout({
       className={`${figtree.variable} ${geist.variable} ${instrumentSerif.variable}`}
     >
       <body className="relative flex min-h-screen flex-col font-sans antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

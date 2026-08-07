@@ -14,16 +14,19 @@ export function absoluteUrl(path: string) {
 }
 
 export const organization = {
-  name: siteName,
+  name: "GACKS",
+  alternateName: siteName,
   url: siteUrl,
   logo: absoluteUrl("/GACKS%20Logo.svg"),
+  description:
+    "GACKS is a technology company in Mauritius building websites, custom software, mobile apps, automations and digital solutions for businesses.",
   email: "info@gacksconsulting.com",
-  telephone: "+230 5801 8214",
+  telephone: "+23058018214",
   areaServed: ["Mauritius", "United Arab Emirates", "Africa"],
   sameAs: [
-    "https://www.instagram.com/gacksconsulting",
-    "https://www.facebook.com/profile.php?id=61591654810647",
-    "https://www.tiktok.com/@gacksconsulting",
     "https://www.linkedin.com/company/gacks/",
+    "https://www.facebook.com/profile.php?id=61591654810647",
+    "https://www.instagram.com/gacksconsulting/",
+    "https://www.tiktok.com/@gacksconsulting",
   ],
 };
