@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
+    // Blog images are hosted on our Cloudflare R2 asset bucket rather than
+    // shipped in /public, so next/image needs the host allow-listed.
+    remotePatterns: [
+      { protocol: "https", hostname: "assets.gacksconsulting.com" },
+    ],
     // Dense UI screenshots need a little more detail than Next's default q75.
     // AVIF is preferred where supported, with WebP as the broad fallback.
     formats: ["image/avif", "image/webp"],

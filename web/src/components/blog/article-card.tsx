@@ -63,16 +63,18 @@ export function ArticleCard({
           {article.excerpt}
         </p>
 
-        <ul className="mt-5 flex flex-wrap gap-2">
-          {article.regions.map((region) => (
-            <li
-              key={region}
-              className="rounded-full border border-[#111]/10 px-2.5 py-1 font-geist text-[11px] font-semibold text-[#111]/50"
-            >
-              {region}
-            </li>
-          ))}
-        </ul>
+        {article.regions.length > 0 ? (
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {article.regions.map((region) => (
+              <li
+                key={region}
+                className="rounded-full border border-[#111]/10 px-2.5 py-1 font-geist text-[11px] font-semibold text-[#111]/50"
+              >
+                {region}
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
         <span className="mt-6 inline-flex items-center gap-1.5 font-geist text-sm font-semibold tracking-[-0.02em] text-[#111] transition-colors group-hover:text-[#1B46F4]">
           Read the article

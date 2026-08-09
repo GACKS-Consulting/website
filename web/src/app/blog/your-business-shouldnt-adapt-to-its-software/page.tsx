@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleView } from "./article-view";
-import { faqs } from "./content";
 import { articlePath, getArticle } from "@/lib/blog";
 import { absoluteUrl, organization, siteName } from "@/lib/site";
 
-const SLUG = "seo-targeting-for-mauritian-businesses";
+const SLUG = "your-business-shouldnt-adapt-to-its-software";
 const article = getArticle(SLUG);
 
 const url = absoluteUrl(articlePath(SLUG));
-// The Mauritius-scoped Position Tracking capture is the evidence the whole
-// article rests on, so it doubles as the social preview.
-const ogImage = absoluteUrl("/blogs/seo-1.png");
+const ogImage = "https://assets.gacksconsulting.com/blogs/aug-01/blog%20thumb.png";
 
 export const metadata: Metadata = article
   ? {
@@ -31,14 +28,7 @@ export const metadata: Metadata = article
         modifiedTime: article.updatedAt,
         authors: [article.author.name],
         tags: article.keywords,
-        images: [
-          {
-            url: ogImage,
-            width: 1541,
-            height: 480,
-            alt: "Semrush position tracking scoped to Mauritius showing local keyword rankings and site health",
-          },
-        ],
+        images: [{ url: ogImage, width: 603, height: 386, alt: article.coverLabel }],
       },
       twitter: {
         card: "summary_large_image",
@@ -58,6 +48,8 @@ export const metadata: Metadata = article
 export default function Page() {
   if (!article) notFound();
 
+  // Post + breadcrumb trail. No FAQ graph here — this piece is short on
+  // purpose and doesn't carry one.
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -73,7 +65,7 @@ export default function Page() {
         inLanguage: "en",
         articleSection: article.category,
         keywords: article.keywords.join(", "),
-        wordCount: 2900,
+        wordCount: 520,
         timeRequired: `PT${article.readMinutes}M`,
         mainEntityOfPage: { "@type": "WebPage", "@id": url },
         author: {
@@ -88,16 +80,9 @@ export default function Page() {
           logo: { "@type": "ImageObject", url: organization.logo },
         },
         about: [
-          { "@type": "Thing", name: "Search engine optimisation" },
-          { "@type": "Thing", name: "Local SEO" },
-          { "@type": "Thing", name: "Semrush" },
-          { "@type": "Thing", name: "Competitor analysis" },
-          { "@type": "Thing", name: "Google Business Profile" },
-        ],
-        contentLocation: [
-          { "@type": "Country", name: "Mauritius" },
-          { "@type": "Place", name: "Indian Ocean" },
-          { "@type": "Place", name: "Africa" },
+          { "@type": "Thing", name: "Custom software" },
+          { "@type": "Thing", name: "Internal tools" },
+          { "@type": "Thing", name: "CRM" },
         ],
       },
       {
@@ -118,15 +103,6 @@ export default function Page() {
           },
           { "@type": "ListItem", position: 3, name: article.title, item: url },
         ],
-      },
-      {
-        "@type": "FAQPage",
-        "@id": `${url}#faq`,
-        mainEntity: faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: { "@type": "Answer", text: faq.answer },
-        })),
       },
     ],
   };

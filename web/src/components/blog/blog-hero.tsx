@@ -21,7 +21,7 @@ export function BlogHero() {
             animate="visible"
             className="font-geist text-[11px] font-semibold tracking-[0.1em] text-[#1B46F4] uppercase"
           >
-            The GACKS Blog
+            Blog
           </motion.p>
 
           <SplitHeading
@@ -29,9 +29,9 @@ export function BlogHero() {
             delay={0.1}
             className="mt-5 font-sans text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[0.95] font-medium tracking-[-0.05em] text-[#111]"
           >
-            What we&apos;ve learned{" "}
+            Weekly, from the{" "}
             <span className="block font-serif font-normal italic tracking-normal">
-              building the thing
+              GACKS Team
             </span>
           </SplitHeading>
 
@@ -45,9 +45,8 @@ export function BlogHero() {
               variants={fadeUp}
               className="mx-auto mt-7 max-w-[620px] font-geist text-[clamp(1rem,1.3vw,1.1875rem)] leading-[1.65] tracking-[-0.01em] text-[#111]/50"
             >
-              Field notes on websites, software, tracking and growth — written
-              from live client accounts, with the real numbers left in. No
-              recycled listicles.
+              Thoughts on software, websites and business processes, and how
+              we help push solutions to those who need it.
             </motion.p>
           </motion.div>
         </div>

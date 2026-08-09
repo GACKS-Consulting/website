@@ -89,29 +89,31 @@ export function ArticleHero({
               <span>{article.readMinutes} min read</span>
             </motion.div>
 
-            <motion.ul
-              variants={fadeUp}
-              className="mt-6 flex flex-wrap items-center justify-center gap-2"
-            >
-              {article.regions.map((region) => (
-                <li
-                  key={region}
-                  className="rounded-full border border-[#111]/10 bg-white/70 px-3 py-1 font-geist text-xs font-semibold tracking-[-0.01em] text-[#111]/60 backdrop-blur-sm"
-                >
-                  {region}
-                </li>
-              ))}
-            </motion.ul>
+            {article.regions.length > 0 ? (
+              <motion.ul
+                variants={fadeUp}
+                className="mt-6 flex flex-wrap items-center justify-center gap-2"
+              >
+                {article.regions.map((region) => (
+                  <li
+                    key={region}
+                    className="rounded-full border border-[#111]/10 bg-white/70 px-3 py-1 font-geist text-xs font-semibold tracking-[-0.01em] text-[#111]/60 backdrop-blur-sm"
+                  >
+                    {region}
+                  </li>
+                ))}
+              </motion.ul>
+            ) : null}
 
             <motion.div variants={fadeUp} className="mt-9">
               <WipeButton
-                href="#book-a-demo"
+                href="/contact"
                 wipeColor="#1B46F4"
                 wipeTextColor="#ffffff"
                 contentClassName="gap-1.5"
                 className="inline-flex rounded-lg bg-[#111] px-6 py-3 font-geist text-base font-semibold tracking-[-0.03em] text-white"
               >
-                Book a free demo
+                Get in touch
                 <WipeArrow />
               </WipeButton>
             </motion.div>
