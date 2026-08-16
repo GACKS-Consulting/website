@@ -10,6 +10,12 @@ const COVERS: Record<
   string,
   { src: string; alt: string; width: number; height: number }
 > = {
+  "ai-generated-design-isnt-a-brand-strategy": {
+    src: "/design/hero-collage.png",
+    alt: "Branded business cards, stationery and packaging created by GACKS",
+    width: 1440,
+    height: 724,
+  },
   "your-business-shouldnt-adapt-to-its-software": {
     src: "https://assets.gacksconsulting.com/blogs/aug-01/blog%20thumb.png",
     alt: "Your business shouldn't have to adapt to its software",

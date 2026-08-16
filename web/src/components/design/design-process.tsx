@@ -1,5 +1,12 @@
+import Image from "next/image";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
-import { TrendUpIcon } from "@/components/design/design-icons";
+import {
+  CardIcon,
+  ColorSwatchIcon,
+  FileIcon,
+  PenToolIcon,
+  TrendUpIcon,
+} from "@/components/design/design-icons";
 
 // Figma: four 639×300 cards in a 2×2 grid, rounded-8, 32px padding, alternating
 // white / brand blue. Inside each, a 57×64 icon and an Instrument Serif italic
@@ -14,30 +21,45 @@ export type ProcessCard = {
   title: string;
   body: string;
   tone: "light" | "blue";
+  /** Optional card-specific icon. Falls back to the shared process icon. */
+  iconSrc?: string;
+  /** Vector icon for process cards that do not use an image asset. */
+  icon?: "card" | "color-swatch" | "file" | "pen-tool";
 };
+
+const processIcons = {
+  card: CardIcon,
+  "color-swatch": ColorSwatchIcon,
+  file: FileIcon,
+  "pen-tool": PenToolIcon,
+} as const;
 
 const steps: ProcessCard[] = [
   {
     number: "01",
     title: "Discover",
+    icon: "card",
     body: "We learn your business, your customers and the competitors you are up against.",
     tone: "light",
   },
   {
     number: "02",
     title: "Define",
+    icon: "color-swatch",
     body: "We agree the direction — positioning, tone and the look the brand should own.",
     tone: "blue",
   },
   {
     number: "03",
     title: "Design",
+    icon: "pen-tool",
     body: "We craft the identity and every asset that carries it, then refine it with you.",
     tone: "blue",
   },
   {
     number: "04",
     title: "Deliver",
+    icon: "file",
     body: "We hand over guidelines and print-ready exports in SVG, PDF and PNG.",
     tone: "light",
   },
@@ -103,6 +125,7 @@ export function ProcessCards({
         >
           {steps.map((step) => {
             const t = tones[step.tone];
+            const Icon = step.icon ? processIcons[step.icon] : TrendUpIcon;
             return (
               <RevealItem
                 key={step.number}
@@ -114,9 +137,21 @@ export function ProcessCards({
                   } ${t.card}`}
                 >
                   <div className="flex items-start justify-between">
-                    <TrendUpIcon
-                      className={`${compact ? "h-12 w-[43px]" : "h-16 w-[57px]"} ${t.icon}`}
-                    />
+                    {step.iconSrc ? (
+                      <Image
+                        src={step.iconSrc}
+                        alt=""
+                        width={51}
+                        height={51}
+                        className={`${compact ? "h-12 w-[43px]" : "h-16 w-[57px]"} object-contain object-left ${
+                          step.tone === "blue" ? "brightness-0 invert" : ""
+                        }`}
+                      />
+                    ) : (
+                      <Icon
+                        className={`${compact ? "h-12 w-[43px]" : "h-16 w-[57px]"} ${t.icon}`}
+                      />
+                    )}
                     <span
                       className={`font-serif ${compact ? "text-4xl" : "text-5xl"} leading-none tracking-[-0.05em] italic ${t.numeral}`}
                     >

@@ -10,6 +10,7 @@ const services: ServiceCard[] = [
   {
     number: "01",
     title: "Website Development",
+    href: "/websites",
     art: (
       <>
         <Image
@@ -34,6 +35,7 @@ const services: ServiceCard[] = [
   {
     number: "02",
     title: "Business Software",
+    href: "/software",
     art: (
       <Image
         src="https://assets.gacksconsulting.com/home/service-02-business.png"
@@ -57,6 +59,7 @@ const services: ServiceCard[] = [
         Applications
       </>
     ),
+    href: "/software",
     art: (
       <Image
         src="https://assets.gacksconsulting.com/home/service-03-mobile.webp"
@@ -78,6 +81,7 @@ const services: ServiceCard[] = [
         Branding
       </>
     ),
+    href: "/design",
     art: (
       <Image
         src="https://assets.gacksconsulting.com/home/service-04-brand.webp"

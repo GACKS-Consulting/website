@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
 import { WipeArrow } from "@/components/ui/wipe-button";
@@ -15,6 +16,8 @@ import { easeOut } from "@/lib/motion";
 export type ServiceCard = {
   /** Defaults to the card's 1-based position, zero-padded ("01", "02", …). */
   number?: string;
+  /** Destination for the full card. */
+  href?: string;
   title: ReactNode;
   /** Optional supporting line under the title. */
   body?: ReactNode;
@@ -88,6 +91,24 @@ const artHover: Variants = {
 
 const hoverTransition = { duration: 0.45, ease: easeOut };
 
+function ServiceCardLink({
+  href,
+  label,
+  children,
+}: {
+  href?: string;
+  label: string;
+  children: ReactNode;
+}) {
+  if (!href) return children;
+
+  return (
+    <Link href={href} aria-label={label} className="block h-full">
+      {children}
+    </Link>
+  );
+}
+
 export function ServicesSection({
   eyebrow,
   heading,
@@ -137,14 +158,22 @@ export function ServicesSection({
                 key={number}
                 className="aspect-[360/458] w-[80%] shrink-0 snap-start sm:w-auto sm:shrink"
               >
-                <motion.div
-                  initial="rest"
-                  animate="rest"
-                  whileHover="hover"
-                  variants={tone.card}
-                  transition={hoverTransition}
-                  className="group relative h-full w-full overflow-hidden rounded-2xl border sm:rounded-none"
+                <ServiceCardLink
+                  href={service.href}
+                  label={`Learn more about ${
+                    typeof service.title === "string"
+                      ? service.title
+                      : `service ${number}`
+                  }`}
                 >
+                  <motion.div
+                    initial="rest"
+                    animate="rest"
+                    whileHover="hover"
+                    variants={tone.card}
+                    transition={hoverTransition}
+                    className="group relative h-full w-full overflow-hidden rounded-2xl border sm:rounded-none"
+                  >
                   <div className="relative z-10 px-[8.6%] pt-[7.2%]">
                     <div className="flex items-start justify-between">
                       <div>
@@ -187,7 +216,8 @@ export function ServicesSection({
                   >
                     {service.art}
                   </motion.div>
-                </motion.div>
+                  </motion.div>
+                </ServiceCardLink>
               </RevealItem>
             );
           })}

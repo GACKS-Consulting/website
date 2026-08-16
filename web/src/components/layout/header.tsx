@@ -18,9 +18,9 @@ export function Header() {
 
   const primaryLinks = navLinks.filter((link) => link.href !== "/contact");
 
-  // Light-on-dark only while over a dark full-bleed hero at the top of the page
-  // (e.g. /about). Once scrolled, the white surface fades in and text reverts.
-  const lightOnDark = pathname === "/about" && !scrolled;
+  // The header is an opaque white surface across every page, including the
+  // dark About hero, so navigation always uses the standard dark treatment.
+  const lightOnDark = false;
 
   // Toggle the sticky "surface" once the page has moved off the very top.
   useEffect(() => {
@@ -38,15 +38,8 @@ export function Header() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: easeOut }}
       data-scrolled={scrolled}
-      className="group fixed inset-x-0 top-0 z-50"
+      className="group fixed inset-x-0 top-0 z-50 border-b border-gray-200 bg-white"
     >
-      {/* Surface: blurred white bar + hairline + soft shadow. It only exists
-          once scrolled, and fades via opacity alone (GPU-friendly, no layout). */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 border-b border-gray-200/70 bg-white/80 opacity-0 shadow-[0_1px_0_rgba(17,17,17,0.04),0_10px_30px_-18px_rgba(17,17,17,0.25)] backdrop-blur-md transition-opacity duration-250 ease-out group-data-[scrolled=true]:opacity-100"
-      />
-
       <div className="relative mx-auto flex max-w-[1440px] items-center justify-between px-4 py-4 transition-[padding] duration-250 ease-out group-data-[scrolled=true]:py-2.5">
         <Logo
           iconSize={36}

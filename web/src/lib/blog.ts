@@ -28,6 +28,31 @@ export type Article = {
 
 export const articles: Article[] = [
   {
+    slug: "ai-generated-design-isnt-a-brand-strategy",
+    title: "AI-Generated Design Isn't a Brand Strategy",
+    metaTitle: "AI-Generated Design Isn't a Brand Strategy",
+    description:
+      "It is tempting to hand design to AI. But a prompt cannot understand your business, your audience or the decisions that make a brand recognisable.",
+    excerpt:
+      "A prompt can make a nice-looking post in seconds. But when your brand gets handed off to AI, who is making the choices that tell customers why you matter?",
+    category: "Design & Branding",
+    publishedAt: "2026-08-16",
+    updatedAt: "2026-08-16",
+    readMinutes: 4,
+    author: { name: "GACKS Consulting", role: "Design team" },
+    keywords: [
+      "ai generated design",
+      "brand design mauritius",
+      "branding strategy",
+      "graphic design mauritius",
+      "business branding",
+    ],
+    regions: [],
+    coverLabel:
+      "GACKS â€” why AI-generated design is not a brand strategy",
+    featured: true,
+  },
+  {
     slug: "your-business-shouldnt-adapt-to-its-software",
     title: "Your Business Shouldn't Have to Adapt to Its Software",
     metaTitle: "Your Business Shouldn't Adapt to Its Software",
