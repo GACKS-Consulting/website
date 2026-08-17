@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Figtree, Geist, Instrument_Serif } from "next/font/google";
+import Script from "next/script";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { ContactFab } from "@/components/layout/contact-fab";
@@ -75,6 +76,18 @@ export default function RootLayout({
       className={`${figtree.variable} ${geist.variable} ${instrumentSerif.variable}`}
     >
       <body className="relative flex min-h-screen flex-col font-sans antialiased">
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-RTCHD8GD76"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-RTCHD8GD76');
+          `}
+        </Script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
