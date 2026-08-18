@@ -5,6 +5,15 @@
 
 export const siteName = "GACKS Consulting";
 
+export const whatsappNumber = "23058018214";
+
+const defaultWhatsappMessage =
+  "Hi GACKS Consulting, I'd like to discuss a project.";
+
+export function whatsappUrl(message = defaultWhatsappMessage) {
+  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
 export const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.gacksconsulting.com"
 ).replace(/\/+$/, "");
@@ -21,7 +30,7 @@ export const organization = {
   description:
     "GACKS is a technology company in Mauritius building websites, custom software, mobile apps, automations and digital solutions for businesses.",
   email: "info@gacksconsulting.com",
-  telephone: "+23058018214",
+  telephone: `+${whatsappNumber}`,
   areaServed: ["Mauritius", "United Arab Emirates", "Africa"],
   sameAs: [
     "https://www.linkedin.com/company/gacks/",

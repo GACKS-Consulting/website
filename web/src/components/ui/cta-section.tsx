@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { WipeArrow, WipeButton } from "@/components/ui/wipe-button";
+import { whatsappUrl } from "@/lib/site";
 
 type CtaSectionProps = {
   heading?: ReactNode;
@@ -12,8 +13,8 @@ type CtaSectionProps = {
 export function CtaSection({
   heading = "Have an idea? Let's make it real.",
   description = "Contact us and let's get started on your project in a matter of days.",
-  ctaLabel = "Start a Project",
-  ctaHref = "/contact",
+  ctaLabel = "Chat on WhatsApp",
+  ctaHref = whatsappUrl(),
 }: CtaSectionProps = {}) {
   return (
     <section className="mx-auto max-w-8xl px-4 pt-12 pb-6 sm:px-12 sm:pt-16 sm:pb-24 lg:px-24">

@@ -2,6 +2,7 @@ import {
   PackagesSection,
   type PackageTier,
 } from "@/components/ui/packages-section";
+import { whatsappUrl } from "@/lib/site";
 
 const tiers: PackageTier[] = [
   {
@@ -49,7 +50,12 @@ export function Packages() {
       tiers={tiers}
       // Same shared <CtaSection> as the homepage; only the heading differs —
       // its description and button already matched the defaults.
-      banner={{ heading: "Need something specific?", ctaHref: "/contact?service=software" }}
+      banner={{
+        heading: "Need something specific?",
+        ctaHref: whatsappUrl(
+          "Hi GACKS Consulting, I'd like to discuss a custom software project.",
+        ),
+      }}
     />
   );
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { easeOut } from "@/lib/motion";
+import { whatsappUrl } from "@/lib/site";
 
 // Site-wide floating contact button. A beat after the page settles it opens
 // once to show its label, holds long enough to be read, then collapses to a
@@ -15,9 +16,8 @@ import { easeOut } from "@/lib/motion";
 // on every client-side navigation, which is the difference between an
 // affordance and a nag.
 //
-// Deliberately absent from two places: /contact, where it would link to the
-// page you are already on, and /blog/*, where DemoFab already owns this corner
-// with a more specific call to action.
+// Deliberately absent from /blog/*, where DemoFab already owns this corner with
+// a more specific call to action.
 
 const REVEALED_KEY = "gacks:contact-fab-revealed";
 
@@ -30,7 +30,7 @@ export function ContactFab() {
   const reduceMotion = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
 
-  const hidden = pathname === "/contact" || pathname.startsWith("/blog");
+  const hidden = pathname.startsWith("/blog");
 
   useEffect(() => {
     if (hidden) return;
@@ -75,12 +75,14 @@ export function ContactFab() {
       className="fixed right-5 bottom-5 z-40 sm:right-8 sm:bottom-8"
     >
       <Link
-        href="/contact"
-        aria-label="Get in touch"
+        href={whatsappUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with GACKS Consulting on WhatsApp"
         onMouseEnter={() => setExpanded(true)}
         onFocus={() => setExpanded(true)}
         onClick={() => setExpanded(false)}
-        className="flex items-center gap-2.5 rounded-full bg-[#111] p-3.5 font-geist text-sm font-semibold tracking-[-0.01em] text-white shadow-[0px_14px_34px_-12px_rgba(17,17,17,0.75)] transition-colors hover:bg-[#1B46F4] focus:outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#111]"
+        className="flex items-center gap-3 rounded-full bg-[#25D366] p-4 font-geist text-base font-semibold tracking-[-0.01em] text-white shadow-[0px_16px_38px_-12px_rgba(37,211,102,0.7)] transition-colors hover:bg-[#20BD5A] focus:outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#128C4A]"
       >
         <ChatIcon />
 
@@ -96,9 +98,9 @@ export function ContactFab() {
             >
               {/* pr keeps the pill from hugging the last letter */}
               <span className="pr-1.5">
-                Let&apos;s{" "}
-                <span className="font-serif font-normal italic tracking-normal text-[#FFE733]">
-                  talk
+                Chat on{" "}
+                <span className="font-serif font-normal italic tracking-normal text-white">
+                  WhatsApp
                 </span>
               </span>
             </motion.span>
@@ -111,17 +113,24 @@ export function ContactFab() {
 
 function ChatIcon() {
   return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      className="size-5 shrink-0 text-[#FFE733]"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.9}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
-    </svg>
+    <span className="grid size-6 shrink-0 place-items-center" aria-hidden>
+      <svg
+        viewBox="0 0 24 24"
+        className="block size-full text-white"
+        fill="none"
+      >
+        <path
+          d="M20.5 11.9a8.5 8.5 0 0 1-12.6 7.45L3.5 20.5l1.18-4.27A8.5 8.5 0 1 1 20.5 11.9Z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M8.5 7.5c.4-.4 1-.3 1.3.2l1 1.8c.2.4.1.9-.2 1.2l-.8.8a9.2 9.2 0 0 0 2.7 2.7l.8-.8c.3-.3.8-.4 1.2-.2l1.8 1c.5.3.6.9.2 1.3l-.7.7c-.7.7-1.8.9-2.7.5a13.4 13.4 0 0 1-5.8-5.8c-.4-.9-.2-2 .5-2.7l.7-.7Z"
+          fill="currentColor"
+        />
+      </svg>
+    </span>
   );
 }

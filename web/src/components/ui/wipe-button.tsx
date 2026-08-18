@@ -100,8 +100,16 @@ export function WipeButton({
   const sharedClassName = `relative isolate overflow-hidden focus:outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${className}`;
 
   if (href) {
+    const isExternal = /^https?:\/\//.test(href);
+
     return (
-      <MotionLink href={href} {...motionProps} className={sharedClassName}>
+      <MotionLink
+        href={href}
+        target={isExternal ? "_blank" : undefined}
+        rel={isExternal ? "noopener noreferrer" : undefined}
+        {...motionProps}
+        className={sharedClassName}
+      >
         {content}
       </MotionLink>
     );

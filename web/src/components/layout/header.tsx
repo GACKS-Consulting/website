@@ -8,6 +8,7 @@ import { navLinks } from "@/lib/navigation";
 import { Logo } from "@/components/ui/logo";
 import { WipeButton } from "@/components/ui/wipe-button";
 import { easeOut } from "@/lib/motion";
+import { whatsappUrl } from "@/lib/site";
 
 export function Header() {
   const pathname = usePathname();
@@ -130,7 +131,7 @@ export function Header() {
           </nav>
 
           <WipeButton
-            href="/contact"
+            href={whatsappUrl()}
             wipeColor={lightOnDark ? "#FFE733" : "#1B46F4"}
             wipeTextColor={lightOnDark ? "#111111" : "#ffffff"}
             className={`inline-flex rounded-lg px-6 py-2 font-geist text-base font-semibold tracking-[-0.05em] ${
@@ -139,7 +140,7 @@ export function Header() {
                 : "bg-gray-950 text-white"
             }`}
           >
-            Contact Us
+            WhatsApp
           </WipeButton>
 
           <button

@@ -2,6 +2,7 @@ import {
   PackagesSection,
   type PackageTier,
 } from "@/components/ui/packages-section";
+import { whatsappUrl } from "@/lib/site";
 
 // The artboard repeats one placeholder blurb across all three tiers and leaves
 // an "XXXXXX" feature in the social pack; both are written out properly here.
@@ -56,8 +57,10 @@ export function Packages() {
         heading: "Need something more specific?",
         description:
           "Contact us and let's get started on your project in a matter of days.",
-        ctaLabel: "Start a Project",
-        ctaHref: "/contact?service=design",
+        ctaLabel: "Chat on WhatsApp",
+        ctaHref: whatsappUrl(
+          "Hi GACKS Consulting, I'd like to discuss a design project.",
+        ),
       }}
     />
   );
