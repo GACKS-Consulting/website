@@ -140,7 +140,7 @@ export function Header() {
                 : "bg-gray-950 text-white"
             }`}
           >
-            WhatsApp
+            Chat on WhatsApp
           </WipeButton>
 
           <button
