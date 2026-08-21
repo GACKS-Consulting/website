@@ -6,8 +6,9 @@ import { whatsappUrl } from "@/lib/site";
 
 const tiers: PackageTier[] = [
   {
-    name: "One-Page",
+    name: "Launch",
     blurb: "A single, focused site to establish your presence online.",
+    price: "Rs 8,500",
     features: [
       "One-page site, fully designed",
       "Responsive to all screens",
@@ -18,10 +19,11 @@ const tiers: PackageTier[] = [
     theme: "light",
   },
   {
-    name: "Multi-Page",
-    blurb: "A complete site built to convert visitors into customers.",
+    name: "Business",
+    blurb: "A complete business website built to convert visitors into customers.",
+    price: "Rs 14,500",
     features: [
-      "Up to 6 pages",
+      "Up to 5-7 pages",
       "Responsive to all screens",
       "SEO setup & metadata",
       "Analytics integration",
@@ -30,14 +32,15 @@ const tiers: PackageTier[] = [
     theme: "dark",
   },
   {
-    name: "Custom",
-    blurb: "A bespoke build for stores, platforms or complex needs.",
+    name: "e-Commerce",
+    blurb: "Designed to drive sales automatically for your business.",
+    price: "Rs 19,500",
     features: [
-      "E-commerce & integrations",
-      "Responsive to all screens",
-      "Third-party API connections",
-      "Dedicated support",
-      "Ongoing maintenance",
+      "All in Business",
+      "E-commerce integrations",
+      "Storefront structure",
+      "Advanced Tracking",
+      "Included Backoffice",
     ],
     theme: "blue",
   },

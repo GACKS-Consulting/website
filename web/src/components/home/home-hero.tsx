@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import { fadeUp, fadeUpStagger } from "@/lib/motion";
 import { GetInTouchButton } from "@/components/ui/get-in-touch-button";
@@ -18,52 +18,67 @@ import PixelBlast from "@/components/PixelBlast";
 
 export function HomeHero() {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const [showPixelField, setShowPixelField] = useState(false);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const updatePixelField = () => setShowPixelField(desktop.matches);
+
+    updatePixelField();
+    desktop.addEventListener("change", updatePixelField);
+
+    return () => desktop.removeEventListener("change", updatePixelField);
+  }, []);
 
   return (
     <section className="relative isolate overflow-hidden bg-white">
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10"
-        style={{
-          WebkitMaskImage:
-            "linear-gradient(to right, black 0%, black 24%, transparent 45%, transparent 55%, black 76%, black 100%)",
-          maskImage:
-            "linear-gradient(to right, black 0%, black 24%, transparent 45%, transparent 55%, black 76%, black 100%)",
-        }}
-      >
-        <PixelBlast
-          variant="square"
-          pixelSize={4}
-          colors={["#1B46F4", "#FACC15", "#0A090B"]}
-          patternScale={5}
-          patternDensity={0.42}
-          enableRipples={false}
-          speed={0.5}
-          transparent
-          edgeFade={0.1}
-          className="h-full w-full"
-        />
-      </div>
+      {showPixelField ? (
+        <>
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10"
+            style={{
+              WebkitMaskImage:
+                "linear-gradient(to right, black 0%, black 24%, transparent 45%, transparent 55%, black 76%, black 100%)",
+              maskImage:
+                "linear-gradient(to right, black 0%, black 24%, transparent 45%, transparent 55%, black 76%, black 100%)",
+            }}
+          >
+            <PixelBlast
+              variant="square"
+              pixelSize={4}
+              colors={["#1B46F4", "#FACC15", "#0A090B"]}
+              patternScale={5}
+              patternDensity={0.42}
+              enableRipples={false}
+              speed={0.5}
+              transparent
+              edgeFade={0.1}
+              className="h-full w-full"
+            />
+          </div>
 
-      {/* Keep the complete copy column pristine. This opaque centre layer sits
-          above PixelBlast but below all hero content, with soft edges so the
-          side fields fade naturally instead of ending on a hard vertical line. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-1/2 z-[-5] w-[min(1120px,82vw)] -translate-x-1/2"
-        style={{
-          background:
-            "linear-gradient(to right, transparent 0%, white 12%, white 88%, transparent 100%)",
-        }}
-      />
+          {/* Keep the complete copy column pristine. This opaque centre layer sits
+              above PixelBlast but below all hero content, with soft edges so the
+              side fields fade naturally instead of ending on a hard vertical line. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-1/2 z-[-5] w-[min(1120px,82vw)] -translate-x-1/2"
+            style={{
+              background:
+                "linear-gradient(to right, transparent 0%, white 12%, white 88%, transparent 100%)",
+            }}
+          />
 
-      {/* The pixel field runs the full height of the section, which would put
-          blue and yellow squares in the gutters between the product screens.
-          This fades it to white over the band so the screenshots stay clean. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[38%] bg-gradient-to-b from-transparent to-white"
-      />
+          {/* The pixel field runs the full height of the section, which would put
+              blue and yellow squares in the gutters between the product screens.
+              This fades it to white over the band so the screenshots stay clean. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[38%] bg-gradient-to-b from-transparent to-white"
+          />
+        </>
+      ) : null}
 
       <MotionConfig reducedMotion="user">
         <motion.div
@@ -83,7 +98,7 @@ export function HomeHero() {
             {/* Block, not a natural wrap: the artboard's 874px text box breaks
                 after "with", and that break has to survive every viewport. */}
             <span className="block font-serif font-normal italic tracking-normal">
-              High Quality Software
+              digital solutions that work.
             </span>
           </motion.h1>
 
@@ -91,9 +106,9 @@ export function HomeHero() {
             variants={fadeUp}
             className="mx-auto mt-8 max-w-[822px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.01em] text-[#111]/50"
           >
-            GACKS is a group of developers based in Mauritius dedicated to
-            improving your business operations and help you scale to more
-            customers with affordable software solutions.
+            GACKS Consulting designs and builds websites, custom software,
+            mobile apps and brands that streamline operations and help
+            businesses reach more customers.
           </motion.p>
 
           <motion.div

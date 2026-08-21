@@ -4,43 +4,43 @@ import {
 } from "@/components/ui/packages-section";
 import { whatsappUrl } from "@/lib/site";
 
-// The artboard repeats one placeholder blurb across all three tiers and leaves
-// an "XXXXXX" feature in the social pack; both are written out properly here.
-
 const tiers: PackageTier[] = [
   {
     name: "Brand Identity Starter",
-    blurb: "Everything you need to look like a real brand from day one.",
+    blurb: "Start or renew the image of your brand, with all the essentials.",
+    price: "Rs 5,500",
     features: [
-      "Logo Variants + Revisions",
-      "Colour Strategy",
-      "Typography",
-      "Branding Guidelines",
-      "Exports in SVG/PDF/PNG",
+      "2 logo variants",
+      "Colour Palette",
+      "Typography Guide",
+      "Brand Guidelines",
+      "Vector Source Files",
     ],
     theme: "light",
   },
   {
     name: "Business Essentials",
-    blurb: "The everyday documents your customers actually see.",
+    blurb: "All printable material in order to represent your business.",
+    price: "Rs 7,500",
     features: [
-      "Business Card Template",
+      "Business Card",
       "Letterhead",
       "Email Signature",
-      "Quote & Invoice Templates",
-      "Exports in SVG/PDF/PNG",
+      "Quote/Invoice Templates",
+      "2 revision rounds",
     ],
     theme: "dark",
   },
   {
     name: "Social Starter Pack",
-    blurb: "A consistent feed you can keep posting to yourself.",
+    blurb: "Get the necessities in order to get your social image going.",
+    price: "Rs 6,500",
     features: [
       "Profile & Cover Graphics",
       "3 Post Templates",
       "3 Story Templates",
-      "Highlight Covers",
-      "Easily Editable",
+      "2 Revision Rounds",
+      "Vector Source Files",
     ],
     theme: "blue",
   },

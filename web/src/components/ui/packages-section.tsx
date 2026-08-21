@@ -5,6 +5,7 @@ import { CtaSection } from "@/components/ui/cta-section";
 export type PackageTier = {
   name: string;
   blurb: string;
+  price?: string;
   features: string[];
   theme: "light" | "dark" | "blue";
 };
@@ -105,6 +106,13 @@ export function PackagesSection({
                     >
                       {tier.blurb}
                     </p>
+                    {tier.price ? (
+                      <p
+                        className={`mt-2 font-sans text-2xl font-bold tracking-[-0.04em] ${t.title}`}
+                      >
+                        {tier.price}
+                      </p>
+                    ) : null}
                   </div>
 
                   <ul className="flex flex-col gap-2">
