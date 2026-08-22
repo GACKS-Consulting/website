@@ -45,11 +45,40 @@ body:has([data-proposal-page]) > footer {
 
 @media print {
   @page {
-    margin: 0;
+    margin: 0 !important;
     size: A4;
   }
 
+  html,
+  body {
+    width: 210mm;
+    min-width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  body:has([data-proposal-page]) > main {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:has([data-proposal-page]) > header,
+  body:has([data-proposal-page]) > footer {
+    display: none !important;
+  }
+
   .proposal-page {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 !important;
+    padding-top: 0 !important;
+    overflow: visible !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
@@ -58,7 +87,214 @@ body:has([data-proposal-page]) > footer {
     display: none !important;
   }
 
-  .proposal-page section {
+  .proposal-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .proposal-page > section {
+    box-sizing: border-box;
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: 210mm !important;
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    min-height: 0 !important;
+    padding: 14mm 13mm !important;
+    break-before: page;
+    break-inside: auto;
+  }
+
+  .proposal-page > section:first-of-type {
+    min-height: 296mm !important;
+    break-before: auto;
+    display: flex;
+    align-items: center;
+  }
+
+  .proposal-page > section:last-of-type {
+    min-height: 296mm !important;
+    display: flex;
+    align-items: center;
+  }
+
+  .proposal-page > .proposal-delivery {
+    height: 296mm !important;
+    min-height: 296mm !important;
+  }
+
+  .proposal-page h1 {
+    font-size: 58pt !important;
+    line-height: 0.88 !important;
+  }
+
+  .proposal-page h2 {
+    font-size: 34pt !important;
+    line-height: 0.94 !important;
+  }
+
+  .proposal-page h3,
+  .proposal-page p,
+  .proposal-page li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .proposal-page .proposal-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .proposal-page .proposal-summary > div {
+    border-top: 0 !important;
+    border-left: 1px solid rgb(255 255 255 / 15%);
+    padding: 5mm !important;
+  }
+
+  .proposal-page .proposal-summary > div:first-child {
+    border-left: 0;
+    padding-left: 0 !important;
+  }
+
+  .proposal-page > section:nth-of-type(2) > div:first-child,
+  .proposal-page > section:nth-of-type(3) > div > div:first-of-type,
+  .proposal-page > section:nth-of-type(6) > div:first-child {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr) !important;
+    gap: 10mm !important;
+  }
+
+  .proposal-page > section:nth-of-type(4) .lg\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .proposal-page .proposal-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    margin-top: 8mm !important;
+  }
+
+  .proposal-page .proposal-benefits > div {
+    min-height: 0 !important;
+    padding: 5mm !important;
+  }
+
+  .proposal-page .proposal-benefits > div h3 {
+    margin-top: 4mm !important;
+    font-size: 12pt !important;
+  }
+
+  .proposal-page .proposal-benefits > div p:last-child {
+    margin-top: 2mm !important;
+    font-size: 8.5pt !important;
+    line-height: 1.35 !important;
+  }
+
+  .proposal-page .proposal-scope-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 3mm !important;
+    margin-top: 7mm !important;
+  }
+
+  .proposal-page .proposal-scope-grid > div {
+    padding: 5mm !important;
+  }
+
+  .proposal-page .proposal-scope-grid ul {
+    margin-top: 4mm !important;
+  }
+
+  .proposal-page .proposal-scope-grid li {
+    margin-top: 1.8mm !important;
+    gap: 2mm !important;
+    font-size: 8.5pt !important;
+    line-height: 1.3 !important;
+  }
+
+  .proposal-page .proposal-scope-grid li > span:first-child {
+    width: 4mm !important;
+    height: 4mm !important;
+    margin-top: 0 !important;
+    font-size: 6pt !important;
+  }
+
+  .proposal-page .proposal-domain {
+    gap: 6mm !important;
+    margin-top: 3mm !important;
+    padding: 4mm 5mm !important;
+  }
+
+  .proposal-page .proposal-domain p {
+    margin-top: 2mm !important;
+    font-size: 8pt !important;
+    line-height: 1.35 !important;
+  }
+
+  .proposal-page .proposal-domain > div:last-child {
+    margin-top: 0 !important;
+  }
+
+  .proposal-page .proposal-timeline {
+    display: block !important;
+  }
+
+  .proposal-page .proposal-timeline > li {
+    grid-template-columns: 10mm minmax(0, 1fr) !important;
+    gap: 4mm !important;
+    padding-bottom: 4mm !important;
+  }
+
+  .proposal-page .proposal-timeline > li > div {
+    min-height: 0 !important;
+    margin-top: 0 !important;
+    padding: 3.5mm 4mm !important;
+  }
+
+  .proposal-page .proposal-timeline > li > div h3 {
+    margin-top: 2mm !important;
+    font-size: 13pt !important;
+  }
+
+  .proposal-page .proposal-timeline > li > div p:last-child {
+    margin-top: 1.5mm !important;
+    font-size: 9pt !important;
+    line-height: 1.35 !important;
+  }
+
+  .proposal-page .proposal-timeline > li > span:first-of-type {
+    width: 9mm !important;
+    height: 9mm !important;
+  }
+
+  .proposal-page .proposal-monthly-service {
+    margin-top: 5mm !important;
+    padding: 5mm !important;
+  }
+
+  .proposal-page .proposal-monthly-service > div:first-child p {
+    font-size: 8.5pt !important;
+    line-height: 1.4 !important;
+  }
+
+  .proposal-page .proposal-monthly-service > div:nth-child(2) {
+    gap: 3mm !important;
+    margin-top: 4mm !important;
+  }
+
+  .proposal-page .proposal-monthly-service > div:nth-child(2) > div {
+    padding: 4mm !important;
+  }
+
+  .proposal-page .proposal-monthly-service > p:last-child {
+    margin-top: 3mm !important;
+    font-size: 7.5pt !important;
+  }
+
+  .proposal-page .border,
+  .proposal-page .border-l-4,
+  .proposal-page li,
+  .proposal-page .proposal-summary {
     break-inside: avoid;
+  }
+
+  .proposal-page a {
+    text-decoration: none !important;
   }
 }

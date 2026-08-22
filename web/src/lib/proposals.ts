@@ -3,7 +3,6 @@ export type Proposal = {
   client: string;
   project: string;
   preparedOn: string;
-  validUntil: string;
   contactName: string;
   overview: string;
   investment: string;
@@ -21,7 +20,6 @@ const proposals: Record<string, Proposal> = {
     client: "Vantellis Concierge",
     project: "Digital concierge platform",
     preparedOn: "22 August 2026",
-    validUntil: "5 September 2026",
     contactName: "Vantellis team",
     overview:
       "A refined client-facing website and a practical back office that take Vantellis from first enquiry to confirmed, paid concierge request in one connected flow.",

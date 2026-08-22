@@ -49,7 +49,7 @@ export function Header() {
           }`}
         />
 
-        <div className="flex items-center gap-[21px]">
+        <div className="flex items-center gap-3 sm:gap-[21px]">
           {/* The Figma artboard is desktop-only, so the link row is the design
               below; on narrow screens it collapses behind a disclosure. */}
           <nav className="hidden lg:block">
@@ -134,13 +134,14 @@ export function Header() {
             href={whatsappUrl()}
             wipeColor={lightOnDark ? "#FFE733" : "#1B46F4"}
             wipeTextColor={lightOnDark ? "#111111" : "#ffffff"}
-            className={`inline-flex rounded-lg px-6 py-2 font-geist text-base font-semibold tracking-[-0.05em] ${
+            className={`inline-flex shrink-0 rounded-lg px-3 py-2 font-geist text-sm font-semibold tracking-[-0.04em] sm:px-5 sm:text-base sm:tracking-[-0.05em] ${
               lightOnDark
                 ? "bg-white text-gray-950"
                 : "bg-gray-950 text-white"
             }`}
           >
-            Chat on WhatsApp
+            <WhatsAppMark />
+            <span>WhatsApp</span>
           </WipeButton>
 
           <button
@@ -210,5 +211,31 @@ export function Header() {
         </nav>
       ) : null}
     </motion.header>
+  );
+}
+
+function WhatsAppMark() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      className="block shrink-0 text-[#25D366]"
+      style={{ width: 18, height: 18 }}
+      fill="none"
+    >
+      <path
+        d="M20.5 11.9a8.5 8.5 0 0 1-12.6 7.45L3.5 20.5l1.18-4.27A8.5 8.5 0 1 1 20.5 11.9Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8.5 7.5c.4-.4 1-.3 1.3.2l1 1.8c.2.4.1.9-.2 1.2l-.8.8a9.2 9.2 0 0 0 2.7 2.7l.8-.8c.3-.3.8-.4 1.2-.2l1.8 1c.5.3.6.9.2 1.3l-.7.7c-.7.7-1.8.9-2.7.5a13.4 13.4 0 0 1-5.8-5.8c-.4-.9-.2-2 .5-2.7l.7-.7Z"
+        fill="currentColor"
+      />
+    </svg>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProposalActions } from "@/components/proposal/proposal-actions";
+import { ProposalReveal } from "@/components/proposal/proposal-reveal";
 import { getProposal, getProposalUuids } from "@/lib/proposals";
 
 type PageProps = {
@@ -114,7 +115,7 @@ export default async function ProposalPage({ params }: PageProps) {
   return (
     <article data-proposal-page className="proposal-page overflow-hidden bg-[#f4f4f1] pt-[69px] text-[#111]">
       <section className="bg-[#111] px-5 py-20 text-white sm:px-8 sm:py-24 lg:px-12 lg:py-32">
-        <div className="mx-auto max-w-[1280px]">
+        <ProposalReveal className="mx-auto max-w-[1280px]">
           <p className="font-geist text-xs font-bold tracking-[0.22em] text-[#ffe733] uppercase">
             Digital proposal · {proposal.project}
           </p>
@@ -127,27 +128,26 @@ export default async function ProposalPage({ params }: PageProps) {
             {proposal.overview}
           </p>
 
-          <div className="mt-16 grid border-y border-white/15 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="proposal-summary mt-16 grid border-y border-white/15 sm:grid-cols-3">
             {[
               ["Once-off investment", proposal.investment],
               ["Ongoing", proposal.recurringFee],
               ["Delivery", proposal.delivery],
-              ["Proposal valid until", proposal.validUntil],
             ].map(([label, value], index) => (
               <div
                 key={label}
-                className={`py-6 sm:px-7 ${index > 0 ? "border-t border-white/15 sm:border-l" : "sm:pl-0"} ${index === 1 ? "sm:border-t-0" : ""} ${index === 2 ? "lg:border-t-0" : ""} ${index === 3 ? "lg:border-t-0" : ""}`}
+                className={`py-6 sm:border-t-0 sm:px-7 ${index > 0 ? "border-t border-white/15 sm:border-l" : "sm:pl-0"}`}
               >
                 <p className="font-geist text-xs tracking-[0.14em] text-white/45 uppercase">{label}</p>
                 <p className="mt-2 text-2xl font-semibold tracking-[-0.03em]">{value}</p>
               </div>
             ))}
           </div>
-        </div>
+        </ProposalReveal>
       </section>
 
       <section className="px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <div className="mx-auto grid max-w-[1280px] gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
+        <ProposalReveal className="mx-auto grid max-w-[1280px] gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
           <div>
             <SectionLabel number="01">The situation</SectionLabel>
             <h2 className="mt-5 font-serif text-5xl leading-[0.9] tracking-[-0.035em] sm:text-7xl">
@@ -167,12 +167,12 @@ export default async function ProposalPage({ params }: PageProps) {
               The result should give clients confidence and give the Vantellis team control.
             </p>
           </div>
-        </div>
+        </ProposalReveal>
 
       </section>
 
       <section className="bg-white px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <div className="mx-auto max-w-[1280px]">
+        <ProposalReveal className="mx-auto max-w-[1280px]">
           <SectionLabel number="02">The proposal</SectionLabel>
           <div className="mt-5 grid gap-10 lg:grid-cols-2 lg:gap-24">
             <h2 className="font-serif text-5xl leading-[0.9] tracking-[-0.035em] sm:text-7xl">
@@ -201,7 +201,7 @@ export default async function ProposalPage({ params }: PageProps) {
             </div>
           </div>
 
-          <div className="mt-16 grid gap-px overflow-hidden border border-black/10 bg-black/10 md:grid-cols-2 lg:grid-cols-4">
+          <div className="proposal-benefits mt-16 grid gap-px overflow-hidden border border-black/10 bg-black/10 md:grid-cols-2 lg:grid-cols-4">
             {[
               ["01", "Make the right first impression", "A calm, premium visual direction positions Vantellis at the level its clients expect."],
               ["02", "Turn interest into a clear request", "A structured booking form captures what the team needs before the first call."],
@@ -215,11 +215,11 @@ export default async function ProposalPage({ params }: PageProps) {
               </div>
             ))}
           </div>
-        </div>
+        </ProposalReveal>
       </section>
 
-      <section className="px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <div className="mx-auto max-w-[1280px]">
+      <section className="proposal-scope px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
+        <ProposalReveal className="mx-auto max-w-[1280px]">
           <SectionLabel number="03">Scope</SectionLabel>
           <h2 className="mt-5 max-w-3xl font-serif text-5xl leading-[0.9] tracking-[-0.035em] sm:text-7xl">
             What’s included,
@@ -227,7 +227,7 @@ export default async function ProposalPage({ params }: PageProps) {
             <span className="italic">precisely.</span>
           </h2>
 
-          <div className="mt-14 grid gap-4 lg:grid-cols-2">
+          <div className="proposal-scope-grid mt-14 grid gap-4 lg:grid-cols-2">
             <div className="border border-black/10 bg-white p-7 sm:p-10">
               <p className="text-xs font-bold tracking-[0.16em] text-[#1b46f4] uppercase">Client-facing website</p>
               <CheckList items={websiteScope} />
@@ -245,7 +245,7 @@ export default async function ProposalPage({ params }: PageProps) {
             </div>
           </div>
 
-          <div className="mt-4 border-l-4 border-[#ffe733] bg-[#111] p-7 text-white sm:flex sm:items-center sm:justify-between sm:gap-12 sm:p-10">
+          <div className="proposal-domain mt-4 border-l-4 border-[#ffe733] bg-[#111] p-7 text-white sm:flex sm:items-center sm:justify-between sm:gap-12 sm:p-10">
             <div className="max-w-2xl">
               <p className="text-xs font-bold tracking-[0.16em] text-[#ffe733] uppercase">Domain required</p>
               <p className="mt-4 text-[15px] leading-6 text-white/70">
@@ -283,11 +283,11 @@ export default async function ProposalPage({ params }: PageProps) {
               </div>
             </div>
           </div>
-        </div>
+        </ProposalReveal>
       </section>
 
-      <section className="bg-[#1b46f4] px-5 py-20 text-white sm:px-8 sm:py-28 lg:px-12">
-        <div className="mx-auto max-w-[1280px]">
+      <section className="proposal-delivery bg-[#1b46f4] px-5 py-20 text-white sm:px-8 sm:py-28 lg:px-12">
+        <ProposalReveal className="mx-auto max-w-[1280px]">
           <p className="font-geist text-xs font-bold tracking-[0.2em] text-[#ffe733] uppercase">04 — Delivery</p>
           <div className="mt-5 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <h2 className="font-serif text-5xl leading-[0.9] tracking-[-0.035em] sm:text-7xl">
@@ -306,7 +306,7 @@ export default async function ProposalPage({ params }: PageProps) {
               className="absolute top-5 right-[10%] left-[10%] hidden h-px bg-white/30 lg:block"
             />
 
-            <ol className="grid lg:grid-cols-5 lg:gap-4">
+            <ol className="proposal-timeline grid lg:grid-cols-5 lg:gap-4">
               {phases.map((phase, index) => (
                 <li
                   key={phase.number}
@@ -338,11 +338,11 @@ export default async function ProposalPage({ params }: PageProps) {
               ))}
             </ol>
           </div>
-        </div>
+        </ProposalReveal>
       </section>
 
       <section className="bg-white px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <div className="mx-auto grid max-w-[1280px] gap-14 lg:grid-cols-[0.75fr_1.25fr] lg:gap-24">
+        <ProposalReveal className="mx-auto grid max-w-[1280px] gap-14 lg:grid-cols-[0.75fr_1.25fr] lg:gap-24">
           <div>
             <SectionLabel number="05">Investment</SectionLabel>
             <h2 className="mt-5 font-serif text-5xl leading-[0.9] tracking-[-0.035em] sm:text-7xl">
@@ -375,7 +375,7 @@ export default async function ProposalPage({ params }: PageProps) {
               </div>
             </div>
 
-            <div className="mt-8 bg-[#1b46f4] p-6 text-white sm:p-7">
+            <div className="proposal-monthly-service mt-8 bg-[#1b46f4] p-6 text-white sm:p-7">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="text-xs font-bold tracking-[0.14em] text-[#ffe733] uppercase">One combined monthly service</p>
@@ -409,11 +409,11 @@ export default async function ProposalPage({ params }: PageProps) {
               </p>
             </div>
           </div>
-        </div>
+        </ProposalReveal>
       </section>
 
       <section className="bg-[#111] px-5 py-20 text-white sm:px-8 sm:py-28 lg:px-12">
-        <div className="mx-auto max-w-[1280px]">
+        <ProposalReveal className="mx-auto max-w-[1280px]">
           <p className="font-geist text-xs font-bold tracking-[0.2em] text-[#ffe733] uppercase">The next step</p>
           <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
@@ -425,14 +425,14 @@ export default async function ProposalPage({ params }: PageProps) {
                 Approving this proposal confirms the scope and pricing. We’ll then issue the deposit invoice and book the discovery session.
               </p>
             </div>
-            <ProposalActions client={proposal.client} uuid={proposal.uuid} />
+            <ProposalActions client={proposal.client} />
           </div>
 
           <div className="mt-20 flex flex-col gap-3 border-t border-white/15 pt-7 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
             <p>GACKS Consulting · Mauritius · info@gacksconsulting.com</p>
             <p>Private proposal · Ref {proposal.uuid.slice(0, 8).toUpperCase()}</p>
           </div>
-        </div>
+        </ProposalReveal>
       </section>
     </article>
   );

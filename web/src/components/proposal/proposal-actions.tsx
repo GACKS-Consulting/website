@@ -4,12 +4,11 @@ import Link from "next/link";
 
 type ProposalActionsProps = {
   client: string;
-  uuid: string;
 };
 
-export function ProposalActions({ client, uuid }: ProposalActionsProps) {
+export function ProposalActions({ client }: ProposalActionsProps) {
   const message = encodeURIComponent(
-    `Hi GACKS Consulting, we'd like to move forward with proposal ${uuid} for ${client}.`,
+    `Hi GACKS Consulting, we'd like to move forward with the proposal for ${client}.`,
   );
 
   return (
