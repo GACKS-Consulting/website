@@ -30,7 +30,7 @@ export function ContactFab() {
   const reduceMotion = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
 
-  const hidden = pathname.startsWith("/blog");
+  const hidden = pathname.startsWith("/blog") || pathname.startsWith("/proposal/");
 
   useEffect(() => {
     if (hidden) return;

@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         // Nothing under /api is a page; keeping crawlers out of it saves budget
         // and stops the form endpoints appearing in coverage reports.
-        disallow: "/api/",
+        disallow: ["/api/", "/proposal/"],
       },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),

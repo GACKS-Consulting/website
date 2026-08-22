@@ -37,3 +37,28 @@
     animation: none !important;
   }
 }
+
+/* Proposals are private, self-contained documents rather than marketing pages. */
+body:has([data-proposal-page]) > footer {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 0;
+    size: A4;
+  }
+
+  .proposal-page {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .proposal-actions {
+    display: none !important;
+  }
+
+  .proposal-page section {
+    break-inside: avoid;
+  }
+}
