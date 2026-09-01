@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProposalActions } from "@/components/proposal/proposal-actions";
 import { ProposalReveal } from "@/components/proposal/proposal-reveal";
-import { getProposal, getProposalUuids } from "@/lib/proposals";
+import { UmarCatalogueProposal } from "@/components/proposal/umar-catalogue-proposal";
+import { getProposal, getProposalUuids, umarProposalUuid } from "@/lib/proposals";
 
 type PageProps = {
   params: Promise<{ uuid: string }>;
@@ -111,6 +112,10 @@ export default async function ProposalPage({ params }: PageProps) {
   const proposal = getProposal(uuid);
 
   if (!proposal) notFound();
+
+  if (proposal.uuid === umarProposalUuid) {
+    return <UmarCatalogueProposal proposal={proposal} />;
+  }
 
   return (
     <article data-proposal-page className="proposal-page overflow-hidden bg-[#f4f4f1] pt-[69px] text-[#111]">
@@ -425,7 +430,7 @@ export default async function ProposalPage({ params }: PageProps) {
                 Approving this proposal confirms the scope and pricing. We’ll then issue the deposit invoice and book the discovery session.
               </p>
             </div>
-            <ProposalActions client={proposal.client} />
+            <ProposalActions />
           </div>
 
           <div className="mt-20 flex flex-col gap-3 border-t border-white/15 pt-7 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">

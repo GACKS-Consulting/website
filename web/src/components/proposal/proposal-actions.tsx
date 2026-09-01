@@ -2,19 +2,11 @@
 
 import Link from "next/link";
 
-type ProposalActionsProps = {
-  client: string;
-};
-
-export function ProposalActions({ client }: ProposalActionsProps) {
-  const message = encodeURIComponent(
-    `Hi GACKS Consulting, we'd like to move forward with the proposal for ${client}.`,
-  );
-
+export function ProposalActions() {
   return (
     <div className="proposal-actions flex flex-col gap-3 sm:flex-row">
       <Link
-        href={`https://wa.me/23058018214?text=${message}`}
+        href="https://wa.me/23058018214"
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex min-h-14 items-center justify-center rounded-full bg-[#ffe733] px-7 font-geist text-base font-bold text-[#111] transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe733] focus-visible:ring-offset-4 focus-visible:ring-offset-[#111]"

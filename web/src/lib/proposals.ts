@@ -14,6 +14,9 @@ export type Proposal = {
 export const sampleProposalUuid =
   "7c8c50f4-4de3-4a91-96f7-72eeb8d39b10";
 
+export const umarProposalUuid =
+  "c15d5b8e-4d0b-4d42-b11a-4e9e0b8f61a4";
+
 const proposals: Record<string, Proposal> = {
   [sampleProposalUuid]: {
     uuid: sampleProposalUuid,
@@ -36,6 +39,25 @@ const proposals: Record<string, Proposal> = {
         name: "MIPS payment integration",
         detail: "Standalone online payment integration fee",
         price: "Rs 10,000",
+      },
+    ],
+  },
+  [umarProposalUuid]: {
+    uuid: umarProposalUuid,
+    client: "Umar",
+    project: "Clothing catalogue website & CMS",
+    preparedOn: "1 September 2026",
+    contactName: "Umar",
+    overview:
+      "A modern clothing catalogue website with a simple, tailored back office, giving Umar full control of the products shown online.",
+    investment: "Rs 19,500",
+    recurringFee: "Rs 1,000 / month",
+    delivery: "2–3 weeks",
+    lineItems: [
+      {
+        name: "Product catalogue website + CMS",
+        detail: "Custom responsive website and tailored product-management back office. No online checkout or payment gateway.",
+        price: "Rs 19,500",
       },
     ],
   },
