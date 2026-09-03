@@ -19,7 +19,10 @@ type Work = {
   domain: string;
   url: string;
   blurb: string;
-  /** 1728×1080 viewport capture of the live site. */
+  /**
+   * 1728×1080 viewport capture of the live site, on the R2 asset bucket
+   * (host allow-listed in next.config.mjs under images.remotePatterns).
+   */
   src: string;
 };
 
@@ -31,7 +34,7 @@ const works: Work[] = [
     url: "https://chill.mu",
     blurb:
       "Holiday packages with live flight search and multi-city trips, in English and French.",
-    src: "/home/live-work/chill.webp",
+    src: "https://assets.gacksconsulting.com/website-carousel/chill.webp",
   },
   {
     name: "Star Candle & Soap",
@@ -40,7 +43,7 @@ const works: Work[] = [
     url: "https://starcandlesoap.com",
     blurb:
       "A full storefront for handmade hair care, soaps and candles, delivered across Mauritius.",
-    src: "/home/live-work/starcandlesoap.webp",
+    src: "https://assets.gacksconsulting.com/website-carousel/starcandlesoap.webp",
   },
   {
     name: "TripAlly",
@@ -49,7 +52,7 @@ const works: Work[] = [
     url: "https://tripally.framer.website",
     blurb:
       "The front door for an AI trip-planning platform, for both travellers and property owners.",
-    src: "/home/live-work/tripally.webp",
+    src: "https://assets.gacksconsulting.com/website-carousel/tripally.webp",
   },
   {
     name: "Servis",
@@ -58,7 +61,7 @@ const works: Work[] = [
     url: "https://servis.framer.website",
     blurb:
       "A Mauritian marketplace putting electricians, plumbers and carpenters a tap away.",
-    src: "/home/live-work/servis.webp",
+    src: "https://assets.gacksconsulting.com/website-carousel/servis.webp",
   },
 ];
 
@@ -82,9 +85,11 @@ const DEFAULT_INTRO: Intro = {
   eyebrow: "-Portfolio",
   heading: (
     <>
-      Work you can{" "}
-      <span className="font-serif italic tracking-[-0.02em] text-[#1B46F4]">
-        click.
+      Don&rsquo;t take our word for it.{" "}
+      {/* Block, not a natural wrap: the sentence break is the whole rhythm of
+          the line, and letting it reflow puts "for it. Visit" together. */}
+      <span className="block font-serif italic tracking-[-0.02em] text-[#1B46F4]">
+        Visit them.
       </span>
     </>
   ),
@@ -296,7 +301,7 @@ export function PortfolioCarousel({
                 <p className="font-sans text-sm font-bold tracking-[0.1em] text-[#111]/45 uppercase">
                   {intro.eyebrow}
                 </p>
-                <h2 className="mt-4 max-w-[640px] font-sans text-[clamp(2.25rem,4.5vw,4rem)] leading-[0.91] font-medium tracking-[-0.055em] text-[#111]">
+                <h2 className="mt-4 max-w-[780px] font-sans text-[clamp(2.25rem,4.5vw,4rem)] leading-[0.91] font-medium tracking-[-0.055em] text-[#111]">
                   {intro.heading}
                 </h2>
               </div>

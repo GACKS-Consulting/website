@@ -16,13 +16,13 @@ import { easeOut } from "@/lib/motion";
 // legible, which is why every tile opens one.
 //
 // To add a concept:
-//   1. Export the Figma frame as PNG (2x, transparent off) into
-//      web/public/portfolio/concepts/
-//   2. Add an entry below. Order here is the order on the page.
+//   1. Convert the Figma PNG export to WebP and upload it to the asset bucket
+//      under /concept/ (see public/portfolio/concepts/README.md).
+//   2. Add an entry below, with its real pixel size. Order here is page order.
 // The section renders nothing while this list is empty.
 
 type Concept = {
-  /** Path under /public. */
+  /** Absolute URL on the R2 asset bucket (allow-listed in next.config.mjs). */
   src: string;
   /** Intrinsic pixel size. The lightbox lays these out by width and lets tall
    *  frames scroll, so it needs the real ratio rather than a fixed box. */
@@ -39,7 +39,7 @@ type Concept = {
 // than clumping — six dark mockups in a row reads as a mistake.
 const concepts: Concept[] = [
   {
-    src: "/portfolio/concepts/aether.webp",
+    src: "https://assets.gacksconsulting.com/concept/aether.webp",
     width: 1440,
     height: 2871,
     title: "Aether",
@@ -47,7 +47,7 @@ const concepts: Concept[] = [
     note: "Home automation and security, pitched on calm rather than gadgetry.",
   },
   {
-    src: "/portfolio/concepts/capalyze.webp",
+    src: "https://assets.gacksconsulting.com/concept/capalyze.webp",
     width: 1440,
     height: 1428,
     title: "Capalyze",
@@ -55,7 +55,7 @@ const concepts: Concept[] = [
     note: "A redesign for an AI agent that answers data questions in charts.",
   },
   {
-    src: "/portfolio/concepts/spectra.webp",
+    src: "https://assets.gacksconsulting.com/concept/spectra.webp",
     width: 1920,
     height: 2465,
     title: "Spectra",
@@ -63,7 +63,7 @@ const concepts: Concept[] = [
     note: "Enterprise security, with the threat surface laid out as one story.",
   },
   {
-    src: "/portfolio/concepts/frill.webp",
+    src: "https://assets.gacksconsulting.com/concept/frill.webp",
     width: 1440,
     height: 943,
     title: "Frill",
@@ -71,7 +71,7 @@ const concepts: Concept[] = [
     note: "Note-taking that gets out of the way of the conversation.",
   },
   {
-    src: "/portfolio/concepts/opsly.webp",
+    src: "https://assets.gacksconsulting.com/concept/opsly.webp",
     width: 1440,
     height: 1080,
     title: "Opsly",
@@ -79,7 +79,7 @@ const concepts: Concept[] = [
     note: "Tasks, incidents and handovers for teams that run on checklists.",
   },
   {
-    src: "/portfolio/concepts/freshly-dropped.webp",
+    src: "https://assets.gacksconsulting.com/concept/freshly-dropped.webp",
     width: 1440,
     height: 3880,
     title: "Freshly Dropped",
@@ -87,7 +87,7 @@ const concepts: Concept[] = [
     note: "Recipe boxes and a companion app, sold on the joy of the food.",
   },
   {
-    src: "/portfolio/concepts/tripally-landing.webp",
+    src: "https://assets.gacksconsulting.com/concept/tripally-landing.webp",
     width: 1440,
     height: 6024,
     title: "TripAlly Landing",
@@ -95,7 +95,7 @@ const concepts: Concept[] = [
     note: "The first full-length landing concept for the AI trip planner.",
   },
   {
-    src: "/portfolio/concepts/deluxe-interiors.webp",
+    src: "https://assets.gacksconsulting.com/concept/deluxe-interiors.webp",
     width: 1440,
     height: 4138,
     title: "Deluxe Interiors",
@@ -103,7 +103,7 @@ const concepts: Concept[] = [
     note: "An editorial treatment for an award-winning studio's portfolio.",
   },
   {
-    src: "/portfolio/concepts/reply-guard.webp",
+    src: "https://assets.gacksconsulting.com/concept/reply-guard.webp",
     width: 1440,
     height: 1080,
     title: "ReplyGuard",
@@ -111,7 +111,7 @@ const concepts: Concept[] = [
     note: "Every support reply reviewed before it reaches the customer.",
   },
   {
-    src: "/portfolio/concepts/brew-house.webp",
+    src: "https://assets.gacksconsulting.com/concept/brew-house.webp",
     width: 1440,
     height: 1003,
     title: "Brew House",
@@ -119,7 +119,7 @@ const concepts: Concept[] = [
     note: "A neighbourhood roastery, led with the room rather than the menu.",
   },
   {
-    src: "/portfolio/concepts/tripally-refresh.webp",
+    src: "https://assets.gacksconsulting.com/concept/tripally-refresh.webp",
     width: 1440,
     height: 2026,
     title: "TripAlly Refresh",
@@ -210,14 +210,16 @@ function Lightbox({
             alt={`${concept.title} concept design by GACKS`}
             width={concept.width}
             height={concept.height}
-            quality={95}
             sizes="(min-width: 1100px) 1100px, 92vw"
-            // Laid out to the panel's width at natural height and scrolled,
-            // not fitted with object-contain: these are full-page mockups —
-            // the longest is 1440×6024 — and contain would shrink that one to
-            // about 170px wide to make its height fit.
+            // Straight off the bucket. A 1440×6024 source is an expensive
+            // transform for the VPS to run (see the note in next.config.mjs),
+            // and here we want the full frame anyway, so there is nothing to
+            // gain by resizing it.
+            unoptimized
+            // Deliberately not `priority`: the overlay only mounts on click, so
+            // a preload hint would fetch a half-megabyte frame during initial
+            // page load and put it in the running for LCP.
             className="h-auto w-full"
-            priority
           />
         </motion.div>
 
@@ -367,12 +369,19 @@ export function Concepts() {
                 className="group block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-[#111]/10 bg-white text-left transition-colors duration-300 ease-out hover:border-[#1B46F4]/40 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111]"
               >
                 <div className={`relative ${TILE_ASPECT} overflow-hidden`}>
+                  {/* Optimized, not unoptimized: a tile is ~448px wide and the
+                      sources are full-page mockups up to 549KB, so serving the
+                      originals here would pull ~2.7MB for eleven thumbnails.
+                      No `priority` anywhere in this section — it sits far below
+                      the fold, so every tile must stay lazy and out of the LCP
+                      candidate set. */}
                   <Image
                     src={concept.src}
                     alt={`${concept.title} concept design by GACKS`}
                     fill
                     quality={85}
                     sizes="(min-width: 1024px) 448px, (min-width: 640px) 46vw, 88vw"
+                    loading="lazy"
                     className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
                 </div>
