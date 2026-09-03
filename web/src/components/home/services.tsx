@@ -34,46 +34,6 @@ const services: ServiceCard[] = [
   },
   {
     number: "02",
-    title: "Business Software",
-    href: "/software",
-    art: (
-      <Image
-        src="https://assets.gacksconsulting.com/home/service-02-business.png"
-        alt="Purchase-order screen in a GACKS business platform"
-        width={1906}
-        height={1079}
-        // This high-detail screenshot is already compressed as a small PNG.
-        // Avoid a server-side re-encode that can make its fine UI text soft.
-        unoptimized
-        sizes="(max-width: 640px) 185vw, (max-width: 1024px) 93vw, 47vw"
-        className="absolute top-[41.3%] left-[8.6%] w-[185%] max-w-none rounded-2xl"
-      />
-    ),
-  },
-  {
-    number: "03",
-    title: (
-      <>
-        Mobile
-        <br />
-        Applications
-      </>
-    ),
-    href: "/software",
-    art: (
-      <Image
-        src="https://assets.gacksconsulting.com/home/service-03-mobile.webp"
-        alt="Trip-planning mobile app built by GACKS"
-        width={852}
-        height={1846}
-        unoptimized
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-        className="absolute top-[26.4%] left-[-0.3%] w-[99.7%] max-w-none"
-      />
-    ),
-  },
-  {
-    number: "04",
     title: (
       <>
         Design &amp;
@@ -94,6 +54,46 @@ const services: ServiceCard[] = [
       />
     ),
   },
+  {
+    number: "03",
+    title: (
+      <>
+        Automations
+      </>
+    ),
+    href: "/software",
+    art: (
+      <Image
+        src="/software/hero-dashboard.png"
+        alt="Automated dashboard built by GACKS"
+        width={1544}
+        height={1010}
+        unoptimized
+        sizes="(max-width: 640px) 160vw, (max-width: 1024px) 80vw, 40vw"
+        className="absolute top-[44%] left-[9%] w-[150%] max-w-none rounded-2xl"
+      />
+    ),
+  },
+  {
+    number: "04",
+    title: (
+      <>
+        Business Software
+      </>
+    ),
+    href: "/software",
+    art: (
+      <Image
+        src="https://assets.gacksconsulting.com/home/service-02-business.png"
+        alt="Purchase-order screen in a GACKS business platform"
+        width={1906}
+        height={1079}
+        unoptimized
+        sizes="(max-width: 640px) 185vw, (max-width: 1024px) 93vw, 47vw"
+        className="absolute top-[41.3%] left-[8.6%] w-[185%] max-w-none rounded-2xl"
+      />
+    ),
+  },
 ];
 
 export function Services() {
@@ -102,6 +102,7 @@ export function Services() {
       eyebrow="-Services"
       heading="Providing you with all your digital needs"
       description="From websites and custom software to mobile apps and branding, our team covers every part of your digital presence under one roof."
+      cardsOnly
       services={services}
     />
   );

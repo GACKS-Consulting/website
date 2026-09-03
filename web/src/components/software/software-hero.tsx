@@ -39,7 +39,7 @@ export function SoftwareHero() {
             className="mt-8 flex flex-wrap items-center justify-center gap-4"
           >
             <GetInTouchButton />
-            <ViewOurWorksButton />
+            <ViewOurWorksButton href="/portfolio/software" />
           </motion.div>
         </motion.div>
 

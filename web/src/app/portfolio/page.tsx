@@ -3,9 +3,9 @@ import { PortfolioView } from "./portfolio-view";
 import { absoluteUrl, siteName } from "@/lib/site";
 
 const url = absoluteUrl("/portfolio");
-const title = "Portfolio";
+const title = "Website Portfolio";
 const description =
-  "Browse GACKS Consulting's portfolio of websites, software platforms and brand design delivered for businesses across Mauritius, the UAE and Africa.";
+  "Live websites designed and built by GACKS Consulting for businesses across Mauritius, plus the Figma concept directions behind them.";
 
 export const metadata: Metadata = {
   title,
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
     type: "website",
     url,
     siteName,
-    title: "Portfolio - GACKS Consulting",
-    description: "Websites, software and design work from GACKS Consulting.",
+    title: "Website Portfolio - GACKS Consulting",
+    description,
     images: [{ url: absoluteUrl("/og-default.png"), width: 1050, height: 630 }],
   },
 };

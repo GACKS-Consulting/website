@@ -45,6 +45,8 @@ type ServicesSectionProps = {
    * matches the denser stacking of the /websites artboard.
    */
   spacing?: "default" | "tight";
+  /** Render the full-bleed card row without the usual section introduction. */
+  cardsOnly?: boolean;
   services: ServiceCard[];
 };
 
@@ -114,31 +116,38 @@ export function ServicesSection({
   heading,
   description,
   spacing = "default",
+  cardsOnly = false,
   services,
 }: ServicesSectionProps) {
   return (
     <section
       className={`bg-white ${
-        spacing === "tight" ? "py-12 sm:py-16" : "py-24 lg:py-32"
+        cardsOnly
+          ? "pt-[4.7rem]"
+          : spacing === "tight"
+            ? "py-12 sm:py-16"
+            : "py-24 lg:py-32"
       }`}
     >
-      <Reveal className="mx-auto max-w-[1440px] px-6 lg:px-16">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="font-sans text-sm font-bold tracking-[0.1em] text-[#111]/45 uppercase">
-              {eyebrow}
-            </p>
-            <h2 className="mt-3 max-w-[421px] font-sans text-[clamp(2rem,3.33vw,3rem)] leading-[1.05] font-medium tracking-[-0.05em] text-[#111]">
-              {heading}
-            </h2>
+      {!cardsOnly ? (
+        <Reveal className="mx-auto max-w-[1440px] px-6 lg:px-16">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="font-sans text-sm font-bold tracking-[0.1em] text-[#111]/45 uppercase">
+                {eyebrow}
+              </p>
+              <h2 className="mt-3 max-w-[421px] font-sans text-[clamp(2rem,3.33vw,3rem)] leading-[1.05] font-medium tracking-[-0.05em] text-[#111]">
+                {heading}
+              </h2>
+            </div>
+            {description ? (
+              <p className="max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.03em] text-[#111]/50 lg:text-right">
+                {description}
+              </p>
+            ) : null}
           </div>
-          {description ? (
-            <p className="max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.03em] text-[#111]/50 lg:text-right">
-              {description}
-            </p>
-          ) : null}
-        </div>
-      </Reveal>
+        </Reveal>
+      ) : null}
 
       {/* Mobile keeps the cards on one swipeable row: each card is 80% of the
           viewport so the next one always peeks in from the right, and the
@@ -147,7 +156,7 @@ export function ServicesSection({
       <div className="relative">
         <Reveal
           stagger
-          className="mt-16 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 scrollbar-none sm:grid sm:grid-cols-2 sm:gap-0 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+          className={`${cardsOnly ? "mt-0" : "mt-16"} flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 scrollbar-none sm:grid sm:grid-cols-2 sm:gap-0 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden`}
         >
           {services.map((service, index) => {
             const number = service.number ?? String(index + 1).padStart(2, "0");

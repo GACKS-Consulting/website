@@ -47,7 +47,7 @@ export function DesignHero() {
             className="mt-6 flex flex-wrap items-center justify-center gap-4"
           >
             <GetInTouchButton />
-            <ViewOurWorksButton />
+            <ViewOurWorksButton label="View pricing" href="#pricing" />
           </motion.div>
         </motion.div>
 

@@ -1,136 +1,232 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
-import { fadeUp, fadeUpStagger } from "@/lib/motion";
+import Image from "next/image";
+import {
+  badgePop,
+  fadeUpAfter,
+  wordReveal,
+  wordRevealStagger,
+} from "@/lib/motion";
 import { GetInTouchButton } from "@/components/ui/get-in-touch-button";
 import { ViewOurWorksButton } from "@/components/ui/view-our-works-button";
-import { HeroScreens } from "@/components/home/hero-screens";
-import PixelBlast from "@/components/PixelBlast";
+import {
+  HeroBadge,
+  badgeTilt,
+  type BadgeKind,
+} from "@/components/home/hero-badges";
+import WebThreads from "@/components/WebThreads";
 
-// The Figma hero is a 1440×900 frame (Home Final → Hero, 82:14404): centred
-// copy over a band of product screens that bleeds off both edges and is cut by
-// the bottom of the section. See HeroScreens for the band's geometry.
+// Behind the copy, WebThreads paints a fan of brand-coloured filaments that
+// pinches at the centre of the section and blooms out to both edges. It lives at
+// -z-10 inside this section's own stacking context (hence `isolate`), above the
+// white background and below every bit of copy.
 //
-// Behind all of it, PixelBlast paints an interactive WebGL pixel field. It sits
-// at -z-10 inside this section's own stacking context (hence `isolate`), above
-// the white background and below every bit of copy.
+// Two nested masks keep it out of the way of the words, and the order matters —
+// each element carries exactly one mask, because `mask-composite` for combining
+// two on a single element is still uneven across browsers:
+//
+//   outer → fades the field out before the section's bottom edge, so it dissolves
+//           into white rather than butting into the Services section.
+//   inner → punches a soft elliptical hole over the copy column. The fan's pinch
+//           point sits inside that hole, which is the whole trick: you see the
+//           rays spreading away on both sides and never the busy origin.
+
+// The field is desktop-only. On a phone the copy column is the full width, so
+// the hole would swallow the entire effect and the GPU cost would buy nothing.
+const DESKTOP_QUERY = "(min-width: 768px)";
+
+const BOTTOM_FADE =
+  "linear-gradient(to bottom, black 0%, black 74%, transparent 100%)";
+
+// Sized against the actual copy block, not by eye: opaque across the headline,
+// subhead and buttons, ramping to clear by the time it reaches the band below
+// them. Any larger and it swallows the field entirely — an earlier pass at
+// 50%/34% left nothing but wisps in the corners.
+const COPY_HOLE =
+  "radial-gradient(ellipse 50% 34% at 50% 38%, transparent 0%, transparent 60%, black 100%)";
+
+// Coverage per thread colour: blue, yellow, ink. Ink is held right down — at
+// anything near parity a near-black filament stops reading as a brand accent and
+// starts reading as a drop shadow of the blue arc beside it, which is exactly how
+// it looked at 1.0. The same weighting hero-pixel-field.tsx settled on.
+//
+// Module-level so the reference is stable; an inline literal would tear down and
+// rebuild the WebGL context on every render.
+const THREAD_WEIGHTS: [number, number, number] = [0.9, 1, 0.3];
+
+// The headline as segments so each one can be revealed on its own clock. Badges
+// sit *before* the noun they mark, which is how the reference reads ("hundreds
+// of [Aa] fonts") and it keeps punctuation attached to its word.
+//
+// Only the strings carry the accessible name, so the <h1> still reads as one
+// clean sentence to a screen reader; every tile is aria-hidden.
+type Segment = string | { badge: BadgeKind };
+
+const HEADLINE: Segment[] = [
+  "One",
+  "team",
+  "for",
+  "your",
+  { badge: "brand" },
+  "brand,",
+  "your",
+  { badge: "website" },
+  "website,",
+  "and",
+  "the",
+  { badge: "software" },
+  "software",
+  "behind",
+  "them.",
+];
+
+// Absolute delays, tuned to land each block just as the headline's cascade
+// finishes (15 segments × 0.05s stagger + 0.08s lead ≈ 0.83s).
+const SUBHEAD_IN = 0.62;
+const BUTTONS_IN = 0.78;
+const TRUSTED_IN = 0.94;
 
 export function HomeHero() {
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const [showPixelField, setShowPixelField] = useState(false);
+  const [showThreads, setShowThreads] = useState(false);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 768px)");
-    const updatePixelField = () => setShowPixelField(desktop.matches);
+    const desktop = window.matchMedia(DESKTOP_QUERY);
+    const update = () => setShowThreads(desktop.matches);
 
-    updatePixelField();
-    desktop.addEventListener("change", updatePixelField);
-
-    return () => desktop.removeEventListener("change", updatePixelField);
+    update();
+    desktop.addEventListener("change", update);
+    return () => desktop.removeEventListener("change", update);
   }, []);
 
   return (
-    <section className="relative isolate overflow-hidden bg-white">
-      {showPixelField ? (
-        <>
+    <section className="relative isolate overflow-hidden bg-white pt-[10.4rem] pb-12 sm:pt-[11.5rem] sm:pb-20">
+      {showThreads ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{ maskImage: BOTTOM_FADE, WebkitMaskImage: BOTTOM_FADE }}
+        >
           <div
-            aria-hidden
-            className="absolute inset-0 -z-10"
-            style={{
-              WebkitMaskImage:
-                "linear-gradient(to right, black 0%, black 24%, transparent 45%, transparent 55%, black 76%, black 100%)",
-              maskImage:
-                "linear-gradient(to right, black 0%, black 24%, transparent 45%, transparent 55%, black 76%, black 100%)",
-            }}
+            className="h-full w-full"
+            style={{ maskImage: COPY_HOLE, WebkitMaskImage: COPY_HOLE }}
           >
-            <PixelBlast
-              variant="square"
-              pixelSize={4}
-              colors={["#1B46F4", "#FACC15", "#0A090B"]}
-              patternScale={5}
-              patternDensity={0.42}
-              enableRipples={false}
-              speed={0.5}
-              transparent
-              edgeFade={0.1}
-              className="h-full w-full"
+            <WebThreads
+              color1="#1B46F4"
+              color2="#FACC15"
+              color3="#0A090B"
+              colorWeights={THREAD_WEIGHTS}
+              speed={0.085}
+              threadCount={7}
+              frequency={1.6}
+              // A centre fan converges to a knot on the centre line, and that
+              // knot is the one thing that must not land on the copy or the
+              // CTA — parked below the buttons it read as a grey smudge across
+              // both. So it sits high, buried inside the lens, and what shows
+              // is only the arcs blooming out of it to the sides and below.
+              spread={0.46}
+              taper={1.15}
+              position={0.62}
+              fanMode="center"
+              glow={0.022}
+              falloff={0.25}
+              thickness={1.5}
+              brightness={1}
+              opacity={1}
+              mirror
+              shimmer={false}
+              grain
+              grainIntensity={0.04}
+              mouseInteraction
+              mouseStrength={0.25}
             />
           </div>
-
-          {/* Keep the complete copy column pristine. This opaque centre layer sits
-              above PixelBlast but below all hero content, with soft edges so the
-              side fields fade naturally instead of ending on a hard vertical line. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-1/2 z-[-5] w-[min(1120px,82vw)] -translate-x-1/2"
-            style={{
-              background:
-                "linear-gradient(to right, transparent 0%, white 12%, white 88%, transparent 100%)",
-            }}
-          />
-
-          {/* The pixel field runs the full height of the section, which would put
-              blue and yellow squares in the gutters between the product screens.
-              This fades it to white over the band so the screenshots stay clean. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[38%] bg-gradient-to-b from-transparent to-white"
-          />
-        </>
+        </div>
       ) : null}
 
       <MotionConfig reducedMotion="user">
-        <motion.div
-          variants={fadeUpStagger}
-          initial="hidden"
-          animate="visible"
-          // 922 = the artboard's 874px text box plus the 24px gutters, so the
-          // headline gets exactly the measure it has in Figma.
-          className="mx-auto max-w-[922px] px-6 pt-28 text-center sm:pt-32 lg:pt-[9rem]"
-        >
+        <div className="mx-auto max-w-[1240px] px-6 text-center">
           <motion.h1
-            ref={titleRef}
-            variants={fadeUp}
-            className="font-sans text-[clamp(2.5rem,5.83vw,5.25rem)] leading-[0.86] font-medium tracking-[-0.05em] text-[#111]"
+            variants={wordRevealStagger}
+            initial="hidden"
+            animate="visible"
+            className="mx-auto font-sans text-[clamp(2.7rem,4.45vw,4rem)] leading-[0.863] font-bold tracking-[-0.05em] text-[#111]"
           >
-            Grow your <span className="text-[#1B46F4]">business</span> with
-            {/* Block, not a natural wrap: the artboard's 874px text box breaks
-                after "with", and that break has to survive every viewport. */}
-            <span className="block font-serif font-normal italic tracking-normal">
-              digital solutions that work.
-            </span>
+            {HEADLINE.map((segment, index) => (
+              <Fragment key={index}>
+                {typeof segment === "string" ? (
+                  // inline-block so the rise and the blur have a box to act on;
+                  // a bare inline span would ignore both.
+                  <motion.span variants={wordReveal} className="inline-block">
+                    {segment}
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    variants={badgePop}
+                    custom={badgeTilt[segment.badge]}
+                    className="inline-block"
+                  >
+                    <HeroBadge kind={segment.badge} />
+                  </motion.span>
+                )}
+                {index < HEADLINE.length - 1 ? " " : null}
+              </Fragment>
+            ))}
           </motion.h1>
 
           <motion.p
-            variants={fadeUp}
-            className="mx-auto mt-8 max-w-[822px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.01em] text-[#111]/50"
+            variants={fadeUpAfter(SUBHEAD_IN)}
+            initial="hidden"
+            animate="visible"
+            className="mx-auto mt-7 max-w-[592px] font-sans text-[clamp(1rem,1.25vw,1.125rem)] leading-normal font-medium tracking-[-0.01em] text-[#111]/75"
           >
-            GACKS Consulting designs and builds websites, custom software,
-            mobile apps and brands that streamline operations and help
-            businesses reach more customers.
+            Instead of hiring a designer, a developer, and someone to fix it
+            later, work with GACKS.
           </motion.p>
 
           <motion.div
-            variants={fadeUp}
-            className="mt-8 flex flex-wrap items-center justify-center gap-[21px]"
+            variants={fadeUpAfter(BUTTONS_IN)}
+            initial="hidden"
+            animate="visible"
+            className="mt-5 flex flex-wrap items-center justify-center gap-[13px]"
           >
             <GetInTouchButton />
-            <ViewOurWorksButton />
+            <ViewOurWorksButton label="View our Portfolio" />
           </motion.div>
-        </motion.div>
 
-        {/* Product-screen band. The artboard puts it 44px under a trusted-by
-            row that no longer exists, so the gap is measured from the buttons
-            instead and opened up to keep the copy from crowding the screens. */}
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          className="mt-20"
-        >
-          <HeroScreens />
-        </motion.div>
+          <motion.div
+            variants={fadeUpAfter(TRUSTED_IN)}
+            initial="hidden"
+            animate="visible"
+            className="mt-[4.25rem] flex items-center justify-center gap-5 sm:gap-6"
+          >
+            <span className="font-sans text-sm font-medium tracking-[-0.02em] text-[#111]/50">
+              Trusted by
+            </span>
+            <Image
+              src="/home/trusted-client-01.png"
+              alt="GACKS client"
+              width={117}
+              height={32}
+              className="h-8 w-auto object-contain"
+            />
+            <Image
+              src="/home/trusted-client-02.png"
+              alt="GACKS client"
+              width={84}
+              height={28}
+              className="h-7 w-auto object-contain"
+            />
+            <Image
+              src="/home/trusted-client-03.png"
+              alt="GACKS client"
+              width={86}
+              height={38}
+              className="h-8 w-auto object-contain"
+            />
+          </motion.div>
+        </div>
       </MotionConfig>
     </section>
   );

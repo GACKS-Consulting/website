@@ -71,7 +71,13 @@ export function PackagesSection({
 }: PackagesSectionProps) {
   return (
     <>
-      <section className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+      {/* The pricing anchor for every service page's hero button. Used once per
+          page, so a fixed id is safe. scroll-mt clears the fixed header, which
+          would otherwise sit on top of the heading you just jumped to. */}
+      <section
+        id="pricing"
+        className="mx-auto max-w-6xl scroll-mt-24 px-6 py-12 sm:py-16"
+      >
         <Reveal className={align === "center" ? "text-center" : undefined}>
           <p className="font-sans text-xs font-bold tracking-[0.16em] text-[#111]/45 uppercase">
             {eyebrow}

@@ -54,7 +54,7 @@ export function WebsitesHero() {
             </p>
             <div className="flex flex-wrap items-center gap-[17px]">
               <GetInTouchButton />
-              <ViewOurWorksButton />
+              <ViewOurWorksButton label="View pricing" href="#pricing" />
             </div>
           </motion.div>
         </motion.div>

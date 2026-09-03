@@ -9,6 +9,18 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* In-page anchor jumps glide instead of teleporting: the service pages' "View
+   pricing" button, the /design nav dropdown, and the blog table of contents.
+   Set on `html` because that is the scrolling element.
+
+   This does not turn route changes into a long animated scroll back to the top:
+   Next's router forces `scroll-behavior: auto` on the documentElement for the
+   duration of its own scroll, then restores it. Anything calling scrollTo with
+   an explicit `behavior` (the portfolio timeline's rail) also wins over this. */
+html {
+  scroll-behavior: smooth;
+}
+
 /* Continuous horizontal marquee (industries band on /software). The track holds
    two copies of the list, so shifting by -50% loops seamlessly. */
 @keyframes marquee {
@@ -35,6 +47,12 @@
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none !important;
+  }
+
+  /* Smooth scrolling is a common vestibular trigger, so it is the first thing
+     to drop when someone has asked for less motion. */
+  html {
+    scroll-behavior: auto;
   }
 }
 
