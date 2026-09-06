@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { ContactFab } from "@/components/layout/contact-fab";
 import { absoluteUrl, organization, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
+import { WebsiteTracker } from "@/components/analytics/website-tracker";
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -93,6 +94,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
         <Header />
+        <WebsiteTracker />
         <main className="flex-1">{children}</main>
         <Footer />
         {/* Site-wide, minus /contact and /blog/* — see the component. */}
