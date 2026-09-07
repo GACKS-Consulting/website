@@ -18,6 +18,25 @@ export const umarProposalUuid =
   "c15d5b8e-4d0b-4d42-b11a-4e9e0b8f61a4";
 
 const proposals: Record<string, Proposal> = {
+  "f2b3c6a1-8e94-4d70-a25c-619d7e4b830f": {
+    uuid: "f2b3c6a1-8e94-4d70-a25c-619d7e4b830f",
+    client: "Indian & Western Wear",
+    project: "Clothing e-commerce website & back office",
+    preparedOn: "7 September 2026",
+    contactName: "+230 5762 3322",
+    overview:
+      "An online shop for ready-made Indian and Western wear, with a mobile-friendly storefront and a back office to manage products and orders. Target launch: before Diwali, subject to timely content and approvals.",
+    investment: "Rs 19,500",
+    recurringFee: "Rs 1,000 / month",
+    delivery: "2–3 weeks",
+    lineItems: [
+      {
+        name: "e-Commerce website package",
+        detail: "Custom responsive storefront, product catalogue, cart, checkout and included product and order management back office.",
+        price: "Rs 19,500",
+      },
+    ],
+  },
   [sampleProposalUuid]: {
     uuid: sampleProposalUuid,
     client: "Vantellis Concierge",
