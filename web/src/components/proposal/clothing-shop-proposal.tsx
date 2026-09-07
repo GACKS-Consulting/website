@@ -1,6 +1,13 @@
 import { ProposalActions } from "@/components/proposal/proposal-actions";
 import { ProposalReveal } from "@/components/proposal/proposal-reveal";
 import type { Proposal } from "@/lib/proposals";
+import Image from "next/image";
+
+const visualDirections = [
+  { name: "Minimal editorial", file: "minimal-editorial", detail: "Clean white space, refined typography and understated fashion photography.", width: 1024, height: 1536 },
+  { name: "Warm boutique", file: "warm-boutique", detail: "Soft neutrals, earthy accents and a welcoming boutique feel.", width: 1024, height: 1536 },
+  { name: "Bold modern", file: "bold-modern", detail: "Strong typography, vibrant collections and a crisp, contemporary shop layout.", width: 864, height: 1821 },
+] as const;
 
 const storefrontScope = [
   "Custom design for your ready-made Indian and Western wear collections",
@@ -74,6 +81,24 @@ export function ClothingShopProposal({ proposal }: { proposal: Proposal }) {
             <p>You are looking to set up an online shop for ready-made Indian and Western wear, ideally before Diwali.</p>
             <p>We will create a storefront where customers can browse collections, choose their size and colour, and place an order. Behind the scenes, a practical back office gives you control over products, availability and incoming orders.</p>
             <p className="font-semibold text-[#111]">One place to showcase your clothing and manage the everyday work of selling online.</p>
+          </div>
+        </ProposalReveal>
+      </section>
+
+      <section className="bg-[#111] px-5 py-20 text-white sm:px-8 sm:py-28 lg:px-12">
+        <ProposalReveal className="mx-auto max-w-[1280px]">
+          <p className="text-xs font-bold tracking-[0.2em] text-[#ffe733] uppercase">Visual direction</p>
+          <h2 className="mt-5 font-serif text-5xl leading-[0.95] tracking-[-0.035em] sm:text-7xl">Three ways your shop<br /><span className="italic text-[#ffe733]">could look.</span></h2>
+          <p className="mt-8 max-w-2xl text-base leading-7 text-white/65">These sample designs use placeholder branding. Photography, products, prices and wording are illustrative; the chosen direction will be tailored to your brand and collections.</p>
+          <div className="mt-14 grid items-start gap-5 lg:grid-cols-3">
+            {visualDirections.map((direction) => (
+              <figure key={direction.file} className="overflow-hidden border border-white/15 bg-white/[0.06]">
+                <a href={`/proposals/clothing-shop/${direction.file}.png`} target="_blank" rel="noopener noreferrer" className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffe733]" aria-label={`View ${direction.name} concept at full size (opens in a new tab)`}>
+                  <Image src={`/proposals/clothing-shop/${direction.file}.png`} alt={`${direction.name} sample online shop for Indian and Western wear with YOUR BRAND placeholder branding`} width={direction.width} height={direction.height} sizes="(min-width: 1024px) 33vw, 100vw" className="h-auto w-full" />
+                </a>
+                <figcaption className="p-6"><h3 className="text-xl font-bold">{direction.name}</h3><p className="mt-2 text-sm leading-6 text-white/65">{direction.detail}</p><p className="mt-4 text-xs text-[#ffe733]">Select image to view full size</p></figcaption>
+              </figure>
+            ))}
           </div>
         </ProposalReveal>
       </section>

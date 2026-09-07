@@ -5,6 +5,8 @@ import { motion, MotionConfig } from "framer-motion";
 import { fadeUp, fadeUpStagger } from "@/lib/motion";
 import { GetInTouchButton } from "@/components/ui/get-in-touch-button";
 import { ViewOurWorksButton } from "@/components/ui/view-our-works-button";
+import { TrustedClients } from "@/components/ui/trusted-clients";
+import { PortfolioCarousel } from "@/components/ui/portfolio-carousel";
 
 // Figma "Website Landing Page" (1440 artboard): the headline sits on the left
 // and the supporting line + buttons hang off the right gutter, bottom-aligned
@@ -19,9 +21,11 @@ import { ViewOurWorksButton } from "@/components/ui/view-our-works-button";
 // The collage image is cropped and vertically scaled inside its frame exactly as
 // it is on the artboard (w 100%, h 124.38%, top −15.39%).
 
-export function WebsitesHero() {
+export type WebsitesHeroVariant = "image" | "carousel";
+
+export function WebsitesHero({ variant = "image" }: { variant?: WebsitesHeroVariant }) {
   return (
-    <section className="relative overflow-hidden bg-white">
+    <section data-analytics-section={`Websites hero: ${variant}`} className="relative overflow-hidden bg-white">
       <MotionConfig reducedMotion="user">
         <motion.div
           variants={fadeUpStagger}
@@ -59,6 +63,11 @@ export function WebsitesHero() {
           </motion.div>
         </motion.div>
 
+        <TrustedClients className="mx-auto mt-9 max-w-[1440px] px-6 sm:mt-10" />
+
+        {variant === "carousel" ? (
+          <PortfolioCarousel intro={null} placement="hero" />
+        ) : (
         <motion.div
           variants={fadeUp}
           initial="hidden"
@@ -89,6 +98,7 @@ export function WebsitesHero() {
             />
           </div>
         </motion.div>
+        )}
       </MotionConfig>
     </section>
   );

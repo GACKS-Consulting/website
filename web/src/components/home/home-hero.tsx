@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
-import Image from "next/image";
+import { TrustedClients } from "@/components/ui/trusted-clients";
 import {
   badgePop,
   fadeUpAfter,
@@ -199,32 +199,9 @@ export function HomeHero() {
             variants={fadeUpAfter(TRUSTED_IN)}
             initial="hidden"
             animate="visible"
-            className="mt-[4.25rem] flex items-center justify-center gap-5 sm:gap-6"
+            className="mt-[4.25rem]"
           >
-            <span className="font-sans text-sm font-medium tracking-[-0.02em] text-[#111]/50">
-              Trusted by
-            </span>
-            <Image
-              src="/home/trusted-client-01.png"
-              alt="GACKS client"
-              width={117}
-              height={32}
-              className="h-8 w-auto object-contain"
-            />
-            <Image
-              src="/home/trusted-client-02.png"
-              alt="GACKS client"
-              width={84}
-              height={28}
-              className="h-7 w-auto object-contain"
-            />
-            <Image
-              src="/home/trusted-client-03.png"
-              alt="GACKS client"
-              width={86}
-              height={38}
-              className="h-8 w-auto object-contain"
-            />
+            <TrustedClients />
           </motion.div>
         </div>
       </MotionConfig>

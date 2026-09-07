@@ -21,6 +21,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Page() {
-  return <WebsitesView />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ hero?: string | string[] }>;
+}) {
+  const { hero } = await searchParams;
+  return <WebsitesView heroVariant={hero === "carousel" ? "carousel" : "image"} />;
 }

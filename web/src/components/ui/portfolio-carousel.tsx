@@ -79,6 +79,7 @@ type PortfolioCarouselProps = {
    * "-Portfolio" eyebrows in a row and offer a button back to itself.
    */
   intro?: Intro | null;
+  placement?: "section" | "hero";
 };
 
 const DEFAULT_INTRO: Intro = {
@@ -139,7 +140,7 @@ function VisitArrow() {
   );
 }
 
-function WorkCard({ work }: { work: Work }) {
+function WorkCard({ work, priority = false }: { work: Work; priority?: boolean }) {
   return (
     <a
       href={work.url}
@@ -178,6 +179,7 @@ function WorkCard({ work }: { work: Work }) {
           alt={`Home page of the ${work.name} website built by GACKS`}
           fill
           quality={85}
+          priority={priority}
           sizes="(min-width: 1024px) 432px, (min-width: 640px) 46vw, 88vw"
           className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.025]"
         />
@@ -200,6 +202,7 @@ function WorkCard({ work }: { work: Work }) {
 
 export function PortfolioCarousel({
   intro = DEFAULT_INTRO,
+  placement = "section",
 }: PortfolioCarouselProps = {}) {
   const reduceMotion = useReducedMotion();
   const [rawIndex, setRawIndex] = useState(0);
@@ -289,8 +292,9 @@ export function PortfolioCarousel({
     <section
       // Without an intro the section is sitting directly under a page hero, so
       // the full airy padding just stacks two big empty bands on each other.
-      className={`bg-[#fbfbfa] ${
-        intro ? "py-20 sm:py-28 lg:py-32" : "py-12 sm:py-16"
+      aria-label="Website portfolio"
+      className={`${placement === "hero" ? "bg-white" : "bg-[#fbfbfa]"} ${
+        placement === "hero" ? "pt-8 pb-12 sm:pt-10 sm:pb-16" : intro ? "py-20 sm:py-28 lg:py-32" : "py-12 sm:py-16"
       }`}
     >
       <div className="mx-auto max-w-[1312px] px-6 sm:px-12 lg:px-0">
@@ -345,7 +349,7 @@ export function PortfolioCarousel({
                   transform: `translateX(calc(var(--step) * ${-index}))`,
                 }}
               >
-                {works.map((work) => (
+                {works.map((work, workIndex) => (
                   <div
                     key={work.domain}
                     // The gap lives inside each slide as padding, which is what
@@ -354,7 +358,7 @@ export function PortfolioCarousel({
                     // width from step width.
                     className="shrink-0 basis-(--step) px-2"
                   >
-                    <WorkCard work={work} />
+                    <WorkCard work={work} priority={placement === "hero" && workIndex === 0} />
                   </div>
                 ))}
               </div>
