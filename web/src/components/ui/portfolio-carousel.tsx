@@ -20,13 +20,22 @@ type Work = {
   url: string;
   blurb: string;
   /**
-   * 1728×1080 viewport capture of the live site, on the R2 asset bucket
+   * 16:10 viewport capture of the live site, on the R2 asset bucket
    * (host allow-listed in next.config.mjs under images.remotePatterns).
    */
   src: string;
 };
 
 const works: Work[] = [
+  {
+    name: "Astra Prime",
+    kind: "Construction website",
+    domain: "astraprime.vercel.app",
+    url: "https://astraprime.vercel.app/",
+    blurb:
+      "Container homes, electrical services, solar panels and painting, brought together in one company website.",
+    src: "https://assets.gacksconsulting.com/website-carousel/astraprime.webp",
+  },
   {
     name: "Chill Travel & Tours",
     kind: "Booking website",
@@ -197,6 +206,22 @@ function WorkCard({ work, priority = false }: { work: Work; priority?: boolean }
         </p>
       </div>
     </a>
+  );
+}
+
+export function PortfolioGrid() {
+  return (
+    <section aria-label="Website portfolio" className="bg-[#fbfbfa] py-12 sm:py-16">
+      <div className="mx-auto max-w-[1312px] px-6 sm:px-12 lg:px-0">
+        <ul className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {works.map((work) => (
+            <li key={work.domain} className="min-w-0">
+              <WorkCard work={work} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
