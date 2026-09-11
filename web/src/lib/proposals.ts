@@ -17,7 +17,32 @@ export const sampleProposalUuid =
 export const umarProposalUuid =
   "c15d5b8e-4d0b-4d42-b11a-4e9e0b8f61a4";
 
+export const vivekProposalUuid = "d63a249e-851c-4f07-b392-6e4c81a907bd";
+
 const proposals: Record<string, Proposal> = {
+  [vivekProposalUuid]: {
+    uuid: vivekProposalUuid,
+    client: "Vivek Gokhool",
+    project: "Ecommerce store & back office",
+    preparedOn: "11 September 2026",
+    contactName: "Vivek Gokhool",
+    overview: "A complete ecommerce storefront and practical back office to showcase your products, manage orders and accept online payments through MIPS. The ecommerce package starts at Rs 19,500, with MIPS integration at Rs 10,000 separately.",
+    investment: "From Rs 29,500",
+    recurringFee: "From Rs 1,000 / month",
+    delivery: "Up to one month",
+    lineItems: [
+      {
+        name: "Ecommerce website package",
+        detail: "Custom responsive storefront, product catalogue, cart, checkout and included product and order management back office. Starting price; final scope agreed before work begins.",
+        price: "From Rs 19,500",
+      },
+      {
+        name: "MIPS payment integration",
+        detail: "Separate one-time fee to integrate MIPS into the checkout. Provider and transaction charges are separate.",
+        price: "Rs 10,000",
+      },
+    ],
+  },
   "f2b3c6a1-8e94-4d70-a25c-619d7e4b830f": {
     uuid: "f2b3c6a1-8e94-4d70-a25c-619d7e4b830f",
     client: "Indian & Western Wear",
