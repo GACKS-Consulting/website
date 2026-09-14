@@ -19,20 +19,29 @@ async function proxy(
     const body = request.method === "POST" ? await request.text() : undefined;
     if (body && Buffer.byteLength(body) > 32768)
       return new Response(null, { status: 413 });
-    const upstream = await fetch(
-      `${process.env.BACKEND_URL || "http://127.0.0.1:8080"}/${route}${request.nextUrl.search}`,
-      {
-        method: request.method,
-        body,
-        cache: "no-store",
-        signal: AbortSignal.timeout(15000),
-        headers: {
-          "Content-Type": "application/json",
-          Cookie: request.headers.get("cookie") || "",
-          Origin: origin,
-        },
+    const backendUrl = process.env.BACKEND_URL || "http://127.0.0.1:8080";
+    const path = `/${route}${request.nextUrl.search}`;
+    const init = {
+      method: request.method,
+      body,
+      cache: "no-store" as const,
+      signal: AbortSignal.timeout(15000),
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: request.headers.get("cookie") || "",
+        Origin: origin,
       },
-    );
+    };
+    let upstream: Response;
+    try {
+      upstream = await fetch(`${backendUrl}${path}`, init);
+    } catch (err) {
+      if (!backendUrl.startsWith("https://")) throw err;
+      upstream = await fetch(
+        `http://${backendUrl.slice("https://".length)}${path}`,
+        init,
+      );
+    }
     const headers = new Headers({
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
