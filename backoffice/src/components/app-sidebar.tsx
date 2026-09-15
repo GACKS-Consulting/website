@@ -17,6 +17,7 @@ import {
   UserCheck,
   FolderKanban,
   ListChecks,
+  StickyNote,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -79,6 +80,11 @@ export function AppSidebar({
         <SidebarGroup>
           <SidebarGroupLabel>Work</SidebarGroupLabel>
           <SidebarGroupContent><SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/notes')} tooltip="Notes">
+                <Link href="/dashboard/notes" onClick={() => { if (isMobile) setOpenMobile(false); }}><StickyNote /><span>Notes</span></Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/projects')} tooltip="Projects">
                 <Link href="/dashboard/projects" onClick={() => { if (isMobile) setOpenMobile(false); }}><FolderKanban /><span>Projects</span></Link>

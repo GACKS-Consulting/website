@@ -38,14 +38,15 @@ type financeInput struct {
 	PotID       string `json:"pot_id"`
 	Reference   string `json:"reference"`
 	Notes       string `json:"notes"`
+	Version     int    `json:"version"`
 }
 
-func (f *financeInput) validate() string {
+func (f *financeInput) validate(isNew bool) string {
 	f.Description = strings.TrimSpace(f.Description)
 	f.Reference = strings.TrimSpace(f.Reference)
 	f.Notes = strings.TrimSpace(f.Notes)
 	f.Currency = strings.ToUpper(strings.TrimSpace(f.Currency))
-	if !uuid.MatchString(f.RequestID) {
+	if isNew && !uuid.MatchString(f.RequestID) {
 		return "Invalid request ID."
 	}
 	if f.Direction != "in" && f.Direction != "out" {
@@ -89,6 +90,7 @@ func (f *financeInput) validate() string {
 func (a *app) financeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /finance", a.auth(a.financeList))
 	mux.HandleFunc("POST /finance", a.auth(a.financeCreate))
+	mux.HandleFunc("POST /finance/{id}", a.auth(a.financeUpdate))
 	mux.HandleFunc("POST /finance/{id}/delete", a.adminOnly(
 		"Only administrators can remove a finance entry.", a.financeDelete))
 }
@@ -101,13 +103,13 @@ const financeLedger = `WITH ledger AS (
 		i.invoice_no AS description, p.amount_minor, p.currency, p.method,
 		p.received_date AS entry_date, p.reference, p.notes, r.name AS record_name,
 		p.invoice_id::text AS invoice_id, i.invoice_no, NULL AS pot_id, NULL AS pot_name,
-		p.created_by, p.created_at
+		p.created_by, p.created_at, 0 AS version, NULL AS record_id
 	FROM payments p JOIN invoices i ON i.id=p.invoice_id JOIN crm_records r ON r.id=i.record_id
 	UNION ALL
 	SELECT f.id::text, 'manual', f.entry_no, f.direction, f.category, f.description,
 		f.amount_minor, f.currency, f.method, f.entry_date, f.reference, f.notes,
 		coalesce(r.name,''), NULL, NULL, f.pot_id::text, b.name,
-		f.created_by, f.created_at
+		f.created_by, f.created_at, f.version, f.record_id::text
 	FROM finance_entries f
 	LEFT JOIN crm_records r ON r.id=f.record_id
 	LEFT JOIN budget_pots b ON b.id=f.pot_id
@@ -208,7 +210,7 @@ func (a *app) financeCreate(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "Invalid finance entry")
 		return
 	}
-	if msg := in.validate(); msg != "" {
+	if msg := in.validate(true); msg != "" {
 		fail(w, 400, msg)
 		return
 	}
@@ -216,22 +218,10 @@ func (a *app) financeCreate(w http.ResponseWriter, r *http.Request) {
 	if in.RecordID != "" {
 		record = in.RecordID
 	}
-	var pot any
-	if in.PotID != "" {
-		var status, currency string
-		if err := a.db.QueryRow(r.Context(), "SELECT status,currency FROM budget_pots WHERE id=$1", in.PotID).Scan(&status, &currency); err != nil {
-			crmError(w, err)
-			return
-		}
-		if status != "open" {
-			fail(w, 400, "That pot is closed. Reopen it or choose another.")
-			return
-		}
-		if currency != in.Currency {
-			fail(w, 400, "The entry currency must match the pot's currency.")
-			return
-		}
-		pot = in.PotID
+	pot, msg := a.checkPot(r, in.PotID, in.Currency)
+	if msg != "" {
+		fail(w, 400, msg)
+		return
 	}
 	var id, number string
 	err := a.db.QueryRow(r.Context(), `INSERT INTO finance_entries
@@ -270,6 +260,80 @@ func (a *app) financeDelete(w http.ResponseWriter, r *http.Request) {
 	}
 	if tag.RowsAffected() == 0 {
 		fail(w, 404, "Entry not found")
+		return
+	}
+	respond(w, 200, map[string]string{"id": id})
+}
+
+// A pot must be open and hold the same currency as the entry tagged to it.
+func (a *app) checkPot(r *http.Request, potID, currency string) (any, string) {
+	if potID == "" {
+		return nil, ""
+	}
+	var status, potCurrency string
+	if err := a.db.QueryRow(r.Context(), "SELECT status,currency FROM budget_pots WHERE id=$1", potID).Scan(&status, &potCurrency); err != nil {
+		return nil, "That budget pot no longer exists."
+	}
+	if status != "open" {
+		return nil, "That pot is closed. Reopen it or choose another."
+	}
+	if potCurrency != currency {
+		return nil, "The entry currency must match the pot's currency."
+	}
+	return potID, ""
+}
+
+// Only manual entries are editable; invoice payments are changed where they are logged.
+func (a *app) financeUpdate(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if !uuid.MatchString(id) {
+		fail(w, 400, "Invalid entry ID")
+		return
+	}
+	var in financeInput
+	if decode(w, r, &in) != nil {
+		fail(w, 400, "Invalid finance entry")
+		return
+	}
+	if msg := in.validate(false); msg != "" {
+		fail(w, 400, msg)
+		return
+	}
+	pot, msg := a.checkPot(r, in.PotID, in.Currency)
+	if msg != "" {
+		fail(w, 400, msg)
+		return
+	}
+	tx, err := a.db.Begin(r.Context())
+	if err != nil {
+		crmError(w, err)
+		return
+	}
+	defer tx.Rollback(r.Context())
+	var version int
+	if err = tx.QueryRow(r.Context(),
+		"SELECT version FROM finance_entries WHERE id=$1 AND deleted_at IS NULL FOR UPDATE", id).Scan(&version); err != nil {
+		crmError(w, err)
+		return
+	}
+	if version != in.Version {
+		fail(w, 409, "This entry changed. Reload it before saving.")
+		return
+	}
+	var record any
+	if in.RecordID != "" {
+		record = in.RecordID
+	}
+	if _, err = tx.Exec(r.Context(), `UPDATE finance_entries SET direction=$2,category=$3,description=$4,
+		amount_minor=$5,currency=$6,method=$7,entry_date=$8::date,record_id=$9,pot_id=$10,
+		reference=$11,notes=$12,version=version+1,updated_at=now(),updated_by=$13 WHERE id=$1`,
+		id, in.Direction, in.Category, in.Description, in.Amount, in.Currency,
+		in.Method, in.Date, record, pot, in.Reference, in.Notes, actor(r)); err != nil {
+		crmError(w, err)
+		return
+	}
+	if err = tx.Commit(r.Context()); err != nil {
+		crmError(w, err)
 		return
 	}
 	respond(w, 200, map[string]string{"id": id})

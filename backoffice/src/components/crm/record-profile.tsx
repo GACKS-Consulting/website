@@ -22,6 +22,7 @@ import { RecordDetail } from "./record-detail";
 import { RecordForm } from "./record-form";
 import { RelatedRecords } from "./related-records";
 import { TasksWorkspace } from "@/components/tasks/workspace";
+import { NotesWorkspace } from "@/components/notes/workspace";
 import { crmAPI, stageLabel, type CRMDetail, type CRMKind, type CRMRecord } from "@/lib/crm";
 import { recordHref } from "@/lib/tasks";
 
@@ -70,10 +71,11 @@ export function RecordProfile({ id, kind }: { id: string; kind: CRMKind }) {
         {detail.record.kind==="client"&&<p className="mt-3 text-xs text-muted-foreground">This client came through the full pipeline. Stage changes happen on the original lead.</p>}
         </CardContent></Card>
         <Tabs value={tab} onValueChange={value=>{setTab(value);if(value==="overview")setRevision(v=>v+1);}}>
-          <TabsList className="grid h-auto w-full grid-cols-4 sm:w-fit"><TabsTrigger className="whitespace-normal text-xs sm:text-sm" value="overview">Overview & activity</TabsTrigger><TabsTrigger className="whitespace-normal text-xs sm:text-sm" value="projects">Projects</TabsTrigger><TabsTrigger className="whitespace-normal text-xs sm:text-sm" value="tasks">Tasks</TabsTrigger><TabsTrigger className="whitespace-normal text-xs sm:text-sm" value="related">Related records</TabsTrigger></TabsList>
+          <TabsList className="flex h-auto w-full flex-wrap justify-start sm:w-fit"><TabsTrigger className="whitespace-normal text-xs sm:text-sm" value="overview">Overview & activity</TabsTrigger><TabsTrigger className="whitespace-normal text-xs sm:text-sm" value="projects">Projects</TabsTrigger><TabsTrigger className="whitespace-normal text-xs sm:text-sm" value="tasks">Tasks</TabsTrigger><TabsTrigger className="whitespace-normal text-xs sm:text-sm" value="notes">Notes</TabsTrigger><TabsTrigger className="whitespace-normal text-xs sm:text-sm" value="related">Related records</TabsTrigger></TabsList>
           <TabsContent value="overview" className="mt-6"><RecordDetail detail={detail} onEdit={()=>setEditing(true)} onChanged={()=>setRevision(v=>v+1)} onConverted={clientID=>router.push(recordHref("client",clientID))} /></TabsContent>
           <TabsContent value="projects" className="mt-6"><ProjectMiniList recordID={id} /></TabsContent>
           <TabsContent value="tasks" className="mt-6"><TasksWorkspace record={{id:detail.record.id,name:detail.record.name}} /></TabsContent>
+          <TabsContent value="notes" className="mt-6"><NotesWorkspace record={{id:detail.record.id,name:detail.record.name}} /></TabsContent>
           <TabsContent value="related" className="mt-6"><RelatedRecords id={id} /></TabsContent>
         </Tabs>
         <Dialog open={!!lostFor} onOpenChange={open=>{if(!open&&!stageBusy)setLostFor("");}}>

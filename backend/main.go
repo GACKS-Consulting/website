@@ -273,6 +273,7 @@ func (a *app) routes() http.Handler {
 	a.crmRoutes(mux)
 	a.userRoutes(mux)
 	a.taskRoutes(mux)
+	a.noteRoutes(mux)
 	a.paymentRoutes(mux)
 	a.financeRoutes(mux)
 	a.budgetRoutes(mux)

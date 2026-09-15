@@ -46,6 +46,18 @@ CREATE TABLE IF NOT EXISTS crm_activities (
 );
 CREATE INDEX IF NOT EXISTS crm_activities_record ON crm_activities(record_id, created_at DESC);
 
+CREATE TABLE IF NOT EXISTS notes (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ title text NOT NULL, body text NOT NULL,
+ note_type text NOT NULL DEFAULT 'general' CHECK(note_type IN ('general','meeting','call','decision','internal')),
+ record_id uuid REFERENCES crm_records(id),
+ archived boolean NOT NULL DEFAULT false, version integer NOT NULL DEFAULT 1,
+ created_by text NOT NULL REFERENCES admins(email), updated_by text NOT NULL REFERENCES admins(email),
+ created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS notes_record ON notes(record_id,updated_at DESC);
+CREATE INDEX IF NOT EXISTS notes_type_archive ON notes(note_type,archived,updated_at DESC);
+
 CREATE TABLE IF NOT EXISTS tasks (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  title text NOT NULL, description text NOT NULL DEFAULT '',
@@ -218,3 +230,8 @@ CREATE OR REPLACE VIEW project_progress AS
    /count(t.id) FILTER (WHERE t.status<>'cancelled')) END AS percent_done
  FROM projects p LEFT JOIN tasks t ON t.project_id=p.id
  GROUP BY p.id;
+
+-- Manual finance entries are editable, with the usual optimistic concurrency.
+ALTER TABLE finance_entries ADD COLUMN IF NOT EXISTS version integer NOT NULL DEFAULT 1;
+ALTER TABLE finance_entries ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE finance_entries ADD COLUMN IF NOT EXISTS updated_by text REFERENCES admins(email);

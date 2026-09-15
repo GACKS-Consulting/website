@@ -66,6 +66,9 @@ export type FinanceEntry = {
   invoice_no: string | null;
   pot_id: string | null;
   pot_name: string | null;
+  record_id: string | null;
+  /** 0 for invoice payments, which are not editable here. */
+  version: number;
   created_by: string;
   created_at: string;
 };
@@ -93,6 +96,7 @@ export type FinanceInput = {
   pot_id: string;
   reference: string;
   notes: string;
+  version?: number;
 };
 
 export function listFinance(
@@ -124,6 +128,9 @@ export function createFinanceEntry(input: FinanceInput) {
     ...input,
     request_id: crypto.randomUUID(),
   });
+}
+export function updateFinanceEntry(id: string, input: FinanceInput) {
+  return financeAPI<{ id: string }>(`finance/${id}`, input);
 }
 export function deleteFinanceEntry(id: string) {
   return financeAPI<{ id: string }>(`finance/${id}/delete`, {});

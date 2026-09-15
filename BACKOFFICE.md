@@ -1,5 +1,9 @@
 # GACKS backoffice
 
+Shared notes are available under **Work → Notes** and in each lead/client profile.
+Choose a note type and link a contact or create an internal company note.
+See [NOTES.md](NOTES.md).
+
 Team tasks are available under **Work → Tasks**, with list/kanban views and user
 assignment. Leads and clients open as full profiles with task and related-document
 tabs. See [TASKS.md](TASKS.md).

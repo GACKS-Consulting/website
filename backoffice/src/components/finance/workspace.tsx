@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Scale,
   Search,
+  SquarePen,
   Trash2,
 } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -58,13 +59,14 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { displayDate, formatMoney } from "@/lib/crm";
-import { parseAmount } from "@/lib/payments";
+import { amountValue, parseAmount } from "@/lib/payments";
 import { listBudgets, type BudgetPot } from "@/lib/budgets";
 import {
   categoriesFor,
   categoryLabel,
   createFinanceEntry,
   deleteFinanceEntry,
+  updateFinanceEntry,
   financeCurrencies,
   financeMethods,
   listFinance,
@@ -103,6 +105,7 @@ export function FinanceWorkspace() {
   const [pot, setPot] = useState("all");
   const [pots, setPots] = useState<BudgetPot[]>([]);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<FinanceEntry | null>(null);
   const [removing, setRemoving] = useState<FinanceEntry | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -425,20 +428,36 @@ export function FinanceWorkspace() {
                             </TableCell>
                             <TableCell className="text-right">
                               {entry.source === "manual" && (
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      className="size-8"
-                                      aria-label={`Remove ${entry.entry_no}`}
-                                      onClick={() => setRemoving(entry)}
-                                    >
-                                      <Trash2 />
-                                    </Button>
-                                  </TooltipTrigger>
-                                  <TooltipContent>Remove</TooltipContent>
-                                </Tooltip>
+                                <div className="flex justify-end gap-1">
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-8"
+                                        aria-label={`Edit ${entry.entry_no}`}
+                                        onClick={() => setEditing(entry)}
+                                      >
+                                        <SquarePen />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Edit</TooltipContent>
+                                  </Tooltip>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-8"
+                                        aria-label={`Remove ${entry.entry_no}`}
+                                        onClick={() => setRemoving(entry)}
+                                      >
+                                        <Trash2 />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Remove</TooltipContent>
+                                  </Tooltip>
+                                </div>
                               )}
                             </TableCell>
                           </TableRow>
@@ -483,12 +502,19 @@ export function FinanceWorkspace() {
         </main>
 
         <EntryDialog
-          open={adding}
+          open={adding || !!editing}
+          entry={editing}
           pots={pots}
-          onOpenChange={setAdding}
-          onSaved={(entryNo) => {
-            setNotice(`${entryNo} added.`);
+          onOpenChange={(open) => {
+            if (!open) {
+              setAdding(false);
+              setEditing(null);
+            }
+          }}
+          onSaved={(entryNo, edited) => {
+            setNotice(`${entryNo} ${edited ? "updated" : "added"}.`);
             setAdding(false);
+            setEditing(null);
             reload();
           }}
         />
@@ -566,14 +592,16 @@ function SummaryCard({
 
 function EntryDialog({
   open,
+  entry,
   pots,
   onOpenChange,
   onSaved,
 }: {
   open: boolean;
+  entry?: FinanceEntry | null;
   pots: BudgetPot[];
   onOpenChange: (open: boolean) => void;
-  onSaved: (entryNo: string) => void;
+  onSaved: (entryNo: string, edited: boolean) => void;
 }) {
   const [direction, setDirection] = useState<FinanceDirection>("out");
   const [category, setCategory] = useState("software");
@@ -592,17 +620,18 @@ function EntryDialog({
 
   useEffect(() => {
     if (!open) return;
-    setDirection("out");
-    setCategory("software");
-    setDescription("");
-    setAmount("");
-    setMethod("bank_transfer");
-    setEntryDate(today());
-    setReference("");
-    setNotes("");
-    setPot("none");
+    setDirection(entry?.direction || "out");
+    setCategory(entry?.category || "software");
+    setDescription(entry?.description || "");
+    setAmount(entry ? amountValue(entry.amount_minor) : "");
+    setCurrency(entry?.currency || "MUR");
+    setMethod(entry?.method || "bank_transfer");
+    setEntryDate(entry?.entry_date?.slice(0, 10) || today());
+    setReference(entry?.reference || "");
+    setNotes(entry?.notes || "");
+    setPot(entry?.pot_id || "none");
     setError("");
-  }, [open]);
+  }, [open, entry]);
 
   function switchDirection(next: FinanceDirection) {
     setDirection(next);
@@ -624,7 +653,7 @@ function EntryDialog({
     }
     setSaving(true);
     try {
-      const result = await createFinanceEntry({
+      const input = {
         direction,
         category,
         description: description.trim(),
@@ -632,12 +661,18 @@ function EntryDialog({
         currency,
         method,
         entry_date: entryDate,
-        record_id: "",
+        record_id: entry?.record_id || "",
         pot_id: pot === "none" ? "" : pot,
         reference,
         notes,
-      });
-      onSaved(result.entry_no);
+      };
+      if (entry) {
+        await updateFinanceEntry(entry.id, { ...input, version: entry.version });
+        onSaved(entry.entry_no, true);
+      } else {
+        const result = await createFinanceEntry(input);
+        onSaved(result.entry_no, false);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save the entry");
     } finally {
@@ -649,10 +684,13 @@ function EntryDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Add a finance entry</DialogTitle>
+          <DialogTitle>
+            {entry ? `Edit ${entry.entry_no}` : "Add a finance entry"}
+          </DialogTitle>
           <DialogDescription>
-            For money that does not come from an invoice — a cash sale, a capital
-            injection, or any expense.
+            {entry
+              ? "Correct any detail. Totals and pot balances update straight away."
+              : "For money that does not come from an invoice — a cash sale, a capital injection, or any expense."}
           </DialogDescription>
         </DialogHeader>
 
@@ -826,7 +864,7 @@ function EntryDialog({
           </Button>
           <Button disabled={saving || !amount || !description.trim()} onClick={save}>
             {saving && <Loader2 className="animate-spin" />}
-            Add entry
+            {entry ? "Save changes" : "Add entry"}
           </Button>
         </DialogFooter>
       </DialogContent>
