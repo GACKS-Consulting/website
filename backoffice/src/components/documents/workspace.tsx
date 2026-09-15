@@ -3,11 +3,15 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CalendarClock,
+  FileSearch,
   FileText,
+  Loader2,
   Plus,
   Receipt,
   RefreshCw,
   Search,
+  SquarePen,
+  WalletCards,
 } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -43,6 +47,8 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -54,6 +60,7 @@ import {
   EmptyContent,
 } from "@/components/ui/empty";
 import { displayDate, formatMoney } from "@/lib/crm";
+import { buildDocumentPdfById } from "@/lib/document-pdf";
 import {
   quotationAPI,
   invoiceAPI,
@@ -80,6 +87,31 @@ export function DocumentWorkspace({ kind }: { kind: DocumentKind }) {
     [due, setDue] = useState(false),
     [page, setPage] = useState(1),
     [version, setVersion] = useState(0);
+  const [pdfBusy, setPdfBusy] = useState<string | null>(null);
+
+  // The tab has to be opened synchronously inside the click, or the pop-up
+  // blocker kills it while the document is still being fetched and rendered.
+  async function previewPdf(id: string, no: string) {
+    const tab = window.open("", "_blank");
+    if (!tab) {
+      setError("Allow pop-ups for this site to preview the PDF in a new tab.");
+      return;
+    }
+    tab.document.write(
+      `<title>${no}</title><body style="margin:0;font:14px system-ui;display:grid;place-items:center;height:100vh;color:#5E6366">Preparing ${no}…</body>`,
+    );
+    tab.document.close();
+    setPdfBusy(id);
+    try {
+      const { blob } = await buildDocumentPdfById(kind, id);
+      tab.location.replace(URL.createObjectURL(blob));
+    } catch (err) {
+      tab.close();
+      setError(err instanceof Error ? err.message : "Could not build the PDF");
+    } finally {
+      setPdfBusy(null);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -290,6 +322,10 @@ export function DocumentWorkspace({ kind }: { kind: DocumentKind }) {
                             {kind === "quotation" ? "Valid until" : "Due date"}
                           </TableHead>
                           <TableHead className="text-right">Total</TableHead>
+                          {kind === "invoice" && (
+                            <TableHead className="min-w-44">Payments</TableHead>
+                          )}
+                          <TableHead className="w-0 text-right">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -343,6 +379,75 @@ export function DocumentWorkspace({ kind }: { kind: DocumentKind }) {
                               </TableCell>
                               <TableCell className="whitespace-nowrap text-right">
                                 {formatMoney(record.total_minor || 0, record.currency)}
+                              </TableCell>
+                              {kind === "invoice" && (
+                                <TableCell>
+                                  <PaymentsCell record={record as InvoiceRecord} />
+                                </TableCell>
+                              )}
+                              <TableCell
+                                className="text-right"
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                <div className="flex justify-end gap-1">
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-8"
+                                        aria-label={`Edit ${no}`}
+                                        onClick={() =>
+                                          router.push(`${basePath}/${record.id}`)
+                                        }
+                                      >
+                                        <SquarePen />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Edit</TooltipContent>
+                                  </Tooltip>
+                                  {kind === "invoice" && (
+                                    <Tooltip>
+                                      <TooltipTrigger asChild>
+                                        <Button
+                                          variant="ghost"
+                                          size="icon"
+                                          className="size-8"
+                                          aria-label={`Log a payment against ${no}`}
+                                          onClick={() =>
+                                            router.push(
+                                              `${basePath}/${record.id}/payments`,
+                                            )
+                                          }
+                                        >
+                                          <WalletCards />
+                                        </Button>
+                                      </TooltipTrigger>
+                                      <TooltipContent>Payments</TooltipContent>
+                                    </Tooltip>
+                                  )}
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-8"
+                                        aria-label={`Preview ${no} as a PDF in a new tab`}
+                                        disabled={pdfBusy === record.id}
+                                        onClick={() => previewPdf(record.id, no)}
+                                      >
+                                        {pdfBusy === record.id ? (
+                                          <Loader2 className="animate-spin" />
+                                        ) : (
+                                          <FileSearch />
+                                        )}
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                      Preview PDF in a new tab
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </div>
                               </TableCell>
                             </TableRow>
                           );
@@ -408,5 +513,41 @@ export function DocumentWorkspace({ kind }: { kind: DocumentKind }) {
         </main>
       </div>
     </SidebarProvider>
+  );
+}
+
+/** Paid-to-date and what is still owed, so the list answers "who owes us?". */
+function PaymentsCell({ record }: { record: InvoiceRecord }) {
+  const total = record.total_minor || 0;
+  const paid = record.paid_minor || 0;
+  if (record.legacy_paid) {
+    return (
+      <span className="text-xs text-muted-foreground">
+        Marked paid · no logged payments
+      </span>
+    );
+  }
+  if (!record.payment_count) {
+    return (
+      <span className="text-xs text-muted-foreground">
+        {record.status === "draft" || record.status === "void"
+          ? "—"
+          : `${formatMoney(record.balance_minor, record.currency)} outstanding`}
+      </span>
+    );
+  }
+  const progress = total > 0 ? Math.min(100, Math.max(0, (paid / total) * 100)) : 0;
+  return (
+    <div className="min-w-36 space-y-1">
+      <Progress value={progress} />
+      <div className="flex justify-between text-[11px] text-muted-foreground">
+        <span>{formatMoney(paid, record.currency)} paid</span>
+        <span>
+          {record.balance_minor > 0
+            ? `${formatMoney(record.balance_minor, record.currency)} left`
+            : "Settled"}
+        </span>
+      </div>
+    </div>
   );
 }

@@ -1,4 +1,9 @@
-import { redirect } from "next/navigation";
+import { DashboardAuthGuard } from "@/components/dashboard-auth-guard";
+import { DashboardOverviewPage } from "@/components/dashboard/overview";
 export default function Page() {
-  redirect("/dashboard/analytics");
+  return (
+    <DashboardAuthGuard retryHref="/dashboard">
+      <DashboardOverviewPage />
+    </DashboardAuthGuard>
+  );
 }

@@ -69,7 +69,7 @@ func (in *userInput) validate(create bool) string {
 	}
 	return ""
 }
-func (a *app) usersAdmin(next http.HandlerFunc) http.HandlerFunc {
+func (a *app) adminOnly(message string, next http.HandlerFunc) http.HandlerFunc {
 	return a.auth(func(w http.ResponseWriter, r *http.Request) {
 		var role string
 		if err := a.db.QueryRow(r.Context(), "SELECT role FROM admins WHERE email=$1 AND NOT disabled", r.Context().Value(authContextKey{})).Scan(&role); err != nil {
@@ -77,11 +77,14 @@ func (a *app) usersAdmin(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if role != "admin" {
-			fail(w, 403, "Only administrators can manage users.")
+			fail(w, 403, message)
 			return
 		}
 		next(w, r)
 	})
+}
+func (a *app) usersAdmin(next http.HandlerFunc) http.HandlerFunc {
+	return a.adminOnly("Only administrators can manage users.", next)
 }
 func (a *app) userRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /users", a.usersAdmin(a.listUsers))

@@ -8,7 +8,10 @@ import {
   Moon,
   MousePointer2,
   Receipt,
+  PiggyBank,
+  Scale,
   Sun,
+  WalletCards,
   Users,
   UserRoundPlus,
   UserCheck,
@@ -55,7 +58,7 @@ export function AppSidebar({
   const { isMobile, setOpenMobile } = useSidebar();
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="px-4 py-6 group-data-[collapsible=icon]:px-1.5">
+      <SidebarHeader className="px-4 py-6 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
         <a
           href="/dashboard/analytics"
           aria-label="GACKS dashboard"
@@ -63,11 +66,15 @@ export function AppSidebar({
         >
           <GacksLogo />
         </a>
-        <div className="mt-2 flex gap-2 text-[9px] tracking-[0.2em] group-data-[collapsible=icon]:hidden">
-          CONSULTING <span className="text-primary">BACKOFFICE</span>
-        </div>
       </SidebarHeader>
       <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent><SidebarMenu><SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip="Overview">
+              <Link href="/dashboard" onClick={() => { if (isMobile) setOpenMobile(false); }}><LayoutDashboard /><span>Overview</span></Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem></SidebarMenu></SidebarGroupContent>
+        </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>Work</SidebarGroupLabel>
           <SidebarGroupContent><SidebarMenu><SidebarMenuItem>
@@ -75,18 +82,6 @@ export function AppSidebar({
               <Link href="/dashboard/tasks" onClick={() => { if (isMobile) setOpenMobile(false); }}><ListChecks /><span>Tasks</span></Link>
             </SidebarMenuButton>
           </SidebarMenuItem></SidebarMenu></SidebarGroupContent>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>Administration</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/users')} tooltip="Users">
-                  <Link href="/dashboard/users" onClick={() => { if (isMobile) setOpenMobile(false); }}><Users /><span>Users</span></Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>CRM</SidebarGroupLabel>
@@ -140,6 +135,11 @@ export function AppSidebar({
                   href: "/dashboard/invoices",
                   icon: Receipt,
                 },
+                {
+                  label: "Payments",
+                  href: "/dashboard/payments",
+                  icon: WalletCards,
+                },
               ].map(({ label, href, icon: Icon }) => (
                 <SidebarMenuItem key={href}>
                   <SidebarMenuButton
@@ -161,6 +161,21 @@ export function AppSidebar({
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Finance</SidebarGroupLabel>
+          <SidebarGroupContent><SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/dashboard/finance'} tooltip="Money in & out">
+                <Link href="/dashboard/finance" onClick={() => { if (isMobile) setOpenMobile(false); }}><Scale /><span>Money in &amp; out</span></Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/finance/budgets')} tooltip="Budget pots">
+                <Link href="/dashboard/finance/budgets" onClick={() => { if (isMobile) setOpenMobile(false); }}><PiggyBank /><span>Budget pots</span></Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu></SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel className="gap-2">
@@ -191,6 +206,18 @@ export function AppSidebar({
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup className="mt-auto">
+          <SidebarGroupLabel>Administration</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/users')} tooltip="Users">
+                  <Link href="/dashboard/users" onClick={() => { if (isMobile) setOpenMobile(false); }}><Users /><span>Users</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

@@ -116,3 +116,76 @@ CREATE TABLE IF NOT EXISTS invoice_items (
  sort_order integer NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS invoice_items_invoice ON invoice_items(invoice_id, sort_order);
+
+ALTER TABLE invoices DROP CONSTRAINT IF EXISTS invoices_status_check;
+ALTER TABLE invoices ADD CONSTRAINT invoices_status_check CHECK(status IN ('draft','sent','partially_paid','paid','void'));
+CREATE SEQUENCE IF NOT EXISTS payments_no_seq;
+CREATE TABLE IF NOT EXISTS payments (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ payment_no text NOT NULL UNIQUE DEFAULT gacks_friendly_id('PAY','payments_no_seq'),
+ request_id uuid NOT NULL UNIQUE,
+ invoice_id uuid NOT NULL REFERENCES invoices(id),
+ kind text NOT NULL CHECK(kind IN ('payment','refund')),
+ amount_minor bigint NOT NULL CHECK(amount_minor>0 AND amount_minor<=999999999999),
+ currency text NOT NULL, method text NOT NULL CHECK(method IN ('cash','bank_transfer','cheque')),
+ received_date date NOT NULL, reference text NOT NULL DEFAULT '', notes text NOT NULL DEFAULT '',
+ created_by text NOT NULL REFERENCES admins(email), created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS payments_invoice ON payments(invoice_id,received_date DESC);
+CREATE OR REPLACE VIEW invoice_balances AS
+ SELECT i.id,round(coalesce(x.subtotal,0)*(1-i.discount_percent/100)) AS total_minor,
+ coalesce(p.net,0) AS paid_minor,coalesce(p.count,0) AS payment_count,
+ (i.status='paid' AND coalesce(p.count,0)=0) AS legacy_paid,
+ CASE WHEN i.status IN ('void','paid') THEN 0 ELSE greatest(0,round(coalesce(x.subtotal,0)*(1-i.discount_percent/100))-coalesce(p.net,0)) END AS balance_minor
+ FROM invoices i
+ LEFT JOIN LATERAL (SELECT sum(quantity*unit_price_minor) AS subtotal FROM invoice_items WHERE invoice_id=i.id) x ON true
+ LEFT JOIN LATERAL (SELECT sum(CASE WHEN kind='payment' THEN amount_minor ELSE -amount_minor END) AS net,count(*) AS count FROM payments WHERE invoice_id=i.id) p ON true;
+
+CREATE SEQUENCE IF NOT EXISTS finance_no_seq;
+CREATE TABLE IF NOT EXISTS finance_entries (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ entry_no text NOT NULL UNIQUE DEFAULT gacks_friendly_id('FIN','finance_no_seq'),
+ request_id uuid NOT NULL UNIQUE,
+ direction text NOT NULL CHECK(direction IN ('in','out')),
+ category text NOT NULL,
+ description text NOT NULL DEFAULT '',
+ amount_minor bigint NOT NULL CHECK(amount_minor>0 AND amount_minor<=999999999999),
+ currency text NOT NULL,
+ method text NOT NULL CHECK(method IN ('cash','bank_transfer','cheque','card','other')),
+ entry_date date NOT NULL,
+ record_id uuid REFERENCES crm_records(id),
+ reference text NOT NULL DEFAULT '', notes text NOT NULL DEFAULT '',
+ created_by text NOT NULL REFERENCES admins(email),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ -- Money records are never hard-deleted; a removal stays auditable.
+ deleted_at timestamptz, deleted_by text REFERENCES admins(email)
+);
+CREATE INDEX IF NOT EXISTS finance_entries_date ON finance_entries(entry_date DESC, created_at DESC, id);
+CREATE INDEX IF NOT EXISTS finance_entries_record ON finance_entries(record_id);
+
+CREATE SEQUENCE IF NOT EXISTS budget_no_seq;
+CREATE TABLE IF NOT EXISTS budget_pots (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ pot_no text NOT NULL UNIQUE DEFAULT gacks_friendly_id('POT','budget_no_seq'),
+ name text NOT NULL, description text NOT NULL DEFAULT '',
+ allocated_minor bigint NOT NULL CHECK(allocated_minor>0 AND allocated_minor<=999999999999),
+ currency text NOT NULL,
+ status text NOT NULL DEFAULT 'open' CHECK(status IN ('open','closed')),
+ version integer NOT NULL DEFAULT 1,
+ created_by text NOT NULL REFERENCES admins(email),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ updated_at timestamptz NOT NULL DEFAULT now(),
+ closed_at timestamptz, closed_by text REFERENCES admins(email)
+);
+CREATE INDEX IF NOT EXISTS budget_pots_status ON budget_pots(status, created_at DESC);
+-- A pot earmarks money for a purpose; spending is tagged to it from the ledger.
+ALTER TABLE finance_entries ADD COLUMN IF NOT EXISTS pot_id uuid REFERENCES budget_pots(id);
+CREATE INDEX IF NOT EXISTS finance_entries_pot ON finance_entries(pot_id) WHERE pot_id IS NOT NULL;
+-- Money out draws a pot down; money tagged back in (a supplier refund) restores it.
+CREATE OR REPLACE VIEW budget_pot_totals AS
+ SELECT p.id,
+ coalesce(sum(CASE WHEN f.direction='out' THEN f.amount_minor ELSE -f.amount_minor END),0) AS spent_minor,
+ count(f.id) AS entry_count
+ FROM budget_pots p
+ LEFT JOIN finance_entries f ON f.pot_id=p.id AND f.deleted_at IS NULL
+ GROUP BY p.id;

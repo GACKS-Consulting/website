@@ -131,7 +131,7 @@ func TestInvoiceDatabaseWorkflow(t *testing.T) {
 	id := created["id"]
 	invoiceIDs = append(invoiceIDs, id)
 
-	in.Status = "paid"
+	in.Status = "sent"
 	in.Version = 1
 	w = call("POST", "/invoices/"+id, in)
 	if w.Code != 200 {
@@ -146,7 +146,7 @@ func TestInvoiceDatabaseWorkflow(t *testing.T) {
 		t.Fatal("invoice missing line items", w.Body.String())
 	}
 	w = call("GET", "/crm/records/"+clientRecordID, nil)
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "status changed from draft to paid") {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "status changed from draft to sent") {
 		t.Fatal("CRM history missing invoice activity", w.Body.String())
 	}
 }

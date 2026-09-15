@@ -10,6 +10,7 @@ import {
   Plus,
   Send,
   Trash2,
+  WalletCards,
   XCircle,
 } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -86,6 +87,7 @@ export function DocumentEditor({ kind, id }: { kind: DocumentKind; id?: string }
   const [items, setItems] = useState<LineItem[]>([blankLine()]);
   const [convertedInvoiceId, setConvertedInvoiceId] = useState<string | null>(null);
   const [sourceQuotationNo, setSourceQuotationNo] = useState<string | null>(null);
+  const [paymentCount, setPaymentCount] = useState(0);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
 
   useEffect(() => {
@@ -130,6 +132,7 @@ export function DocumentEditor({ kind, id }: { kind: DocumentKind; id?: string }
           setDiscountPercent(String(inv.discount_percent));
           setNotes(inv.notes);
           setSourceQuotationNo(inv.quotation_no || null);
+          setPaymentCount(inv.payment_count || 0);
         }
         setItems(
           detail.items.length
@@ -525,8 +528,26 @@ export function DocumentEditor({ kind, id }: { kind: DocumentKind; id?: string }
                     />
                   </CardContent>
                 </Card>
+                {kind === "invoice" && paymentCount > 0 && (
+                  <Alert>
+                    <AlertDescription>
+                      This invoice has payment history, so its lines and dates are locked.
+                      Use{" "}
+                      <Link
+                        className="text-primary hover:underline"
+                        href={`${basePath}/${id}/payments`}
+                      >
+                        Payments
+                      </Link>{" "}
+                      to log a payment or a refund.
+                    </AlertDescription>
+                  </Alert>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button disabled={saving} onClick={() => save()}>
+                  <Button
+                    disabled={saving || (kind === "invoice" && paymentCount > 0)}
+                    onClick={() => save()}
+                  >
                     {saving && <Loader2 className="animate-spin" />}
                     Save {isNew ? "" : "changes"}
                   </Button>
@@ -568,17 +589,35 @@ export function DocumentEditor({ kind, id }: { kind: DocumentKind; id?: string }
                       Mark as sent
                     </Button>
                   )}
-                  {!isNew && kind === "invoice" && status === "sent" && (
-                    <>
-                      <Button variant="outline" disabled={saving} onClick={() => save("paid")}>
-                        <CheckCircle2 />
-                        Mark paid
-                      </Button>
-                      <Button variant="outline" disabled={saving} onClick={() => save("void")}>
-                        <XCircle />
-                        Void
-                      </Button>
-                    </>
+                  {!isNew &&
+                    kind === "invoice" &&
+                    (status === "sent" || status === "partially_paid") && (
+                      <>
+                        <Button variant="outline" asChild>
+                          <Link href={`${basePath}/${id}/payments`}>
+                            <WalletCards />
+                            Log payment
+                          </Link>
+                        </Button>
+                        {paymentCount === 0 && (
+                          <Button
+                            variant="outline"
+                            disabled={saving}
+                            onClick={() => save("void")}
+                          >
+                            <XCircle />
+                            Void
+                          </Button>
+                        )}
+                      </>
+                    )}
+                  {!isNew && kind === "invoice" && paymentCount > 0 && (
+                    <Button variant="outline" asChild>
+                      <Link href={`${basePath}/${id}/payments`}>
+                        <WalletCards />
+                        View payments
+                      </Link>
+                    </Button>
                   )}
                 </div>
               </div>

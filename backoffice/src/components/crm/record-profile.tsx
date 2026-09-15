@@ -23,6 +23,12 @@ export function RecordProfile({ id, kind }: { id: string; kind: CRMKind }) {
   const router=useRouter();
   const [detail,setDetail]=useState<CRMDetail | null>(null),[error,setError]=useState(""),[revision,setRevision]=useState(0),[editing,setEditing]=useState(false);
   const [tab,setTab]=useState("overview");
+  // Opened from the list's Edit action — show the form, then tidy the URL.
+  useEffect(()=>{
+    if(new URLSearchParams(window.location.search).get("edit")!=="1")return;
+    setEditing(true);
+    window.history.replaceState(null,"",window.location.pathname);
+  },[]);
   useEffect(()=>{const controller=new AbortController();setError("");crmAPI<CRMDetail>(`/${id}`,undefined,controller.signal).then(data=>{if(data.record.kind!==kind){router.replace(recordHref(data.record.kind,id));return;}setDetail(data);}).catch(e=>{if(!controller.signal.aborted)setError(e.message);});return()=>controller.abort();},[id,kind,revision,router]);
   const record=detail?.record;
   return <SidebarProvider><AppSidebar onError={setError} /><SidebarInset className="min-w-0">

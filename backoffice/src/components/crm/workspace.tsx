@@ -6,10 +6,12 @@ import { recordHref } from "@/lib/tasks";
 import {
   ArrowUpRight,
   CalendarClock,
+  Eye,
   Loader2,
   Plus,
   RefreshCw,
   Search,
+  SquarePen,
   UserCheck,
   Users,
   XCircle,
@@ -25,6 +27,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Card,
   CardHeader,
@@ -423,6 +426,7 @@ export function CRMWorkspace({ kind }: { kind: CRMKind }) {
                           <TableHead className="whitespace-nowrap">
                             Follow-up
                           </TableHead>
+                          <TableHead className="w-0 text-right">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -534,6 +538,42 @@ export function CRMWorkspace({ kind }: { kind: CRMKind }) {
                               ) : (
                                 displayDate(record.next_follow_up)
                               )}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex justify-end gap-1">
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="size-8"
+                                      aria-label={`View ${record.name}`}
+                                      asChild
+                                    >
+                                      <Link href={recordHref(kind, record.id)}>
+                                        <Eye />
+                                      </Link>
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>View</TooltipContent>
+                                </Tooltip>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="size-8"
+                                      aria-label={`Edit ${record.name}`}
+                                      asChild
+                                    >
+                                      <Link href={`${recordHref(kind, record.id)}?edit=1`}>
+                                        <SquarePen />
+                                      </Link>
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>Edit</TooltipContent>
+                                </Tooltip>
+                              </div>
                             </TableCell>
                           </TableRow>
                         ))}

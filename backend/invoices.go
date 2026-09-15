@@ -27,7 +27,7 @@ type invoiceInput struct {
 	Items           []invoiceItemInput `json:"items"`
 }
 
-var invoiceStatuses = map[string]bool{"draft": true, "sent": true, "paid": true, "void": true}
+var invoiceStatuses = map[string]bool{"draft": true, "sent": true, "partially_paid": true, "paid": true, "void": true}
 
 func (in *invoiceInput) validate() error {
 	in.Notes = strings.TrimSpace(in.Notes)
@@ -82,6 +82,8 @@ func (a *app) invoiceList(w http.ResponseWriter, r *http.Request) {
 	status := q.Get("status")
 	search := strings.TrimSpace(q.Get("q"))
 	due := q.Get("due") == "true"
+	// The payments module lists invoices that can still take a payment.
+	awaiting := q.Get("awaiting") == "true"
 	if (status != "" && !invoiceStatuses[status]) || len(search) > 200 {
 		fail(w, 400, "Invalid filters")
 		return
@@ -94,10 +96,10 @@ func (a *app) invoiceList(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "Invalid page")
 		return
 	}
-	args := []any{status, "%" + search + "%", due}
-	where := ` WHERE ($1='' OR i.status=$1) AND (r.name ILIKE $2 OR r.company ILIKE $2 OR i.invoice_no ILIKE $2) AND (NOT $3 OR (i.due_date<=CURRENT_DATE AND i.status NOT IN ('paid','void')))`
+	args := []any{status, "%" + search + "%", due, awaiting}
+	where := ` WHERE ($1='' OR i.status=$1) AND (r.name ILIKE $2 OR r.company ILIKE $2 OR i.invoice_no ILIKE $2) AND (NOT $3 OR (i.due_date<=CURRENT_DATE AND i.status NOT IN ('paid','void'))) AND (NOT $4 OR (i.status IN ('sent','partially_paid') AND b.balance_minor>0))`
 	var total int
-	if err := a.db.QueryRow(r.Context(), "SELECT count(*) FROM invoices i JOIN crm_records r ON r.id=i.record_id"+where, args...).Scan(&total); err != nil {
+	if err := a.db.QueryRow(r.Context(), "SELECT count(*) FROM invoices i JOIN crm_records r ON r.id=i.record_id JOIN invoice_balances b ON b.id=i.id"+where, args...).Scan(&total); err != nil {
 		crmError(w, err)
 		return
 	}
@@ -107,12 +109,13 @@ func (a *app) invoiceList(w http.ResponseWriter, r *http.Request) {
 		'quotation_id', i.quotation_id::text,
 		'status', i.status, 'currency', i.currency, 'issue_date', i.issue_date, 'due_date', i.due_date,
 		'discount_percent', i.discount_percent, 'notes', i.notes, 'version', i.version,
+		'paid_minor', b.paid_minor, 'balance_minor', b.balance_minor, 'payment_count', b.payment_count, 'legacy_paid', b.legacy_paid,
 		'created_at', i.created_at, 'updated_at', i.updated_at,
 		'subtotal_minor', coalesce(x.subtotal_minor,0),
 		'total_minor', round(coalesce(x.subtotal_minor,0) * (1 - i.discount_percent/100))
-	) FROM invoices i JOIN crm_records r ON r.id=i.record_id
+	) FROM invoices i JOIN crm_records r ON r.id=i.record_id JOIN invoice_balances b ON b.id=i.id
 	LEFT JOIN LATERAL (SELECT sum(quantity*unit_price_minor)::numeric AS subtotal_minor FROM invoice_items WHERE invoice_id=i.id) x ON true
-	`+where+` ORDER BY i.updated_at DESC, i.id LIMIT 25 OFFSET $4`, append(args, (page-1)*25)...)
+	`+where+` ORDER BY i.due_date NULLS LAST, i.updated_at DESC, i.id LIMIT 25 OFFSET $5`, append(args, (page-1)*25)...)
 	if err != nil {
 		crmError(w, err)
 		return
@@ -156,6 +159,10 @@ func (a *app) invoiceCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := in.validate(); err != nil {
 		fail(w, 400, err.Error())
+		return
+	}
+	if in.Status == "paid" || in.Status == "partially_paid" {
+		fail(w, 400, "Log payments to settle an invoice.")
 		return
 	}
 	tx, err := a.db.Begin(r.Context())
@@ -209,8 +216,9 @@ func (a *app) invoiceDetail(w http.ResponseWriter, r *http.Request) {
 		'quotation_id', i.quotation_id::text, 'quotation_no', qu.quotation_no,
 		'status', i.status, 'currency', i.currency, 'issue_date', i.issue_date, 'due_date', i.due_date,
 		'discount_percent', i.discount_percent, 'notes', i.notes, 'version', i.version,
+		'paid_minor', b.paid_minor, 'balance_minor', b.balance_minor, 'payment_count', b.payment_count, 'legacy_paid', b.legacy_paid,
 		'created_at', i.created_at, 'updated_at', i.updated_at
-	) FROM invoices i JOIN crm_records r ON r.id=i.record_id LEFT JOIN quotations qu ON qu.id=i.quotation_id WHERE i.id=$1`, id).Scan(&record)
+	) FROM invoices i JOIN crm_records r ON r.id=i.record_id JOIN invoice_balances b ON b.id=i.id LEFT JOIN quotations qu ON qu.id=i.quotation_id WHERE i.id=$1`, id).Scan(&record)
 	if err != nil {
 		crmError(w, err)
 		return
@@ -266,6 +274,19 @@ func (a *app) invoiceUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 	if version != in.Version {
 		fail(w, 409, "This invoice changed. Reload it before saving.")
+		return
+	}
+	var paymentCount int
+	if err = tx.QueryRow(r.Context(), "SELECT count(*) FROM payments WHERE invoice_id=$1", id).Scan(&paymentCount); err != nil {
+		crmError(w, err)
+		return
+	}
+	if paymentCount > 0 {
+		fail(w, 409, "Invoices with payment history are locked. Use Payments to log payments or refunds.")
+		return
+	}
+	if in.Status == "partially_paid" || (in.Status == "paid" && status != "paid") {
+		fail(w, 400, "Log payments to settle an invoice.")
 		return
 	}
 	var recordExists string

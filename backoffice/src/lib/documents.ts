@@ -30,6 +30,10 @@ export type QuotationRecord = {
   updated_at: string;
 };
 export type InvoiceRecord = {
+  paid_minor: number;
+  balance_minor: number;
+  payment_count: number;
+  legacy_paid: boolean;
   id: string;
   invoice_no: string;
   record_id: string;
@@ -77,6 +81,7 @@ export const quotationStages = [
 export const invoiceStages = [
   { value: "draft", label: "Draft", dot: "bg-slate-400" },
   { value: "sent", label: "Sent", dot: "bg-blue-400" },
+  { value: "partially_paid", label: "Partially paid", dot: "bg-amber-400" },
   { value: "paid", label: "Paid", dot: "bg-emerald-500" },
   { value: "void", label: "Void", dot: "bg-rose-500" },
 ] as const;
