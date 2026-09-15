@@ -189,3 +189,32 @@ CREATE OR REPLACE VIEW budget_pot_totals AS
  FROM budget_pots p
  LEFT JOIN finance_entries f ON f.pot_id=p.id AND f.deleted_at IS NULL
  GROUP BY p.id;
+
+CREATE SEQUENCE IF NOT EXISTS projects_no_seq;
+CREATE TABLE IF NOT EXISTS projects (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ project_no text NOT NULL UNIQUE DEFAULT gacks_friendly_id('PRJ','projects_no_seq'),
+ name text NOT NULL, description text NOT NULL DEFAULT '',
+ -- No linked record means an internal project.
+ record_id uuid REFERENCES crm_records(id),
+ status text NOT NULL DEFAULT 'planned' CHECK(status IN ('planned','active','on_hold','done','cancelled')),
+ start_date date, due_date date,
+ version integer NOT NULL DEFAULT 1,
+ created_by text NOT NULL REFERENCES admins(email), updated_by text NOT NULL REFERENCES admins(email),
+ created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS projects_status ON projects(status, due_date);
+CREATE INDEX IF NOT EXISTS projects_record ON projects(record_id);
+-- Progress comes from the tasks a project contains, so both share one table.
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS project_id uuid REFERENCES projects(id);
+CREATE INDEX IF NOT EXISTS tasks_project ON tasks(project_id) WHERE project_id IS NOT NULL;
+CREATE OR REPLACE VIEW project_progress AS
+ SELECT p.id,
+ count(t.id) FILTER (WHERE t.status<>'cancelled') AS task_count,
+ count(t.id) FILTER (WHERE t.status='done') AS done_count,
+ count(t.id) FILTER (WHERE t.status NOT IN ('done','cancelled') AND t.due_date<CURRENT_DATE) AS overdue_count,
+ CASE WHEN count(t.id) FILTER (WHERE t.status<>'cancelled')=0 THEN 0
+  ELSE round(100.0*count(t.id) FILTER (WHERE t.status='done')
+   /count(t.id) FILTER (WHERE t.status<>'cancelled')) END AS percent_done
+ FROM projects p LEFT JOIN tasks t ON t.project_id=p.id
+ GROUP BY p.id;

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,13 +10,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ContactPicker, type BillToContact } from "@/components/documents/contact-picker";
 import { taskAPI, taskInput, taskStatuses, taskPriorities, type Task, type TaskInput, type Assignee } from "@/lib/tasks";
+import { listProjects, type Project } from "@/lib/projects";
 
-export function TaskEditor({ task, users, record, onClose, onSaved }: {
+export function TaskEditor({ task, users, record, project, onClose, onSaved }: {
   task?: Task; users: Assignee[]; record?: { id: string; name: string };
+  project?: { id: string; name: string };
   onClose: () => void; onSaved: () => void;
 }) {
   const [form, setForm] = useState<TaskInput>(task ? taskInput(task) : {
-    title: "", description: "", record_id: record?.id || "", status: "pending", priority: "normal", due_date: "", assignee_ids: [], version: 0,
+    title: "", description: "", record_id: record?.id || "", project_id: project?.id || "", status: "pending", priority: "normal", due_date: "", assignee_ids: [], version: 0,
   });
   const [contact, setContact] = useState<BillToContact | null>(() => {
     const id = task?.record_id || record?.id;
@@ -24,6 +26,16 @@ export function TaskEditor({ task, users, record, onClose, onSaved }: {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Only open projects can take new work; the current one always stays listed.
+  const [projects, setProjects] = useState<Project[]>([]);
+  useEffect(() => {
+    if (project) return;
+    const controller = new AbortController();
+    listProjects({ page: 1 }, controller.signal)
+      .then((result) => setProjects(result.projects))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [project]);
   const people = [...users, ...(task?.assignees || []).filter(a => !users.some(u => u.id === a.id))];
   return <Dialog open onOpenChange={v => { if (!v && !busy) onClose(); }}>
     <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
@@ -46,6 +58,22 @@ export function TaskEditor({ task, users, record, onClose, onSaved }: {
             {people.find(u=>u.id===id)?.name || "User"}{people.find(u=>u.id===id)?.disabled && " (disabled)"}<X className="size-3" /></Button>)}</div>
           <Select value="" disabled={busy || form.assignee_ids.length >= 20} onValueChange={id=>setForm({...form,assignee_ids:[...form.assignee_ids,id]})}><SelectTrigger id="task-assignees"><SelectValue placeholder={form.assignee_ids.length ? "Add another assignee" : "Unassigned — choose a user"} /></SelectTrigger><SelectContent>{users.filter(u=>!u.disabled && !form.assignee_ids.includes(u.id)).map(u=><SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}{users.filter(u=>!u.disabled && !form.assignee_ids.includes(u.id)).length === 0 && <SelectItem value="none" disabled>No available users</SelectItem>}</SelectContent></Select>
         </div>
+        {project ? (
+          <p className="text-xs text-muted-foreground">Part of project <strong>{project.name}</strong>.</p>
+        ) : (
+          <div className="space-y-2"><Label htmlFor="task-project">Project</Label>
+            <Select value={form.project_id || "none"} disabled={busy} onValueChange={value=>setForm({...form,project_id:value==="none"?"":value})}>
+              <SelectTrigger id="task-project"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">No project</SelectItem>
+                {projects.filter(p=>!["done","cancelled"].includes(p.status)||p.id===form.project_id).map(p=>
+                  <SelectItem key={p.id} value={p.id}>{p.name}{p.record_name?` · ${p.record_name}`:" · Internal"}</SelectItem>)}
+                {task?.project_id && !projects.some(p=>p.id===task.project_id) &&
+                  <SelectItem value={task.project_id}>{task.project_name || "Current project"}</SelectItem>}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <div className="space-y-2"><Label>Related lead or client</Label><ContactPicker value={contact} disabled={busy} onChange={c=>{setContact(c);setForm({...form,record_id:c.id});}} />{contact && <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={()=>{setContact(null);setForm({...form,record_id:""});}}>Remove link</Button>}</div>
         {task && <p className="text-xs text-muted-foreground">Created by {task.created_by}. Last updated {new Date(task.updated_at).toLocaleString()} by {task.updated_by}.</p>}
         {error && <Alert variant="destructive"><AlertDescription>{error}{task && <Button type="button" variant="outline" size="sm" className="mt-2" disabled={busy} onClick={async()=>{setBusy(true);try{const latest=await taskAPI<Task>(`tasks/${task.id}`);setForm(taskInput(latest));setContact(latest.record_id?{id:latest.record_id,name:latest.record_name,company:"",email:"",phone:""}:null);setError("");}catch(e){setError(e instanceof Error?e.message:"Could not reload.");}finally{setBusy(false);}}}>Discard edits and reload</Button>}</AlertDescription></Alert>}

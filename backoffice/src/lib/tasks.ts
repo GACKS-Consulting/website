@@ -10,16 +10,17 @@ export type Assignee = { id: string; name: string; disabled?: boolean; email?: s
 export type Task = {
   id: string; title: string; description: string; record_id: string | null;
   record_name: string; record_kind: "lead" | "client" | "";
+  project_id: string | null; project_name: string;
   status: TaskStatus; priority: string; due_date: string | null;
   version: number; assignees: Assignee[]; created_by: string; updated_by: string;
   created_at: string; updated_at: string;
 };
 export type TaskInput = {
-  title: string; description: string; record_id: string; status: TaskStatus;
+  title: string; description: string; record_id: string; project_id: string; status: TaskStatus;
   priority: string; due_date: string; assignee_ids: string[]; version: number;
 };
 export function taskInput(task: Task): TaskInput {
-  return { title: task.title, description: task.description, record_id: task.record_id || "", status: task.status,
+  return { title: task.title, description: task.description, record_id: task.record_id || "", project_id: task.project_id || "", status: task.status,
     priority: task.priority, due_date: task.due_date?.slice(0,10) || "", assignee_ids: task.assignees.map(a=>a.id), version: task.version };
 }
 export function recordHref(kind: string, id: string) { return `/dashboard/crm/${kind === "lead" ? "leads" : "clients"}/${id}`; }

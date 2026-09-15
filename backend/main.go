@@ -276,6 +276,7 @@ func (a *app) routes() http.Handler {
 	a.paymentRoutes(mux)
 	a.financeRoutes(mux)
 	a.budgetRoutes(mux)
+	a.projectRoutes(mux)
 	mux.HandleFunc("GET /dashboard", a.auth(a.dashboard))
 	a.quotationsRoutes(mux)
 	a.invoicesRoutes(mux)

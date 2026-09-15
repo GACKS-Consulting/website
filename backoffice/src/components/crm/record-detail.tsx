@@ -36,8 +36,6 @@ import {
   crmAPI,
   money,
   displayDate,
-  stageDot,
-  stageLabel,
   type CRMDetail,
 } from "@/lib/crm";
 
@@ -66,13 +64,6 @@ export function RecordDetail({
         </Alert>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={record.stage === "lost" ? "destructive" : "secondary"}>
-          <span
-            aria-hidden="true"
-            className={`mr-1.5 size-2 shrink-0 rounded-full ${stageDot(record.stage)}`}
-          />
-          {record.kind === "client" ? "Client" : stageLabel(record.stage)}
-        </Badge>
         <Badge variant="outline">{record.source || "No source"}</Badge>
         <span className="ml-auto text-sm font-medium">{money(record)}</span>
       </div>
@@ -110,7 +101,7 @@ export function RecordDetail({
         <Alert>
           <AlertDescription>
             <strong>Failed: </strong>
-            {record.lost_reason}. Edit the stage to reopen this lead.
+            {record.lost_reason}. Pick another stage above to reopen this lead.
           </AlertDescription>
         </Alert>
       )}

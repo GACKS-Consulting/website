@@ -15,6 +15,7 @@ import {
   Users,
   UserRoundPlus,
   UserCheck,
+  FolderKanban,
   ListChecks,
 } from "lucide-react";
 import Link from "next/link";
@@ -77,11 +78,18 @@ export function AppSidebar({
         </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>Work</SidebarGroupLabel>
-          <SidebarGroupContent><SidebarMenu><SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/tasks')} tooltip="Tasks">
-              <Link href="/dashboard/tasks" onClick={() => { if (isMobile) setOpenMobile(false); }}><ListChecks /><span>Tasks</span></Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem></SidebarMenu></SidebarGroupContent>
+          <SidebarGroupContent><SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/projects')} tooltip="Projects">
+                <Link href="/dashboard/projects" onClick={() => { if (isMobile) setOpenMobile(false); }}><FolderKanban /><span>Projects</span></Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/tasks')} tooltip="Tasks">
+                <Link href="/dashboard/tasks" onClick={() => { if (isMobile) setOpenMobile(false); }}><ListChecks /><span>Tasks</span></Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu></SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>CRM</SidebarGroupLabel>

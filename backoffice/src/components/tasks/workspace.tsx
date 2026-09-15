@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Columns3, List, Plus, Search, Loader2, GripVertical } from "lucide-react";
+import { Briefcase, Columns3, FolderKanban, List, Plus, Search, Loader2, GripVertical } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
@@ -63,22 +63,34 @@ export function TasksWorkspace({ record, initialTaskId = "" }: { record?: {id: s
     catch(e){setError(e instanceof Error?e.message:"Could not move task.");}
     finally{mutation.current=false;setSaving("");setDragging("");}
   }
-  function statusControl(task:Task){return <Select value={task.status} disabled={!!saving} onValueChange={s=>void move(task,s as TaskStatus)}><SelectTrigger aria-label={`Status for ${task.title}`} className="h-8 min-w-32 text-xs">{saving===task.id?<Loader2 className="size-3 animate-spin" />:<SelectValue />}</SelectTrigger><SelectContent>{taskStatuses.map(s=><SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent></Select>;}
+  // Says at a glance whether a task belongs to a project, a contact, both or neither.
+  function originBadges(task:Task,stacked=false){
+    if(!task.project_id&&!task.record_id)return <span className="text-xs text-muted-foreground">General task</span>;
+    return <div className={stacked?"flex flex-col items-start gap-1":"flex flex-wrap items-center gap-1"}>
+      {task.project_id&&<Link href={`/dashboard/projects/${task.project_id}`} onClick={e=>e.stopPropagation()}>
+        <Badge variant="secondary" className="max-w-56 hover:bg-secondary/70"><FolderKanban className="mr-1 size-3 shrink-0" /><span className="truncate">{task.project_name||"Project"}</span></Badge>
+      </Link>}
+      {task.record_id&&<Link href={recordHref(task.record_kind,task.record_id)} onClick={e=>e.stopPropagation()}>
+        <Badge variant="outline" className="max-w-56 hover:bg-muted"><Briefcase className="mr-1 size-3 shrink-0" /><span className="truncate">{task.record_name}</span></Badge>
+      </Link>}
+    </div>;
+  }
+  function statusControl(task:Task){return <Select value={task.status} disabled={!!saving} onValueChange={s=>void move(task,s as TaskStatus)}><SelectTrigger aria-label={`Status for ${task.title}`} className="h-8 min-w-32 text-xs">{saving===task.id?<Loader2 className="size-3 animate-spin" />:<SelectValue />}</SelectTrigger><SelectContent>{taskStatuses.map(s=><SelectItem key={s.value} value={s.value}><span className="flex items-center gap-2"><span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${s.color}`} />{s.label}</span></SelectItem>)}</SelectContent></Select>;}
   const content=<div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className={record?"text-xl font-semibold":"text-3xl font-semibold tracking-tight"}>Tasks</h1><p className="mt-1 text-sm text-muted-foreground">{record?`Work linked to ${record.name} and its original lead or client.`:"Plan work, assign your team, and follow progress."}</p></div><Button onClick={()=>setCreating(true)} disabled={!!peopleError}><Plus />New task</Button></div>
     {(error||peopleError)&&<Alert variant="destructive"><AlertDescription>{error||peopleError}<Button variant="outline" size="sm" className="ml-3" onClick={refresh}>Reload</Button></AlertDescription></Alert>}
     {notice&&<Alert role="status"><AlertDescription>{notice}</AlertDescription></Alert>}
     <div className="flex flex-wrap items-center gap-2">
       <div className="relative w-full sm:w-64"><Search className="absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label="Search tasks" maxLength={200} placeholder="Search tasks or contacts…" className="pl-9" value={query} onChange={e=>filter(()=>setQuery(e.target.value))} /></div>
-      <Select value={status} onValueChange={v=>filter(()=>setStatus(v))}><SelectTrigger aria-label="Filter by status" className="w-36"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All statuses</SelectItem>{taskStatuses.map(s=><SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent></Select>
+      <Select value={status} onValueChange={v=>filter(()=>setStatus(v))}><SelectTrigger aria-label="Filter by status" className="w-36"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All statuses</SelectItem>{taskStatuses.map(s=><SelectItem key={s.value} value={s.value}><span className="flex items-center gap-2"><span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${s.color}`} />{s.label}</span></SelectItem>)}</SelectContent></Select>
       <Select value={assignee} onValueChange={v=>filter(()=>setAssignee(v))}><SelectTrigger aria-label="Filter by assignee" className="w-44"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All assignees</SelectItem><SelectItem value="unassigned">Unassigned</SelectItem>{users.map(u=><SelectItem key={u.id} value={u.id}>{u.id===currentUser?`${u.name} (me)`:u.name}</SelectItem>)}</SelectContent></Select>
       <Select value={priority} onValueChange={v=>filter(()=>setPriority(v))}><SelectTrigger aria-label="Filter by priority" className="w-36"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All priorities</SelectItem>{taskPriorities.map(p=><SelectItem key={p} value={p} className="capitalize">{p}</SelectItem>)}</SelectContent></Select>
       <Button variant={overdue?"secondary":"outline"} aria-pressed={overdue} onClick={()=>filter(()=>setOverdue(!overdue))}>Overdue</Button>
       <div className="ml-auto flex gap-1" aria-label="Task view">{[{value:"list",label:"List",Icon:List},{value:"kanban",label:"Kanban",Icon:Columns3}].map(({value,label,Icon})=><Button key={value} variant={view===value?"secondary":"outline"} aria-pressed={view===value} onClick={()=>{setView(value);try{localStorage.setItem("gacks_tasks_view",value);}catch{}}}><Icon />{label}</Button>)}</div>
     </div>
-    {loading&&page===1?<div className="space-y-3">{[0,1,2].map(i=><Skeleton key={i} className="h-20 w-full" />)}</div>:view==="list"?<Card><CardContent className="pt-6">{tasks.length===0?<Empty><EmptyHeader><EmptyTitle>No tasks found</EmptyTitle><EmptyDescription>Create a task or change your filters.</EmptyDescription></EmptyHeader></Empty>:<Table><TableHeader><TableRow><TableHead>Task</TableHead><TableHead>Related contact</TableHead><TableHead>Assigned to</TableHead><TableHead>Priority</TableHead><TableHead>Due date</TableHead><TableHead>Status</TableHead></TableRow></TableHeader><TableBody>{tasks.map(task=><TableRow key={task.id}>
+    {loading&&page===1?<div className="space-y-3">{[0,1,2].map(i=><Skeleton key={i} className="h-20 w-full" />)}</div>:view==="list"?<Card><CardContent className="pt-6">{tasks.length===0?<Empty><EmptyHeader><EmptyTitle>No tasks found</EmptyTitle><EmptyDescription>Create a task or change your filters.</EmptyDescription></EmptyHeader></Empty>:<Table><TableHeader><TableRow><TableHead>Task</TableHead><TableHead>Linked to</TableHead><TableHead>Assigned to</TableHead><TableHead>Priority</TableHead><TableHead>Due date</TableHead><TableHead>Status</TableHead></TableRow></TableHeader><TableBody>{tasks.map(task=><TableRow key={task.id}>
       <TableCell><Button variant="link" className={`h-auto max-w-80 whitespace-normal px-0 text-left ${task.status==="done"?"line-through":""}`} onClick={()=>setEditing(task)}>{task.title}</Button></TableCell>
-      <TableCell>{task.record_id?<Link className="text-primary hover:underline" href={recordHref(task.record_kind,task.record_id)}>{task.record_name}</Link>:<span className="text-muted-foreground">General task</span>}</TableCell>
+      <TableCell>{originBadges(task,true)}</TableCell>
       <TableCell className="max-w-56 whitespace-normal">{task.assignees.map(a=>a.name+(a.disabled?" (disabled)":"")).join(", ")||"Unassigned"}</TableCell><TableCell><Badge variant={task.priority==="urgent"?"destructive":"outline"} className="capitalize">{task.priority}</Badge></TableCell>
       <TableCell className={`whitespace-nowrap ${isOverdue(task)?"font-medium text-destructive":""}`}>{task.due_date?displayDate(task.due_date):"No due date"}{isOverdue(task)&&" · Overdue"}</TableCell><TableCell>{statusControl(task)}</TableCell>
     </TableRow>)}</TableBody></Table>}</CardContent></Card>:<>
@@ -89,7 +101,7 @@ export function TasksWorkspace({ record, initialTaskId = "" }: { record?: {id: s
           <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold"><span className={`size-2 rounded-full ${column.color}`} />{column.label}<Badge variant="secondary" className="ml-auto">{cards.length}</Badge></h2>
           <div className="space-y-3">{cards.map(task=><Card key={task.id} draggable={!saving} onDragStart={e=>{e.dataTransfer.setData("text/plain",task.id);e.dataTransfer.effectAllowed="move";setDragging(task.id);}} onDragEnd={()=>setDragging("")} className={dragging===task.id?"opacity-50":""}>
             <CardHeader className="p-4 pb-2"><div className="flex items-start gap-2"><GripVertical aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground" /><Button variant="link" className={`h-auto justify-start whitespace-normal p-0 text-left ${task.status==="done"?"line-through":""}`} onClick={()=>setEditing(task)}>{task.title}</Button></div></CardHeader>
-            <CardContent className="space-y-3 p-4 pt-1">{task.record_id&&<Link className="block text-xs text-muted-foreground hover:underline" href={recordHref(task.record_kind,task.record_id)}>{task.record_name}</Link>}
+            <CardContent className="space-y-3 p-4 pt-1">{originBadges(task)}
               {task.description&&<p className="line-clamp-2 text-xs text-muted-foreground">{task.description}</p>}<div className="flex flex-wrap items-center gap-2"><Badge variant={task.priority==="urgent"?"destructive":"outline"} className="capitalize">{task.priority}</Badge><span className={`text-xs ${isOverdue(task)?"text-destructive":"text-muted-foreground"}`}>{task.due_date?displayDate(task.due_date):"No due date"}{isOverdue(task)&&" · Overdue"}</span></div>
               <p className="text-xs">{task.assignees.map(a=>a.name+(a.disabled?" (disabled)":"")).join(", ")||"Unassigned"}</p>{statusControl(task)}
             </CardContent></Card>)}{cards.length===0&&<p className="py-8 text-center text-xs text-muted-foreground">No tasks in this column</p>}</div>

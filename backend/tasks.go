@@ -18,6 +18,7 @@ type taskInput struct {
 	Title       string   `json:"title"`
 	Description string   `json:"description"`
 	RecordID    string   `json:"record_id"`
+	ProjectID   string   `json:"project_id"`
 	Status      string   `json:"status"`
 	Priority    string   `json:"priority"`
 	DueDate     string   `json:"due_date"`
@@ -39,6 +40,9 @@ func (in *taskInput) validate() string {
 	if in.RecordID != "" && !uuid.MatchString(in.RecordID) {
 		return "Choose a valid lead or client."
 	}
+	if in.ProjectID != "" && !uuid.MatchString(in.ProjectID) {
+		return "Choose a valid project."
+	}
 	if in.DueDate != "" {
 		if _, err := time.Parse("2006-01-02", in.DueDate); err != nil {
 			return "Enter a valid due date."
@@ -59,6 +63,7 @@ func (in *taskInput) validate() string {
 
 const taskSelect = `SELECT to_jsonb(t)||jsonb_build_object(
  'record_name',coalesce(r.name,''),'record_kind',coalesce(r.kind,''),
+ 'project_name',coalesce((SELECT name FROM projects WHERE id=t.project_id),''),
  'assignees',coalesce((SELECT jsonb_agg(jsonb_build_object('id',a.id,'name',coalesce(nullif(a.full_name,''),a.email),'disabled',a.disabled) ORDER BY a.email)
  FROM task_assignees ta JOIN admins a ON a.id=ta.user_id WHERE ta.task_id=t.id),'[]'::jsonb)) FROM tasks t LEFT JOIN crm_records r ON r.id=t.record_id`
 
@@ -103,7 +108,8 @@ func (a *app) taskAssignees(w http.ResponseWriter, r *http.Request) {
 func (a *app) taskList(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	record, status, priority, assignee, search := q.Get("record_id"), q.Get("status"), q.Get("priority"), q.Get("assignee"), strings.TrimSpace(q.Get("q"))
-	if (record != "" && !uuid.MatchString(record)) || (status != "" && !taskStatuses[status]) || (priority != "" && !taskPriorities[priority]) || (assignee != "" && assignee != "unassigned" && !uuid.MatchString(assignee)) || len(search) > 200 {
+	project := q.Get("project_id")
+	if (record != "" && !uuid.MatchString(record)) || (project != "" && !uuid.MatchString(project)) || (status != "" && !taskStatuses[status]) || (priority != "" && !taskPriorities[priority]) || (assignee != "" && assignee != "unassigned" && !uuid.MatchString(assignee)) || len(search) > 200 {
 		fail(w, 400, "Invalid task filters")
 		return
 	}
@@ -118,14 +124,15 @@ func (a *app) taskList(w http.ResponseWriter, r *http.Request) {
 	where := ` WHERE ($1='' OR t.record_id IN (` + relatedRecordIDs + `)) AND ($2='' OR t.status=$2) AND ($3='' OR t.priority=$3)
  AND ($4='' OR ($4='unassigned' AND NOT EXISTS(SELECT 1 FROM task_assignees WHERE task_id=t.id)) OR EXISTS(SELECT 1 FROM task_assignees WHERE task_id=t.id AND user_id::text=$4))
  AND (t.title ILIKE $5 OR t.description ILIKE $5 OR r.name ILIKE $5)
- AND (NOT $6 OR (t.due_date<CURRENT_DATE AND t.status NOT IN ('done','cancelled')))`
-	args := []any{record, status, priority, assignee, "%" + search + "%", q.Get("overdue") == "true"}
+ AND (NOT $6 OR (t.due_date<CURRENT_DATE AND t.status NOT IN ('done','cancelled')))
+ AND ($7='' OR t.project_id::text=$7)`
+	args := []any{record, status, priority, assignee, "%" + search + "%", q.Get("overdue") == "true", project}
 	var total int
 	if err := a.db.QueryRow(r.Context(), "SELECT count(*) FROM tasks t LEFT JOIN crm_records r ON r.id=t.record_id"+where, args...).Scan(&total); err != nil {
 		crmError(w, err)
 		return
 	}
-	rows, err := a.db.Query(r.Context(), taskSelect+where+" ORDER BY t.created_at DESC,t.id LIMIT 50 OFFSET $7", append(args, (page-1)*50)...)
+	rows, err := a.db.Query(r.Context(), taskSelect+where+" ORDER BY t.created_at DESC,t.id LIMIT 50 OFFSET $8", append(args, (page-1)*50)...)
 	if err != nil {
 		crmError(w, err)
 		return
@@ -219,9 +226,9 @@ func (a *app) taskSave(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if id == "" {
-		err = tx.QueryRow(r.Context(), `INSERT INTO tasks(title,description,record_id,status,priority,due_date,created_by,updated_by) VALUES($1,$2,NULLIF($3,'')::uuid,$4,$5,NULLIF($6,'')::date,$7,$7) RETURNING id::text`, in.Title, in.Description, in.RecordID, in.Status, in.Priority, in.DueDate, actor(r)).Scan(&id)
+		err = tx.QueryRow(r.Context(), `INSERT INTO tasks(title,description,record_id,project_id,status,priority,due_date,created_by,updated_by) VALUES($1,$2,NULLIF($3,'')::uuid,NULLIF($4,'')::uuid,$5,$6,NULLIF($7,'')::date,$8,$8) RETURNING id::text`, in.Title, in.Description, in.RecordID, in.ProjectID, in.Status, in.Priority, in.DueDate, actor(r)).Scan(&id)
 	} else {
-		_, err = tx.Exec(r.Context(), `UPDATE tasks SET title=$2,description=$3,record_id=NULLIF($4,'')::uuid,status=$5,priority=$6,due_date=NULLIF($7,'')::date,version=version+1,updated_by=$8,updated_at=now() WHERE id=$1`, id, in.Title, in.Description, in.RecordID, in.Status, in.Priority, in.DueDate, actor(r))
+		_, err = tx.Exec(r.Context(), `UPDATE tasks SET title=$2,description=$3,record_id=NULLIF($4,'')::uuid,project_id=NULLIF($5,'')::uuid,status=$6,priority=$7,due_date=NULLIF($8,'')::date,version=version+1,updated_by=$9,updated_at=now() WHERE id=$1`, id, in.Title, in.Description, in.RecordID, in.ProjectID, in.Status, in.Priority, in.DueDate, actor(r))
 	}
 	if err != nil {
 		crmError(w, err)

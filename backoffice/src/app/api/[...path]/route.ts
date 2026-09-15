@@ -7,7 +7,7 @@ async function proxy(
   const { path } = await context.params;
   const route = path.join("/");
   if (
-    !/^(auth\/(login|logout|session|set-password)|dashboard|payments|finance(?:\/[a-fA-F0-9-]+\/delete)?|budgets(?:\/[a-fA-F0-9-]+)?|task-assignees|tasks(?:\/[a-fA-F0-9-]+)?|users(?:\/[a-fA-F0-9-]+(?:\/invite)?)?|analytics|visitors\/[a-fA-F0-9-]+|crm\/records(?:\/[a-fA-F0-9-]+(?:\/(?:convert|activities|related))?)?|quotations(?:\/[a-fA-F0-9-]+(?:\/convert)?)?|invoices(?:\/[a-fA-F0-9-]+(?:\/payments)?)?)$/.test(
+    !/^(auth\/(login|logout|session|set-password)|dashboard|payments|finance(?:\/[a-fA-F0-9-]+\/delete)?|budgets(?:\/[a-fA-F0-9-]+)?|projects(?:\/[a-fA-F0-9-]+)?|task-assignees|tasks(?:\/[a-fA-F0-9-]+)?|users(?:\/[a-fA-F0-9-]+(?:\/invite)?)?|analytics|visitors\/[a-fA-F0-9-]+|crm\/records(?:\/[a-fA-F0-9-]+(?:\/(?:convert|activities|related))?)?|quotations(?:\/[a-fA-F0-9-]+(?:\/convert)?)?|invoices(?:\/[a-fA-F0-9-]+(?:\/payments)?)?)$/.test(
       route,
     )
   )
