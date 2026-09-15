@@ -1,5 +1,9 @@
 # GACKS backoffice
 
+Team tasks are available under **Work → Tasks**, with list/kanban views and user
+assignment. Leads and clients open as full profiles with task and related-document
+tabs. See [TASKS.md](TASKS.md).
+
 The CRM is available under **CRM → Leads / Clients**. See [CRM.md](CRM.md) for the WhatsApp enquiry → call/proposal → client/failed workflow.
 
 Quotations and invoices are available under **Billing → Quotations / Invoices**. See [BILLING.md](BILLING.md) for the editor, live PDF preview and quotation → invoice conversion.
@@ -30,6 +34,51 @@ The supplied AstroVista theme was installed with `yarn dlx shadcn@latest add htt
 The navigation uses the official shadcn sidebar (Radix), installed with `shadcn@latest add sidebar`. It supports desktop icon collapse and a mobile drawer. All website reports are grouped under Analytics at `/dashboard/analytics`; `/dashboard` redirects there. Generated CSS-variable utility syntax was adapted for Tailwind 4.
 
 All backoffice UI uses shadcn components: buttons, inputs, labels, selects, cards, tables, charts (Recharts through the shadcn chart container and tooltip), progress, badges, avatars, breadcrumbs, dialogs, alerts, scroll areas, skeletons, and empty states. Layout uses Tailwind utilities; the former custom workspace stylesheet has been removed. Keep this convention for future work (see `backoffice/AGENTS.md`).
+
+## Users and email invitations
+
+Open **Administration → Users** (`/dashboard/users`). Existing accounts remain
+administrators after the backend starts with the updated schema.
+
+- Add a full name, email, and role. **Email a setup invitation** sends a single-use
+  password link that expires in 72 hours. **Set a password now** creates an account
+  immediately without sending an email. New passwords must be 12–72 bytes.
+- Administrators manage users; members can use CRM, billing, and analytics.
+- Edit names and roles, disable/re-enable accounts, and send another password
+  invitation. Login emails are fixed. You cannot disable or demote yourself.
+- Disabling an account revokes sessions and outstanding invitations. Changing
+  roles revokes sessions. Completing password setup also revokes prior sessions.
+- Latest login records successful sign-ins from this release onward; older logins
+  cannot be reconstructed and display **Never** until the next sign-in.
+- The table shows pending setup, sent/failed/expired/accepted invitations, and
+  disabled accounts. A failed email does not delete the new account: fix SMTP and
+  choose **Send invite**. Resends are limited to one successful send per minute.
+
+Configure these variables on the **backend** service (not the website):
+
+```env
+BACKOFFICE_ORIGIN=https://backoffice.gacksconsulting.com
+SMTP_HOST=<your SMTP provider hostname>
+SMTP_PORT=587
+SMTP_USERNAME=<your SMTP username>
+SMTP_PASSWORD=<your SMTP password>
+SMTP_FROM=GACKS Consulting <info@gacksconsulting.com>
+COOKIE_SECURE=true
+```
+
+Use a sender verified with your email provider. SMTP requires STARTTLS on port
+587, or implicit TLS on port 465. The variable names match Jove's SMTP settings;
+credentials are not copied automatically. For local use keep
+`BACKOFFICE_ORIGIN=http://localhost:3001` and `COOKIE_SECURE=false`. A localhost
+invitation only opens on the computer running the backoffice.
+
+Restart `go run .` to apply the additive database migration and SMTP settings.
+Restart/redeploy the backoffice to pick up the new pages. In Dokploy redeploy
+both backend and backoffice. Keep `BACKOFFICE_ORIGIN` identical in both services.
+The public website does not need changes for user management.
+
+Integration tests use `USERS_TEST_DATABASE_URL` and create/drop an isolated test
+schema. Run `go test ./...` in `backend`; no real email is sent by the tests.
 
 ## Reports and collection
 

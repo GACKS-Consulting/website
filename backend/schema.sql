@@ -1,5 +1,18 @@
 CREATE TABLE IF NOT EXISTS admins (email text PRIMARY KEY, password_hash text NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (token_hash text PRIMARY KEY, email text NOT NULL REFERENCES admins(email), expires_at timestamptz NOT NULL);
+-- Additive migration: preserve existing logins and grant them administrator access.
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS id uuid NOT NULL DEFAULT gen_random_uuid();
+CREATE UNIQUE INDEX IF NOT EXISTS admins_id ON admins(id);
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS full_name text NOT NULL DEFAULT '';
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS role text NOT NULL DEFAULT 'admin' CHECK (role IN ('admin','member'));
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS disabled boolean NOT NULL DEFAULT false;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS last_login_at timestamptz;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS invite_sent_at timestamptz;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS invite_expires_at timestamptz;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS invite_token_hash text;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS invite_status text NOT NULL DEFAULT 'none';
+CREATE UNIQUE INDEX IF NOT EXISTS admins_invite_token ON admins(invite_token_hash) WHERE invite_token_hash IS NOT NULL;
 CREATE TABLE IF NOT EXISTS events (
  id uuid PRIMARY KEY, visitor_id uuid NOT NULL, session_id uuid NOT NULL,
  kind text NOT NULL CHECK(kind IN ('page_view','engagement','click','section_view')),
@@ -32,6 +45,24 @@ CREATE TABLE IF NOT EXISTS crm_activities (
  created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS crm_activities_record ON crm_activities(record_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS tasks (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ title text NOT NULL, description text NOT NULL DEFAULT '',
+ record_id uuid REFERENCES crm_records(id),
+ status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','in_progress','done','cancelled')),
+ priority text NOT NULL DEFAULT 'normal' CHECK(priority IN ('low','normal','high','urgent')),
+ due_date date, version integer NOT NULL DEFAULT 1,
+ created_by text NOT NULL REFERENCES admins(email), updated_by text NOT NULL REFERENCES admins(email),
+ created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS task_assignees (
+ task_id uuid NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+ user_id uuid NOT NULL REFERENCES admins(id), PRIMARY KEY(task_id,user_id)
+);
+CREATE INDEX IF NOT EXISTS tasks_record ON tasks(record_id);
+CREATE INDEX IF NOT EXISTS tasks_status_due ON tasks(status,due_date);
+CREATE INDEX IF NOT EXISTS task_assignees_user ON task_assignees(user_id,task_id);
 
 CREATE SEQUENCE IF NOT EXISTS quotations_no_seq;
 CREATE SEQUENCE IF NOT EXISTS invoices_no_seq;

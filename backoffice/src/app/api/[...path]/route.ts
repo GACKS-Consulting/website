@@ -7,7 +7,7 @@ async function proxy(
   const { path } = await context.params;
   const route = path.join("/");
   if (
-    !/^(auth\/(login|logout|session)|analytics|visitors\/[a-fA-F0-9-]+|crm\/records(?:\/[a-fA-F0-9-]+(?:\/(?:convert|activities))?)?|quotations(?:\/[a-fA-F0-9-]+(?:\/convert)?)?|invoices(?:\/[a-fA-F0-9-]+)?)$/.test(
+    !/^(auth\/(login|logout|session|set-password)|task-assignees|tasks(?:\/[a-fA-F0-9-]+)?|users(?:\/[a-fA-F0-9-]+(?:\/invite)?)?|analytics|visitors\/[a-fA-F0-9-]+|crm\/records(?:\/[a-fA-F0-9-]+(?:\/(?:convert|activities|related))?)?|quotations(?:\/[a-fA-F0-9-]+(?:\/convert)?)?|invoices(?:\/[a-fA-F0-9-]+)?)$/.test(
       route,
     )
   )
@@ -32,16 +32,8 @@ async function proxy(
         Origin: origin,
       },
     };
-    let upstream: Response;
-    try {
-      upstream = await fetch(`${backendUrl}${path}`, init);
-    } catch (err) {
-      if (!backendUrl.startsWith("https://")) throw err;
-      upstream = await fetch(
-        `http://${backendUrl.slice("https://".length)}${path}`,
-        init,
-      );
-    }
+    // Never replay a mutation or downgrade credentials to HTTP after a failure.
+    const upstream = await fetch(`${backendUrl}${path}`, init);
     const headers = new Headers({
       "Content-Type": "application/json",
       "Cache-Control": "no-store",

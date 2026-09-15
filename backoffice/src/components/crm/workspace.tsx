@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { recordHref } from "@/lib/tasks";
 import {
   ArrowUpRight,
   CalendarClock,
@@ -57,13 +59,6 @@ import {
   EmptyContent,
 } from "@/components/ui/empty";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "@/components/ui/sheet";
-import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -74,7 +69,6 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RecordForm } from "./record-form";
-import { RecordDetail } from "./record-detail";
 import {
   crmAPI,
   displayDate,
@@ -84,7 +78,6 @@ import {
   stageLabel,
   type CRMKind,
   type CRMList,
-  type CRMDetail,
   type CRMRecord,
 } from "@/lib/crm";
 
@@ -100,17 +93,12 @@ export function CRMWorkspace({ kind }: { kind: CRMKind }) {
     [due, setDue] = useState(false),
     [page, setPage] = useState(1),
     [version, setVersion] = useState(0);
-  const [selected, setSelected] = useState(query.get("record") || ""),
-    [detail, setDetail] = useState<CRMDetail | null>(null),
-    [detailError, setDetailError] = useState("");
-  const [create, setCreate] = useState(false),
-    [edit, setEdit] = useState(false);
+  const [create, setCreate] = useState(false);
   const [stageBusy, setStageBusy] = useState("");
   const [lostTarget, setLostTarget] = useState<CRMRecord | null>(null),
     [lostReason, setLostReason] = useState(""),
     [lostBusy, setLostBusy] = useState(false),
     [lostError, setLostError] = useState("");
-  const detailTrigger = useRef<HTMLElement | null>(null);
   function applyStageUpdate(record: CRMRecord, newStage: string, reason: string) {
     const wasOpen = !["won", "lost"].includes(record.stage);
     const isOpen = !["won", "lost"].includes(newStage);
@@ -143,19 +131,7 @@ export function CRMWorkspace({ kind }: { kind: CRMKind }) {
         summary,
       };
     });
-    setDetail((current) =>
-      current && current.record.id === record.id
-        ? {
-            ...current,
-            record: {
-              ...current.record,
-              stage: newStage,
-              lost_reason: reason,
-              version: current.record.version + 1,
-            },
-          }
-        : current,
-    );
+
   }
   async function updateStage(
     record: CRMRecord,
@@ -223,8 +199,9 @@ export function CRMWorkspace({ kind }: { kind: CRMKind }) {
     }
   }
   useEffect(() => {
-    setSelected(query.get("record") || "");
-  }, [query]);
+    const record = query.get("record");
+    if (record) router.replace(recordHref(kind, record));
+  }, [query, kind, router]);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -251,41 +228,9 @@ export function CRMWorkspace({ kind }: { kind: CRMKind }) {
       controller.abort();
     };
   }, [kind, search, stage, due, page, version]);
-  useEffect(() => {
-    if (!selected) {
-      setDetail(null);
-      return;
-    }
-    const controller = new AbortController();
-    setDetail((current) => (current?.record.id === selected ? current : null));
-    setDetailError("");
-    crmAPI<CRMDetail>(`/${selected}`, undefined, controller.signal)
-      .then(setDetail)
-      .catch((error) => {
-        if (!controller.signal.aborted) setDetailError(error.message);
-      });
-    return () => controller.abort();
-  }, [selected, version]);
-  function open(id: string) {
-    detailTrigger.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    setSelected(id);
-  }
-  function close() {
-    setSelected("");
-    if (query.has("record"))
-      router.replace(
-        `/dashboard/crm/${kind === "lead" ? "leads" : "clients"}`,
-        { scroll: false },
-      );
-  }
   function saved(id: string) {
     setCreate(false);
-    setEdit(false);
-    setVersion((value) => value + 1);
-    setSelected(id);
+    router.push(recordHref(kind, id));
   }
   const summary = data?.summary;
   const metrics =
@@ -487,10 +432,9 @@ export function CRMWorkspace({ kind }: { kind: CRMKind }) {
                               <Button
                                 variant="link"
                                 className="h-auto justify-start px-0 text-left"
-                                onClick={() => open(record.id)}
+                                asChild
                               >
-                                {record.name}
-                                <ArrowUpRight />
+                                <Link href={recordHref(kind, record.id)}>{record.name}<ArrowUpRight /></Link>
                               </Button>
                               {record.company && (
                                 <p className="text-xs text-muted-foreground">
@@ -653,85 +597,13 @@ export function CRMWorkspace({ kind }: { kind: CRMKind }) {
           </Card>
         </main>
       </div>
-      <Sheet
-        open={Boolean(selected)}
-        onOpenChange={(value) => {
-          if (!value) close();
-        }}
-      >
-        <SheetContent
-          className="w-full overflow-y-auto sm:max-w-2xl"
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            detailTrigger.current?.focus();
-          }}
-        >
-          <SheetHeader className="mb-6">
-            <SheetTitle>{detail?.record.name || "Contact details"}</SheetTitle>
-            <SheetDescription>
-              {detail?.record.company ||
-                "Contact details, follow-ups and activity history"}
-            </SheetDescription>
-          </SheetHeader>
-          {detailError ? (
-            <Alert variant="destructive">
-              <AlertDescription>
-                {detailError}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="ml-3"
-                  onClick={() => setVersion((value) => value + 1)}
-                >
-                  Reload
-                </Button>
-              </AlertDescription>
-            </Alert>
-          ) : detail ? (
-            <RecordDetail
-              key={detail.record.id}
-              detail={detail}
-              onEdit={() => setEdit(true)}
-              onChanged={() => setVersion((value) => value + 1)}
-              onConverted={(id) => {
-                router.push(`/dashboard/crm/clients?record=${id}`);
-              }}
-            />
-          ) : (
-            <Skeleton className="h-72 w-full" />
-          )}
-        </SheetContent>
-      </Sheet>
-      <Dialog
-        open={create || edit}
-        onOpenChange={(value) => {
-          if (!value) {
-            setCreate(false);
-            setEdit(false);
-          }
-        }}
-      >
+      <Dialog open={create} onOpenChange={setCreate}>
         <DialogContent className="max-h-[90svh] max-w-[calc(100%_-_2rem)] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>
-              {edit ? "Edit" : "Add"} {edit ? detail?.record.kind : kind}
-            </DialogTitle>
-            <DialogDescription>
-              Contact details, opportunity and next steps.
-            </DialogDescription>
+            <DialogTitle>Add {kind}</DialogTitle>
+            <DialogDescription>Contact details, opportunity and next steps.</DialogDescription>
           </DialogHeader>
-          {(create || (edit && detail)) && (
-            <RecordForm
-              key={edit ? `edit-${detail?.record.id}` : `new-${kind}`}
-              kind={edit && detail ? detail.record.kind : kind}
-              record={edit ? detail?.record : undefined}
-              onSaved={saved}
-              onCancel={() => {
-                setCreate(false);
-                setEdit(false);
-              }}
-            />
-          )}
+          {create && <RecordForm kind={kind} onSaved={saved} onCancel={() => setCreate(false)} />}
         </DialogContent>
       </Dialog>
       <Dialog

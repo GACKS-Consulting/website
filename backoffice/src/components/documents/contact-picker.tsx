@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Search, UserRound } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { searchContacts, type ContactOption } from "@/lib/documents";
 
 export type BillToContact = {
@@ -26,16 +27,23 @@ export function ContactPicker({
   const [open, setOpen] = useState(false);
   const [results, setResults] = useState<ContactOption[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
     setLoading(true);
+    setError("");
     const timer = setTimeout(() => {
       searchContacts(query, controller.signal)
-        .then(setResults)
-        .catch(() => {})
+        .then((contacts) => { if (!controller.signal.aborted) setResults(contacts); })
+        .catch((error) => {
+          if (!controller.signal.aborted) {
+            setResults([]);
+            setError(error instanceof Error ? error.message : "Could not load contacts. Try searching again.");
+          }
+        })
         .finally(() => {
           if (!controller.signal.aborted) setLoading(false);
         });
@@ -59,14 +67,15 @@ export function ContactPicker({
   return (
     <div ref={containerRef} className="relative">
       {value && !open ? (
-        <button
+        <Button
           type="button"
+          variant="outline"
           disabled={disabled}
           onClick={() => {
             setQuery("");
             setOpen(true);
           }}
-          className="flex w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left text-sm shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-auto w-full justify-between gap-2 px-3 py-2 text-left"
         >
           <span className="min-w-0">
             <span className="block truncate font-medium">{value.name}</span>
@@ -79,11 +88,12 @@ export function ContactPicker({
           <Badge variant="outline" className="shrink-0">
             Change
           </Badge>
-        </button>
+        </Button>
       ) : (
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
           <Input
+            aria-label="Search leads and clients"
             className="pl-9"
             placeholder="Search leads and clients…"
             value={query}
@@ -100,16 +110,19 @@ export function ContactPicker({
               <p className="px-2 py-3 text-center text-xs text-muted-foreground">
                 Searching…
               </p>
+            ) : error ? (
+              <p role="alert" className="px-2 py-3 text-sm text-destructive">{error}</p>
             ) : results.length ? (
               results.map((contact) => (
-                <button
+                <Button
                   key={contact.id}
                   type="button"
+                  variant="ghost"
                   onClick={() => {
                     onChange(contact);
                     setOpen(false);
                   }}
-                  className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                  className="h-auto w-full justify-start gap-2 rounded-sm px-2 py-1.5 text-left"
                 >
                   <UserRound className="size-3.5 shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1">
@@ -123,7 +136,7 @@ export function ContactPicker({
                   {value?.id === contact.id && (
                     <Check className="size-3.5 shrink-0 text-primary" />
                   )}
-                </button>
+                </Button>
               ))
             ) : (
               <p className="px-2 py-3 text-center text-xs text-muted-foreground">

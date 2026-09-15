@@ -36,7 +36,7 @@ func main() {
 		log.Fatal(err)
 	}
 	defer tx.Rollback(ctx)
-	_, err = tx.Exec(ctx, `INSERT INTO admins(email,password_hash) VALUES($1,$2) ON CONFLICT(email) DO UPDATE SET password_hash=excluded.password_hash`, login, string(hash))
+	_, err = tx.Exec(ctx, `INSERT INTO admins(email,password_hash) VALUES($1,$2) ON CONFLICT(email) DO UPDATE SET password_hash=excluded.password_hash, invite_token_hash=NULL, invite_expires_at=NULL`, login, string(hash))
 	if err != nil {
 		log.Fatal(err)
 	}

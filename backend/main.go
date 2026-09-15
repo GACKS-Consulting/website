@@ -37,6 +37,7 @@ type app struct {
 	mu          sync.Mutex
 	attempts    int
 	reset       time.Time
+	sendInvite  func(context.Context, string, string, string) error
 }
 type event struct {
 	ID      string  `json:"id"`
@@ -80,7 +81,7 @@ func (a *app) auth(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		var email string
-		err = a.db.QueryRow(r.Context(), "SELECT email FROM sessions WHERE token_hash=$1 AND expires_at>now()", digest(c.Value)).Scan(&email)
+		err = a.db.QueryRow(r.Context(), "SELECT s.email FROM sessions s JOIN admins a ON a.email=s.email WHERE token_hash=$1 AND expires_at>now() AND NOT a.disabled", digest(c.Value)).Scan(&email)
 		if err != nil {
 			fail(w, 401, "Session expired")
 			return
@@ -110,7 +111,7 @@ func (a *app) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var hash string
-	err := a.db.QueryRow(r.Context(), "SELECT password_hash FROM admins WHERE email=$1", strings.ToLower(strings.TrimSpace(in.Email))).Scan(&hash)
+	err := a.db.QueryRow(r.Context(), "SELECT password_hash FROM admins WHERE email=$1 AND NOT disabled", strings.ToLower(strings.TrimSpace(in.Email))).Scan(&hash)
 	if err != nil {
 		hash = "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
 	}
@@ -125,9 +126,16 @@ func (a *app) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	token := hex.EncodeToString(raw)
-	_, err = a.db.Exec(r.Context(), "INSERT INTO sessions(token_hash,email,expires_at) VALUES($1,$2,now()+interval '12 hours')", digest(token), strings.ToLower(strings.TrimSpace(in.Email)))
+	// The password predicate prevents a concurrent reset or disable from issuing a session.
+	result, err := a.db.Exec(r.Context(), `WITH logged_in AS (
+	 UPDATE admins SET last_login_at=now() WHERE email=$2 AND password_hash=$3 AND NOT disabled RETURNING email
+	) INSERT INTO sessions(token_hash,email,expires_at) SELECT $1,email,now()+interval '12 hours' FROM logged_in`, digest(token), strings.ToLower(strings.TrimSpace(in.Email)), hash)
 	if err != nil {
 		fail(w, 500, "Could not create session")
+		return
+	}
+	if result.RowsAffected() != 1 {
+		fail(w, 401, "Account changed. Please sign in again.")
 		return
 	}
 	http.SetCookie(w, &http.Cookie{Name: "gacks_session", Value: token, Path: "/", HttpOnly: true, Secure: a.secure, SameSite: http.SameSiteStrictMode, MaxAge: 43200})
@@ -263,6 +271,8 @@ func (a *app) journey(w http.ResponseWriter, r *http.Request) {
 func (a *app) routes() http.Handler {
 	mux := http.NewServeMux()
 	a.crmRoutes(mux)
+	a.userRoutes(mux)
+	a.taskRoutes(mux)
 	a.quotationsRoutes(mux)
 	a.invoicesRoutes(mux)
 	mux.HandleFunc("POST /auth/login", a.login)

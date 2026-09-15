@@ -91,7 +91,7 @@ export function RecordDetail({
         )}
         {record.client_id && (
           <Button size="sm" asChild>
-            <Link href={`/dashboard/crm/clients?record=${record.client_id}`}>
+            <Link href={`/dashboard/crm/clients/${record.client_id}`}>
               View client
               <ArrowUpRight />
             </Link>
@@ -99,7 +99,7 @@ export function RecordDetail({
         )}
         {record.origin_lead_id && (
           <Button size="sm" variant="outline" asChild>
-            <Link href={`/dashboard/crm/leads?record=${record.origin_lead_id}`}>
+            <Link href={`/dashboard/crm/leads/${record.origin_lead_id}`}>
               Original lead
               <ArrowUpRight />
             </Link>
