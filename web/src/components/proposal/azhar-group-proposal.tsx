@@ -201,7 +201,7 @@ export function AzharGroupProposal({ proposal }: { proposal: Proposal }) {
               The right tools<br /><span className="italic">for each business.</span>
             </h2>
             <p className="text-lg leading-8 text-[#555]">
-              Each company will receive a licence to the appropriate variant of our base software. The proposed modules below will be confirmed against each company's workflows, with configuration, integrations and any additional development defined during discovery.
+              Each company will receive a licence to the appropriate variant of our base software. The proposed modules below will be confirmed against each company&apos;s workflows, with configuration, integrations and any additional development defined during discovery.
             </p>
           </div>
           <div className="proposal-scope-grid mt-12 grid gap-5 lg:grid-cols-2">
@@ -268,7 +268,7 @@ export function AzharGroupProposal({ proposal }: { proposal: Proposal }) {
             <div className="border-t-4 border-[#1b46f4] bg-[#f4f4f1] p-7 sm:p-9">
               <h3 className="text-2xl font-bold">Software licences per company</h3>
               <p className="mt-5 text-base leading-7 text-[#555]">
-                Each company will be licensed to use a sector-appropriate variant of GACKS base software. We will select and configure the relevant product and modules for that company's operations.
+                Each company will be licensed to use a sector-appropriate variant of GACKS base software. We will select and configure the relevant product and modules for that company&apos;s operations.
               </p>
               <p className="mt-4 text-base leading-7 text-[#555]">
                 Licence coverage, users, branches, configuration and support will be confirmed for each company. Any requirements outside the agreed base product will be scoped separately before implementation.
