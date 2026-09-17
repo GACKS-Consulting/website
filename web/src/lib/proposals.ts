@@ -19,7 +19,33 @@ export const umarProposalUuid =
 
 export const vivekProposalUuid = "d63a249e-851c-4f07-b392-6e4c81a907bd";
 
+export const azharProposalUuid = "a9f6d2c8-73b1-4e50-9c24-8d17f0b63a95";
+
 const proposals: Record<string, Proposal> = {
+  [azharProposalUuid]: {
+    uuid: azharProposalUuid,
+    client: "Mr Azhar Hingun",
+    project: "Company software & group accounting platform",
+    preparedOn: "17 September 2026",
+    contactName: "Mr Azhar Hingun",
+    overview:
+      "Software adapted to each company's daily operations, connected to a custom central platform for an overall view of accounting and business performance across your group.",
+    investment: "Custom development fee for the central platform",
+    recurringFee: "Software licences per company",
+    delivery: "Phased rollout, to be agreed after discovery",
+    lineItems: [
+      {
+        name: "Company software licences",
+        detail: "Licensed variants of GACKS base software, selected and configured for each company's sector and agreed workflows.",
+        price: "To be scoped per company",
+      },
+      {
+        name: "Custom group platform",
+        detail: "Bespoke development of the central accounting and analytics platform, including the agreed connections to company systems.",
+        price: "Separate custom development fee",
+      },
+    ],
+  },
   [vivekProposalUuid]: {
     uuid: vivekProposalUuid,
     client: "Vivek Gokhool",

@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 
-export function ProposalActions() {
+export function ProposalActions({
+  label = "Approve & get started",
+}: {
+  label?: string;
+}) {
   return (
     <div className="proposal-actions flex flex-col gap-3 sm:flex-row">
       <Link
@@ -11,7 +15,7 @@ export function ProposalActions() {
         rel="noopener noreferrer"
         className="inline-flex min-h-14 items-center justify-center rounded-full bg-[#ffe733] px-7 font-geist text-base font-bold text-[#111] transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe733] focus-visible:ring-offset-4 focus-visible:ring-offset-[#111]"
       >
-        Approve &amp; get started
+        {label}
         <span aria-hidden className="ml-3 text-xl">
           ↗
         </span>

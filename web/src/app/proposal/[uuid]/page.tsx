@@ -1,11 +1,12 @@
 import { VivekEcommerceProposal } from "@/components/proposal/vivek-ecommerce-proposal";
+import { AzharGroupProposal } from "@/components/proposal/azhar-group-proposal";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProposalActions } from "@/components/proposal/proposal-actions";
 import { ProposalReveal } from "@/components/proposal/proposal-reveal";
 import { UmarCatalogueProposal } from "@/components/proposal/umar-catalogue-proposal";
 import { ClothingShopProposal } from "@/components/proposal/clothing-shop-proposal";
-import { getProposal, getProposalUuids, umarProposalUuid, vivekProposalUuid } from "@/lib/proposals";
+import { azharProposalUuid, getProposal, getProposalUuids, umarProposalUuid, vivekProposalUuid } from "@/lib/proposals";
 
 type PageProps = {
   params: Promise<{ uuid: string }>;
@@ -114,6 +115,10 @@ export default async function ProposalPage({ params }: PageProps) {
   const proposal = getProposal(uuid);
 
   if (!proposal) notFound();
+
+  if (proposal.uuid === azharProposalUuid) {
+    return <AzharGroupProposal proposal={proposal} />;
+  }
 
   if (proposal.uuid === vivekProposalUuid) {
     return <VivekEcommerceProposal proposal={proposal} />;
