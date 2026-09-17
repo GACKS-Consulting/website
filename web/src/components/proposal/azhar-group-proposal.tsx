@@ -76,6 +76,27 @@ const groupCapabilities = [
   },
 ];
 
+const technicalStack = [
+  {
+    technology: "React",
+    layer: "Frontend",
+    detail:
+      "A responsive, browser-based interface for company operations and group dashboards. Reusable React components keep forms, reports and navigation consistent while allowing each sector to have its own workflows.",
+  },
+  {
+    technology: "Go (Golang)",
+    layer: "Backend",
+    detail:
+      "Go services handle business rules, data validation, authentication and reporting. The frontend and company integrations communicate with the backend through authenticated REST APIs, exchanging structured JSON over HTTPS.",
+  },
+  {
+    technology: "PostgreSQL",
+    layer: "SQL database",
+    detail:
+      "A relational database stores company records, transactions and reporting data. SQL queries support reporting, while database transactions and constraints help maintain consistency between related records.",
+  },
+];
+
 const phases = [
   {
     title: "Understand the group",
@@ -256,6 +277,43 @@ export function AzharGroupProposal({ proposal }: { proposal: Proposal }) {
       <section className="bg-white px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
         <div className="mx-auto grid max-w-[1280px] gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
           <div>
+            <SectionLabel>Technical architecture</SectionLabel>
+            <h2 className="mt-5 font-serif text-5xl leading-[1.04] tracking-[-0.03em] sm:text-6xl">
+              React. Go.<br /><span className="italic text-[#1b46f4]">PostgreSQL.</span>
+            </h2>
+            <p className="mt-7 text-lg leading-8 text-[#555]">
+              The proposed architecture separates the user interface, business logic and database. This gives the company software and custom group platform a clear technical foundation that can be maintained and extended over time.
+            </p>
+          </div>
+          <div className="space-y-7">
+            {technicalStack.map((item) => (
+              <div key={item.technology} className="border-t border-black/20 pt-6">
+                <p className="text-sm font-bold tracking-[0.12em] text-[#1b46f4] uppercase">{item.layer}</p>
+                <h3 className="mt-3 text-2xl font-bold">{item.technology}</h3>
+                <p className="mt-4 text-base leading-7 text-[#555]">{item.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="mx-auto mt-12 grid max-w-[1280px] gap-7 border-t border-black/15 pt-8 md:grid-cols-2 md:gap-12">
+          <div>
+            <h3 className="text-xl font-bold">API integration &amp; data synchronisation</h3>
+            <p className="mt-4 text-base leading-7 text-[#555]">
+              Company systems will send the agreed accounting and operational data to the central platform through authenticated API integrations. A shared reporting model will map company records into consistent group reports, with source references and validation to identify missing or duplicate entries. Synchronisation frequency will be agreed during discovery.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-xl font-bold">Company separation &amp; access control</h3>
+            <p className="mt-4 text-base leading-7 text-[#555]">
+              Company records will remain logically separated. Role-based access control (RBAC) will be enforced by the backend so that company users see only their authorised data, while approved management users can access the group view. Audit logs will record key changes to financial records and permissions.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
+        <div className="mx-auto grid max-w-[1280px] gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+          <div>
             <SectionLabel>Commercial approach</SectionLabel>
             <h2 className="mt-5 font-serif text-5xl leading-[1.04] tracking-[-0.03em] sm:text-6xl">
               Company licences.<br /><span className="italic text-[#1b46f4]">Custom development.</span>
@@ -288,6 +346,44 @@ export function AzharGroupProposal({ proposal }: { proposal: Proposal }) {
       </section>
 
       <section className="px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
+        <div className="mx-auto max-w-[1280px]">
+          <SectionLabel>Long-term operation &amp; continuity</SectionLabel>
+          <h2 className="mt-5 max-w-4xl font-serif text-5xl leading-[1.04] tracking-[-0.03em] sm:text-6xl">
+            Software that can evolve.<br /><span className="italic text-[#1b46f4]">Data that stays yours.</span>
+          </h2>
+          <div className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-2">
+            <div className="border-t border-black/20 pt-6">
+              <h3 className="text-xl font-bold">Maintenance &amp; future growth</h3>
+              <p className="mt-4 text-base leading-7 text-[#555]">
+                The ongoing service will cover the agreed hosting, monitoring, security updates, backups and maintenance. New companies and modules can be added as the group grows, with changes reviewed and tested before release. Support arrangements, backup retention and recovery procedures will be documented in the service agreement; new features will be scoped separately.
+              </p>
+            </div>
+            <div className="border-t border-black/20 pt-6">
+              <h3 className="text-xl font-bold">Your data, always exportable</h3>
+              <p className="mt-4 text-base leading-7 text-[#555]">
+                Your business data remains yours, and you will always retain the right to export it. Authorised administrators will be able to download company records and reports in portable formats such as CSV and JSON. GACKS will also assist with complete exports of your business data, including relevant uploaded files and a description of the data structure for migration to another system.
+              </p>
+            </div>
+            <div className="border-t border-black/20 pt-6">
+              <h3 className="text-xl font-bold">Independent copies for continuity</h3>
+              <p className="mt-4 text-base leading-7 text-[#555]">
+                The continuity plan will include scheduled exports to a secure storage location controlled by your group. These copies will be kept separately from the live service so that access to your retained data does not depend solely on GACKS remaining operational. Backup restoration and export completeness will be checked as part of the agreed maintenance process.
+              </p>
+            </div>
+            <div className="border-t border-black/20 pt-6">
+              <h3 className="text-xl font-bold">If the service ends</h3>
+              <p className="mt-4 text-base leading-7 text-[#555]">
+                If you move to another provider, or GACKS ceases trading or can no longer provide the service, the agreed exit process will provide for a complete data export and handover of the available data documentation. Your independently retained exports provide a fallback if a sudden interruption prevents a live handover. Export formats, retention and handover arrangements will be agreed from the outset.
+              </p>
+            </div>
+          </div>
+          <p className="mt-10 border-l-4 border-[#1b46f4] pl-6 text-base leading-7 text-[#555]">
+            Data ownership and export rights are separate from software licensing. The company applications remain licensed GACKS products; source-code ownership and any handover rights for the custom platform will be specified separately in its development agreement.
+          </p>
+        </div>
+      </section>
+
+      <section className="bg-white px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
         <div className="mx-auto max-w-[1280px]">
           <SectionLabel>Proposed rollout</SectionLabel>
           <h2 className="mt-5 max-w-3xl font-serif text-5xl leading-[1.04] tracking-[-0.03em] sm:text-6xl">
