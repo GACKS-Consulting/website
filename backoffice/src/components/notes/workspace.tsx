@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { noteAPI, noteTypes, type Note } from "@/lib/notes";
+import { noteAPI, notePreview, noteTypes, type Note } from "@/lib/notes";
 import { recordHref } from "@/lib/tasks";
 import { NoteDialog } from "./note-dialog";
 
@@ -147,7 +147,7 @@ export function NotesWorkspace({ record, initialNoteId = "" }: {
             <TableCell className="min-w-60 max-w-md">
               <Button variant="link" className="h-auto max-w-full justify-start whitespace-normal break-words p-0 text-left font-semibold"
                 disabled={!!opening} onClick={() => void open(note)}>{opening === note.id ? "Opening…" : note.title}</Button>
-              <p className="mt-1 line-clamp-1 break-all text-sm text-muted-foreground">{note.body}</p>
+              <p className="mt-1 line-clamp-1 break-all text-sm text-muted-foreground">{notePreview(note.body)}</p>
             </TableCell>
             <TableCell><div className="flex items-center gap-2">
               <Badge variant="secondary">{noteTypes.find(t => t.value === note.note_type)?.label}</Badge>
@@ -172,7 +172,7 @@ export function NotesWorkspace({ record, initialNoteId = "" }: {
               disabled={!!opening} onClick={() => void open(note)}>{opening === note.id ? "Opening…" : note.title}</Button>
           </CardHeader>
           <CardContent className="flex-1 space-y-4">
-            <p className="line-clamp-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{note.body}</p>
+            <p className="line-clamp-4 break-words text-sm leading-relaxed text-muted-foreground">{notePreview(note.body)}</p>
             {note.record_id ? <Link href={recordHref(note.record_kind, note.record_id)} className="inline-flex text-sm text-primary hover:underline">
               {note.record_name}
             </Link> : <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Building2 className="size-3.5" />Internal company note</span>}

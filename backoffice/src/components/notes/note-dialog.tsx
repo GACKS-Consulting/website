@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Archive, Loader2, Pencil, RotateCcw } from "lucide-react";
+import { Archive, CalendarDays, Loader2, Pencil, RotateCcw, UserRound } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,10 +10,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { ContactPicker, type BillToContact } from "@/components/documents/contact-picker";
 import { noteAPI, noteInput, noteTypes, type Note, type NoteInput } from "@/lib/notes";
 import { recordHref } from "@/lib/tasks";
+import { RichTextEditor, RichTextReader } from "./rich-text-editor";
 
 type Contact = { id: string; name: string };
 function contactValue(id: string | null | undefined, name = ""): BillToContact | null {
@@ -65,21 +65,24 @@ export function NoteDialog({ initialNote, record, onClose, onSaved }: {
     finally { setBusy(false); submitting.current = false; }
   }
   return <Dialog open onOpenChange={value => { if (!value && !busy) onClose(); }}>
-    <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
-      <DialogHeader>
-        <DialogTitle>{editing ? note ? "Edit note" : "New note" : note?.title}</DialogTitle>
-        <DialogDescription>Shared with your backoffice team.</DialogDescription>
+    <DialogContent className="max-h-[94svh] overflow-y-auto p-0 sm:max-w-5xl">
+      <DialogHeader className={editing ? "border-b px-6 py-5 sm:px-8" : "mx-auto w-full max-w-3xl px-6 pb-4 pt-10 sm:px-8 sm:pt-14"}>
+        <DialogTitle className={editing ? "text-xl" : "pr-8 text-3xl font-bold leading-tight tracking-tight sm:text-4xl"}>
+          {editing ? note ? "Edit note" : "New note" : note?.title}
+        </DialogTitle>
+        <DialogDescription>{editing ? "Write and format a note shared with your backoffice team." : "Shared with your backoffice team."}</DialogDescription>
       </DialogHeader>
-      {error && <Alert variant="destructive"><AlertDescription>
+      {error && <Alert variant="destructive" className="mx-6 w-auto sm:mx-8"><AlertDescription>
         {error}
-        {note && <Button type="button" variant="outline" size="sm" className="mt-2" disabled={busy} onClick={reload}>
-          Discard edits and reload
-        </Button>}
+        {note && <Button type="button" variant="outline" size="sm" className="mt-2" disabled={busy} onClick={reload}>Discard edits and reload</Button>}
       </AlertDescription></Alert>}
-      {editing ? <form className="space-y-4" onSubmit={async event => {
+      {editing ? <form className="space-y-5 px-6 py-6 sm:px-8" onSubmit={async event => {
         event.preventDefault();
         if (submitting.current) return;
         if (scope === "contact" && !form.record_id) { setError("Choose a lead or client to link this note."); return; }
+        const plainBody = form.body.replace(/<[^>]+>/g, "").replace(/&nbsp;/gi, " ").trim();
+        if (!plainBody) { setError("Write something in the note before saving."); return; }
+        if (form.body.length > 15000) { setError("Keep the formatted note under 15,000 characters."); return; }
         submitting.current = true;
         setBusy(true);
         setError("");
@@ -92,7 +95,8 @@ export function NoteDialog({ initialNote, record, onClose, onSaved }: {
         <div className="space-y-2">
           <Label htmlFor="note-title">Title</Label>
           <Input id="note-title" required maxLength={200} value={form.title} disabled={busy}
-            onChange={e => setForm({ ...form, title: e.target.value })} placeholder="What is this note about?" />
+            className="h-auto border-0 bg-transparent px-0 text-2xl font-semibold shadow-none focus-visible:ring-0 sm:text-3xl"
+            onChange={event => setForm({ ...form, title: event.target.value })} placeholder="What is this note about?" />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
@@ -123,10 +127,8 @@ export function NoteDialog({ initialNote, record, onClose, onSaved }: {
           }} />
         </div>}
         <div className="space-y-2">
-          <Label htmlFor="note-body">Note</Label>
-          <Textarea id="note-body" required maxLength={15000} rows={12} className="min-h-64" value={form.body}
-            disabled={busy} onChange={e => setForm({ ...form, body: e.target.value })}
-            placeholder="Capture the context, discussion, or decision…" />
+          <Label>Note</Label>
+          <RichTextEditor value={form.body} disabled={busy} onChange={body => setForm(current => ({ ...current, body }))} />
           <p className="text-right text-xs text-muted-foreground">{form.body.length.toLocaleString()} / 15,000</p>
         </div>
         <DialogFooter>
@@ -135,18 +137,19 @@ export function NoteDialog({ initialNote, record, onClose, onSaved }: {
           }}>Cancel</Button>
           <Button disabled={busy}>{busy && <Loader2 className="animate-spin" />}{note ? "Save changes" : "Create note"}</Button>
         </DialogFooter>
-      </form> : note && <div className="space-y-5">
-        <div className="flex flex-wrap items-center gap-2">
+      </form> : note && <div className="mx-auto w-full max-w-3xl space-y-7 px-6 pb-10 sm:px-8 sm:pb-14">
+        <div className="flex flex-wrap items-center gap-2 border-b pb-6">
           <Badge variant="secondary">{noteTypes.find(type => type.value === note.note_type)?.label}</Badge>
           {note.archived && <Badge variant="outline">Archived</Badge>}
-          {note.record_id ? <Link href={recordHref(note.record_kind, note.record_id)} className="text-sm text-primary hover:underline">
-            {note.record_name}
-          </Link> : <span className="text-sm text-muted-foreground">Internal company note</span>}
+          {note.record_id ? <Link href={recordHref(note.record_kind, note.record_id)} className="text-sm text-primary hover:underline">{note.record_name}</Link>
+            : <span className="text-sm text-muted-foreground">Internal company note</span>}
         </div>
-        <div className="whitespace-pre-wrap break-words rounded-lg border bg-muted/20 p-4 text-sm leading-relaxed">{note.body}</div>
-        <div className="space-y-1 text-xs text-muted-foreground">
-          <p>Created {new Date(note.created_at).toLocaleString()} by {note.author_name}</p>
-          <p>Updated {new Date(note.updated_at).toLocaleString()} by {note.editor_name}</p>
+        <RichTextReader value={note.body} className="min-h-56" />
+        <div className="grid gap-2 border-t pt-5 text-xs text-muted-foreground sm:grid-cols-2">
+          <p className="flex items-center gap-2"><CalendarDays className="size-3.5" />Created {new Date(note.created_at).toLocaleString()}</p>
+          <p className="flex items-center gap-2 sm:justify-end"><UserRound className="size-3.5" />{note.author_name}</p>
+          <p className="flex items-center gap-2"><CalendarDays className="size-3.5" />Updated {new Date(note.updated_at).toLocaleString()}</p>
+          <p className="flex items-center gap-2 sm:justify-end"><UserRound className="size-3.5" />{note.editor_name}</p>
         </div>
         <DialogFooter className="gap-2 sm:justify-between">
           <Button type="button" variant="outline" disabled={busy} onClick={archive}>

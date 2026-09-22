@@ -27,3 +27,18 @@ export type NoteInput = Pick<Note,"title"|"body"|"note_type"|"version"> & { reco
 export function noteInput(note: Note): NoteInput {
   return { title: note.title, body: note.body, note_type: note.note_type, record_id: note.record_id || "", version: note.version };
 }
+
+export function notePreview(body: string) {
+  return body
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/p>|<\/h[1-3]>|<\/li>/gi, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
