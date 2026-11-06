@@ -9,7 +9,8 @@ import { asteli, reservli } from "@/lib/products";
 import { whatsappUrl } from "@/lib/site";
 import { ThemeToggle } from "./theme-toggle";
 import { StartProjectButton, WhatsAppIcon, useStartProject } from "./start-project";
-import { buttonClass, cx, Tag, Wordmark } from "./ui";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { buttonClass, cx, Marker, Wordmark } from "./ui";
 import { ReservliMark } from "./reservli-mock";
 
 type Panel = "services" | "products" | null;
@@ -73,17 +74,17 @@ export function Header() {
     closeTimer.current = window.setTimeout(() => setPanel(null), 150);
   };
 
-  const solid = scrolled || panel !== null || mobileOpen;
+  // The bar only turns solid once the page has scrolled (or the mobile sheet
+  // is open). Opening a dropdown never changes it: the menu floats instead.
+  const solid = scrolled || mobileOpen;
 
   const navItem =
-    "flex h-9 items-center gap-1 rounded-lg px-3 text-sm text-muted transition-colors duration-150 hover:text-fg dark:text-fg/75";
+    "flex h-8 items-center gap-1 rounded-[8px] px-3 text-sm text-muted transition-[color,background-color] duration-150 hover:bg-surface-2/70 hover:text-fg dark:text-fg/90";
 
   return (
     <header
       className={cx(
-        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-200",
-        // Transparent over the hero, a solid bar with a hairline once scrolled
-        // or while a menu is open. No blur.
+        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300",
         solid ? "border-line bg-canvas" : "border-transparent bg-transparent",
       )}
       onMouseLeave={hoverClose}
@@ -95,23 +96,25 @@ export function Header() {
         Skip to content
       </a>
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-8">
-          <GacksLogo />
-          <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex items-center">
+        <GacksLogo />
+
+        <div className="flex items-center gap-1.5">
+          {/* Desktop nav, grouped on the right like the actions it leads to. */}
+          <nav aria-label="Main" className="relative hidden lg:block">
+            <ul className="flex items-center gap-0.5">
               {(["services", "products"] as const).map((key) => (
                 <li key={key} onMouseEnter={() => hoverOpen(key)}>
                   <button
                     type="button"
                     aria-expanded={panel === key}
-                    aria-controls={`menu-${key}`}
+                    aria-controls="header-menu"
                     onClick={() => setPanel(panel === key ? null : key)}
-                    className={cx(navItem, panel === key && "text-fg dark:text-fg")}
+                    className={cx(navItem, panel === key && "bg-surface-2/70 text-fg dark:text-fg")}
                   >
                     {key === "services" ? "Services" : "Products"}
                     <svg
                       viewBox="0 0 12 12"
-                      className={cx("size-3 transition-transform", panel === key && "rotate-180")}
+                      className={cx("size-3 opacity-60 transition-transform duration-200", panel === key && "rotate-180")}
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="1.5"
@@ -123,7 +126,7 @@ export function Header() {
                 </li>
               ))}
               {simpleLinks.map((link) => {
-                const active = pathname === link.href;
+                const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
                 return (
                   <li key={link.href} onMouseEnter={hoverClose}>
                     <Link
@@ -137,22 +140,107 @@ export function Header() {
                 );
               })}
             </ul>
-          </nav>
-        </div>
 
-        <div className="flex items-center gap-1.5">
-          <ThemeToggle className="max-lg:hidden" />
+            <MotionConfig reducedMotion="user">
+              <AnimatePresence>
+                {panel ? (
+                  <motion.div
+                    id="header-menu"
+                    initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    onMouseEnter={() => window.clearTimeout(closeTimer.current)}
+                    className="absolute top-full left-0 origin-top-left pt-3"
+                  >
+                    <div className="w-[560px] overflow-hidden rounded-[14px] bg-surface shadow-[0_24px_64px_-24px_rgb(0_0_0/0.55)] ring-1 ring-line-strong">
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.div
+                          key={panel}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.12 }}
+                        >
+                          {panel === "services" ? (
+                            <>
+                              <ul className="grid gap-0.5 p-2">
+                                {serviceMenu.map((item, i) => (
+                                  <MenuItem
+                                    key={item.href}
+                                    href={item.href}
+                                    icon={<MenuIcon>{SERVICE_ICONS[i]}</MenuIcon>}
+                                    title={item.label}
+                                    meta={item.tag}
+                                    description={item.description}
+                                  />
+                                ))}
+                              </ul>
+                              <MenuFooter>
+                                <span>Not sure what you need?</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setPanel(null);
+                                    openDialog?.();
+                                  }}
+                                  className="font-medium text-fg transition-colors duration-150 hover:text-brand-text"
+                                >
+                                  Start a project →
+                                </button>
+                              </MenuFooter>
+                            </>
+                          ) : (
+                            <>
+                              <ul className="grid gap-0.5 p-2">
+                                <MenuItem
+                                  href={routes.asteli}
+                                  icon={<Image src="/v2/asteli-icon.png" alt="" width={32} height={32} className="size-8 rounded-[8px]" />}
+                                  title={asteli.name}
+                                  meta={asteli.status}
+                                  description={asteli.oneLiner}
+                                />
+                                <MenuItem
+                                  href={routes.reservli}
+                                  icon={<ReservliMark className="size-8 rounded-[8px] text-[13px]" />}
+                                  title={reservli.name}
+                                  meta={reservli.status}
+                                  description={reservli.oneLiner}
+                                />
+                              </ul>
+                              <MenuFooter>
+                                <span className="flex items-center gap-2">
+                                  <Marker />
+                                  <span className="text-fg">New</span> Asteli early access is open
+                                </span>
+                                <Link href={routes.asteli} className="font-medium text-fg transition-colors duration-150 hover:text-brand-text">
+                                  Learn more →
+                                </Link>
+                              </MenuFooter>
+                            </>
+                          )}
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </MotionConfig>
+          </nav>
+
+          <span aria-hidden className="mx-2 hidden h-4 w-px bg-line-strong lg:block" />
+          <ThemeToggle className="max-lg:hidden dark:text-fg/90" />
           <a
             href={whatsappUrl()}
             target="_blank"
             rel="noopener noreferrer"
             data-analytics-label="whatsapp_click:header"
-            className={buttonClass("ghost", "sm", "h-9 max-lg:hidden")}
+            aria-label="WhatsApp"
+            className="grid size-9 place-items-center rounded-lg text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg max-lg:hidden dark:text-fg/90"
           >
             <WhatsAppIcon className="size-4" />
-            WhatsApp
           </a>
-          <StartProjectButton location="header" size="sm" className="h-9" />
+          <StartProjectButton location="header" size="sm" className="ml-1.5 h-8" />
           <button
             type="button"
             className="grid size-9 place-items-center rounded-lg text-fg hover:bg-surface-2 lg:hidden"
@@ -165,76 +253,6 @@ export function Header() {
               {mobileOpen ? <path d="M3 3l10 10M13 3L3 13" /> : <path d="M2 5h12M2 11h12" />}
             </svg>
           </button>
-        </div>
-      </div>
-
-      {/* Desktop mega menus */}
-      <div
-        className={cx(
-          "absolute inset-x-0 top-full hidden border-b border-line bg-canvas shadow-[0_24px_48px_-24px_rgb(0_0_0/0.5)] transition-[opacity,transform] duration-200 ease-out lg:block",
-          panel ? "pointer-events-auto opacity-100" : "pointer-events-none -translate-y-1 opacity-0",
-        )}
-        onMouseEnter={() => window.clearTimeout(closeTimer.current)}
-      >
-        <div id="menu-services" hidden={panel !== "services"} className="mx-auto max-w-[1200px] px-6 py-6">
-          <div className="grid grid-cols-3 gap-3">
-            {serviceMenu.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-line-strong"
-              >
-                <div className="relative h-36 overflow-hidden border-b border-line">
-                  <Image
-                    src={item.preview.src}
-                    alt={item.preview.alt}
-                    fill
-                    sizes="380px"
-                    className="object-cover object-top"
-                  />
-                </div>
-                <div className="p-4">
-                  <p className="text-xs text-faint">{item.tag}</p>
-                  <p className="mt-1.5 text-[15px] font-medium text-fg">{item.label}</p>
-                  <p className="mt-1 text-sm text-muted">{item.description}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-          <div className="mt-4 flex items-center justify-between border-t border-line pt-4 text-sm text-muted">
-            <span>Not sure what you need?</span>
-            <button
-              type="button"
-              onClick={() => {
-                setPanel(null);
-                openDialog?.();
-              }}
-              className="font-medium text-fg hover:text-brand-text"
-            >
-              Start a project →
-            </button>
-          </div>
-        </div>
-
-        <div id="menu-products" hidden={panel !== "products"} className="mx-auto max-w-[1200px] px-6 py-6">
-          <div className="grid grid-cols-2 gap-3">
-            <ProductMenuItem
-              href={routes.asteli}
-              mark={<Image src="/v2/asteli-icon.png" alt="" width={36} height={36} className="rounded-lg" />}
-              name={asteli.name}
-              status={asteli.status}
-              oneLiner={asteli.oneLiner}
-              audience={asteli.audience}
-            />
-            <ProductMenuItem
-              href={routes.reservli}
-              mark={<ReservliMark className="size-9" />}
-              name={reservli.name}
-              status={reservli.status}
-              oneLiner={reservli.oneLiner}
-              audience={reservli.audience}
-            />
-          </div>
         </div>
       </div>
 
@@ -286,36 +304,60 @@ export function Header() {
   );
 }
 
-function ProductMenuItem({
+// Line icons for the Services menu, in serviceMenu order: browser, layers, pen.
+const SERVICE_ICONS = [
+  <><rect key="a" width="20" height="16" x="2" y="4" rx="2" /><path key="b" d="M2 9h20M6 6.5h.01M9 6.5h.01" /></>,
+  <><path key="a" d="m12 2 9 5-9 5-9-5 9-5Z" /><path key="b" d="m3 12 9 5 9-5M3 17l9 5 9-5" /></>,
+  <><path key="a" d="M15.7 4.3a2.4 2.4 0 0 1 3.4 3.4L7.5 19.3 3 21l1.7-4.5Z" /><path key="b" d="m14 6 4 4" /></>,
+];
+
+function MenuIcon({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="grid size-8 place-items-center rounded-[8px] bg-surface-2 text-muted ring-1 ring-line transition-colors duration-150 group-hover:text-fg">
+      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {children}
+      </svg>
+    </span>
+  );
+}
+
+function MenuItem({
   href,
-  mark,
-  name,
-  status,
-  oneLiner,
-  audience,
+  icon,
+  title,
+  meta,
+  description,
 }: {
   href: string;
-  mark: React.ReactNode;
-  name: string;
-  status: string;
-  oneLiner: string;
-  audience: string;
+  icon: React.ReactNode;
+  title: string;
+  meta: string;
+  description: string;
 }) {
   return (
-    <Link
-      href={href}
-      className="flex items-start gap-4 rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong"
-    >
-      {mark}
-      <div>
-        <p className="flex items-center gap-2 text-[15px] font-medium text-fg">
-          {name}
-          <Tag marker>{status}</Tag>
-        </p>
-        <p className="mt-1 text-sm text-muted">{oneLiner}</p>
-        <p className="mt-3 text-xs text-faint">For {audience.toLowerCase()}</p>
-      </div>
-    </Link>
+    <li>
+      <Link
+        href={href}
+        className="group grid grid-cols-[32px_minmax(0,1fr)] gap-3 rounded-[10px] p-3 transition-colors duration-150 hover:bg-surface-2/70"
+      >
+        {icon}
+        <span>
+          <span className="flex items-baseline gap-2">
+            <span className="text-sm font-medium text-fg">{title}</span>
+            <span className="text-xs text-faint">{meta}</span>
+          </span>
+          <span className="mt-0.5 block text-[13px] leading-relaxed text-muted">{description}</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function MenuFooter({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-t border-line bg-surface-2/40 px-5 py-3 text-[13px] text-muted">
+      {children}
+    </div>
   );
 }
 

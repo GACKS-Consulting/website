@@ -35,7 +35,7 @@ export const serviceMenu: MenuItem[] = [
     href: routes.websites,
     label: "Websites",
     tag: "For growing businesses",
-    description: "Hand-made websites and online stores, from Rs 8,500.",
+    description: "Hand-made websites and online stores that bring in enquiries.",
     preview: {
       src: "https://assets.gacksconsulting.com/website-carousel/chill.webp",
       alt: "Chill Travel & Tours website",

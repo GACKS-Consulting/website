@@ -16,6 +16,15 @@ export function Hero() {
         blend={0.6}
         speed={0.5}
       />
+      {/* GACKS yellow: a fainter, slower layer whose crests only occasionally
+          rise above the blue, mostly toward the right. */}
+      <Aurora
+        colorStops={["#ffe733", "#ffd60a", "#ffe733"]}
+        className="pointer-events-none absolute top-0 right-0 -z-10 hidden h-[460px] w-[55%] opacity-40 [mask-image:radial-gradient(ellipse_70%_60%_at_70%_20%,black,transparent)] dark:block"
+        amplitude={1.3}
+        blend={0.4}
+        speed={0.23}
+      />
       <Aurora
         colorStops={["#aab0bb", "#d3d7de", "#aab0bb"]}
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] opacity-25 [mask-image:linear-gradient(to_bottom,black_20%,transparent)] dark:hidden"
