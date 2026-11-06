@@ -16,7 +16,7 @@ import {
 import Image from "next/image";
 import { easeOut } from "@/lib/motion";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
-import { WipeArrow, WipeButton } from "@/components/ui/wipe-button";
+import { TagChips } from "@/components/v2/tag-chips";
 
 type Shot = {
   src: string;
@@ -63,7 +63,7 @@ const timeline: Year[] = [
       {
         name: "Buzz",
         blurb: "Energy insights for better habits",
-        tags: ["CryptoCurrency", "Mobile", "Web Dashboard", "AI Integration"],
+        tags: ["Energy", "Mobile", "Web Dashboard", "AI Integration"],
         description:
           "Buzz helps people and organisations understand, track and improve their energy use. Clear insights and practical actions make it easier to reduce waste, make smarter decisions and build more sustainable habits over time.",
         shots: [
@@ -183,10 +183,14 @@ const TOP_RULE_GAP = 24;
 // then bounded by what the viewport actually has, less the section's pt-20
 // (80px), the rule above the grid, and a small buffer. The track is translated
 // in percentages (see trackY), so a viewport-relative slot steps just as evenly.
-const SLOT_HEIGHT = `min(760px, calc(100vh - ${104 + TOP_RULE_GAP + 1}px))`;
+// Pinned panel sits just under the 64px header, with 24px of breathing room.
+const SLOT_HEIGHT = `min(760px, calc(100vh - ${64 + 24 + TOP_RULE_GAP + 1 + 24}px))`;
 
 // The artboard has one year band; the stepped behaviour walks its projects.
 const { year, projects } = timeline[0];
+
+/** The software projects, for counts elsewhere (portfolio header). */
+export const softwareProjects = projects;
 
 // How long one step takes. Input is swallowed for this long so a single wheel
 // gesture advances exactly one project.
@@ -200,19 +204,6 @@ function subscribeToDesktop(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
-function ReadMoreButton() {
-  return (
-    <WipeButton
-      type="button"
-      wipeColor="#1B46F4"
-      wipeTextColor="#ffffff"
-      className="inline-flex shrink-0 rounded-lg bg-[#111] px-3.5 py-2 font-geist text-base font-semibold tracking-[-0.05em] text-white"
-    >
-      Read More
-      <WipeArrow />
-    </WipeButton>
-  );
-}
 
 /**
  * `fillSlot` is on only for the pinned layout, where the card sits in a slot of
@@ -234,24 +225,14 @@ function ProjectCard({
   return (
     <div className={fillSlot ? "flex h-full flex-col" : undefined}>
       <div className="flex items-center justify-between gap-6">
-        <h3 className="font-sans text-[clamp(1.75rem,3vw,3rem)] font-medium tracking-[-0.04em] text-[#111]">
+        <h3 className="text-[28px] leading-[1.1] font-medium tracking-[-0.025em] text-fg sm:text-[36px]">
           {project.name}
         </h3>
-        <ReadMoreButton />
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {project.tags.map((tag) => (
-          <span
-            key={tag}
-            className="rounded-[4px] border border-[#888] px-3 py-1.5 font-geist text-xs tracking-[-0.04em] text-[#111]/50"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
+      <TagChips items={project.tags} className="mt-4" />
 
-      <p className="mt-4 max-w-[837px] font-geist text-lg text-[#111]/75">
+      <p className="mt-4 max-w-[720px] text-[16px] leading-relaxed text-muted">
         {project.description}
       </p>
 
@@ -299,7 +280,7 @@ function ProjectCard({
                     // browser off the full-size source — some of these are
                     // 6000px exports and it would otherwise assume 100vw.
                     sizes={`${Math.round(SHOT_HEIGHT * (shot.width / shot.height))}px`}
-                    className={`w-auto shrink-0 rounded-2xl object-contain ${
+                    className={`w-auto shrink-0 rounded-[12px] object-contain ${
                       fillSlot ? "h-full" : ""
                     }`}
                     style={fillSlot ? undefined : { height: SHOT_HEIGHT }}
@@ -323,13 +304,13 @@ function ProjectCard({
         >
           <ImagePlaceholder
             label={project.name}
-            className={`rounded-2xl bg-[#ebebeb] ${
+            className={`rounded-[12px] bg-surface ring-1 ring-line ${
               fillSlot ? "h-full" : "aspect-[654/368]"
             }`}
           />
           <ImagePlaceholder
             label=""
-            className={`rounded-2xl bg-[#ebebeb] ${
+            className={`rounded-[12px] bg-surface ring-1 ring-line ${
               fillSlot ? "h-full" : "aspect-[207/368] sm:aspect-auto"
             }`}
           />
@@ -402,10 +383,10 @@ function TimelineRail({
       {/* Divider between the rail and the project cards. */}
       <div
         aria-hidden="true"
-        className="absolute inset-y-0 right-0 hidden w-px bg-gray-200 md:block"
+        className="absolute inset-y-0 right-0 hidden w-px bg-line md:block"
       />
 
-      <p className="font-sans text-xl font-bold tracking-[-0.04em] text-[#111] md:mb-8">
+      <p className="font-mono text-sm text-faint md:mb-8">
         {year}
       </p>
 
@@ -422,11 +403,11 @@ function TimelineRail({
         {/* Spine: full-height track, plus a black fill up to the active dot. */}
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 left-[9px] hidden w-px -translate-x-1/2 bg-gray-200 md:block"
+          className="absolute inset-y-0 left-[9px] hidden w-px -translate-x-1/2 bg-line-strong md:block"
         />
         <motion.div
           aria-hidden="true"
-          className="absolute top-0 left-[9px] hidden w-px -translate-x-1/2 bg-[#111] md:block"
+          className="absolute top-0 left-[9px] hidden w-px -translate-x-1/2 bg-brand-display md:block"
           animate={{ height: progress }}
           transition={
             animated ? { duration: 0.45, ease: easeOut } : { duration: 0 }
@@ -452,8 +433,8 @@ function TimelineRail({
                     aria-hidden="true"
                     className={`mt-1 size-[18px] shrink-0 rounded-full border ${
                       isActive
-                        ? "border-[#111] bg-[#111]"
-                        : "border-[#111]/40 bg-white"
+                        ? "border-brand-display bg-brand-display"
+                        : "border-line-strong bg-canvas"
                     }`}
                     animate={{ scale: isActive ? 1 : 0.86 }}
                     transition={
@@ -464,15 +445,15 @@ function TimelineRail({
                   />
                   <div>
                     <p
-                      className={`font-sans text-2xl font-medium tracking-[-0.04em] transition-colors duration-300 ease-out ${
-                        isActive ? "text-[#111]" : "text-[#111]/45"
+                      className={`text-[19px] font-medium tracking-[-0.015em] transition-colors duration-300 ease-out ${
+                        isActive ? "text-fg" : "text-faint"
                       }`}
                     >
                       {project.name}
                     </p>
                     <p
-                      className={`mt-1 font-geist text-base transition-colors duration-300 ease-out ${
-                        isActive ? "text-[#111]/50" : "text-[#111]/30"
+                      className={`mt-1 text-sm transition-colors duration-300 ease-out ${
+                        isActive ? "text-muted" : "text-faint/70"
                       }`}
                     >
                       {project.blurb}
@@ -650,9 +631,9 @@ export function PortfolioTimeline() {
   // Fallback: plain stacked list (mobile, reduced motion, and pre-hydration).
   if (!pinned) {
     return (
-      <section className="mx-auto w-full max-w-[1440px] px-6 sm:px-12 lg:px-16">
-        <div className="border-t border-gray-200 py-12">
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-[280px_1fr] md:gap-16 lg:grid-cols-[383px_1fr] lg:gap-[53px]">
+      <section className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className="py-4">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-[240px_1fr] md:gap-12 lg:grid-cols-[260px_1fr]">
             <TimelineRail
               active={active}
               onSelect={setActive}
@@ -676,12 +657,12 @@ export function PortfolioTimeline() {
       className="relative"
       style={{ height: `${projects.length * 100}vh` }}
     >
-      <div className="sticky top-0 flex h-screen items-start overflow-hidden">
+      <div className="sticky top-16 flex h-[calc(100vh-4rem)] items-start overflow-hidden">
         {/* Pinned, the panel drops the centred 1440 column and runs the full
             width instead, so the rail sits against the left edge rather than
             floating in from it. Everything the centring used to spend on side
             margins goes to the screens. */}
-        <section className="mx-auto w-full max-w-[1440px] px-6 pt-20 sm:px-12 lg:mx-0 lg:max-w-none lg:px-16">
+        <section className="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6">
           <div>
             {/* Rule above the first project only — it reads as the top edge of
                 the timeline, not as a divider repeated over every card. The
@@ -690,7 +671,7 @@ export function PortfolioTimeline() {
             <div
               aria-hidden="true"
               className={`h-px transition-colors duration-300 ease-out ${
-                active === 0 ? "bg-gray-200" : "bg-transparent"
+                "bg-transparent"
               }`}
               style={{ marginBottom: TOP_RULE_GAP }}
             />
@@ -698,7 +679,7 @@ export function PortfolioTimeline() {
             {/* The rail keeps the artboard's 383px only once there is room for
                 it; on a laptop that column is width the screens need more, so
                 it steps down and hands the difference to the media. */}
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-[280px_1fr] md:gap-16 lg:grid-cols-[300px_1fr] lg:gap-[53px] 2xl:grid-cols-[383px_1fr]">
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-[240px_1fr] md:gap-12 lg:grid-cols-[260px_1fr]">
               <TimelineRail
                 active={active}
                 onSelect={goToStep}

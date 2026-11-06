@@ -1,21 +1,14 @@
-import { PortfolioHero } from "@/components/portfolio/portfolio-hero";
 import { PortfolioTimeline } from "@/components/portfolio/portfolio-timeline";
-import { WorkWithUs } from "@/components/about/work-with-us";
+import { FinalCta } from "@/components/v2/home/sections";
 
+// The header (title + tabs) comes from app/portfolio/layout.tsx.
 export function SoftwarePortfolioView() {
   return (
-    <div>
-      <PortfolioHero
-        title={
-          <>
-            Platforms we&rsquo;ve{" "}
-            <span className="text-[1.1em]">engineered</span>
-          </>
-        }
-        description="ERPs, dashboards and mobile apps built around how a business actually runs. Scroll to walk through them."
-      />
+    <>
       <PortfolioTimeline />
-      <WorkWithUs />
-    </div>
+      <div className="pt-24 sm:pt-32">
+        <FinalCta />
+      </div>
+    </>
   );
 }

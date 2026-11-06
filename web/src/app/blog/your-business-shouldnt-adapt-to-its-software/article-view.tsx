@@ -1,7 +1,7 @@
 import { ArticleHero } from "@/components/blog/article-hero";
 import { ArticleImage } from "@/components/blog/article-image";
 import { ReadingProgress } from "@/components/blog/reading-progress";
-import { CtaSection } from "@/components/ui/cta-section";
+import { ArticleEnd } from "@/components/v2/blog/article-end";
 import { H2, P, Strong } from "@/components/blog/prose";
 import { getArticle } from "@/lib/blog";
 
@@ -11,17 +11,15 @@ const article = getArticle("your-business-shouldnt-adapt-to-its-software")!;
 
 export function ArticleView() {
   return (
-    <div>
+    <div data-v2 className="bg-canvas text-fg">
       <ReadingProgress targetId="article-body" />
 
       <ArticleHero article={article}>
         Your Business Shouldn&apos;t Have to Adapt to{" "}
-        <span className="font-normal tracking-normal">
-          Its Software
-        </span>
+        <span className="text-brand-display">Its Software</span>
       </ArticleHero>
 
-      <div className="mx-auto max-w-[760px] px-6 pt-14 pb-8 sm:px-10">
+      <div className="mx-auto max-w-[760px] px-4 pt-12 sm:px-6">
         <article id="article-body">
           <H2 id="the-tool-pile-up">The tool pile-up</H2>
           <P>
@@ -103,7 +101,7 @@ export function ArticleView() {
         </article>
       </div>
 
-      <CtaSection />
+      <ArticleEnd slug="your-business-shouldnt-adapt-to-its-software" />
     </div>
   );
 }

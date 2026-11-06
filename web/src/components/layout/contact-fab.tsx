@@ -31,7 +31,7 @@ export function ContactFab() {
   const [expanded, setExpanded] = useState(false);
 
   // v2 pages (currently just the homepage) carry WhatsApp in the header.
-  const hidden = ["/", "/about", "/contact"].includes(pathname) || pathname.startsWith("/blog");
+  const hidden = ["/", "/about", "/contact", "/blog"].includes(pathname) || pathname.startsWith("/portfolio") || pathname.startsWith("/blog");
 
   useEffect(() => {
     if (hidden) return;

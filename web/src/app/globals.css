@@ -187,3 +187,17 @@ html {
     scroll-behavior: auto;
   }
 }
+
+
+/* Typing caret in the portfolio's "next site" card. */
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[caret"] {
+    animation: none;
+  }
+}

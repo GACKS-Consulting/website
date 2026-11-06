@@ -1,7 +1,7 @@
 import { ArticleHero } from "@/components/blog/article-hero";
 import { ArticleImage } from "@/components/blog/article-image";
 import { ReadingProgress } from "@/components/blog/reading-progress";
-import { CtaSection } from "@/components/ui/cta-section";
+import { ArticleEnd } from "@/components/v2/blog/article-end";
 import { H2, P, Strong } from "@/components/blog/prose";
 import { getArticle } from "@/lib/blog";
 
@@ -9,15 +9,15 @@ const article = getArticle("ai-generated-design-isnt-a-brand-strategy")!;
 
 export function ArticleView() {
   return (
-    <div>
+    <div data-v2 className="bg-canvas text-fg">
       <ReadingProgress targetId="article-body" />
 
       <ArticleHero article={article}>
-        Still Using <span className="text-[#1B46F4]">AI</span> to Generate Your
+        Still Using <span className="text-brand-display">AI</span> to Generate Your
         Designs?
       </ArticleHero>
 
-      <div className="mx-auto max-w-[760px] px-6 pt-14 pb-8 sm:px-10">
+      <div className="mx-auto max-w-[760px] px-4 pt-12 sm:px-6">
         <article id="article-body">
           <P>
             We get it. You need a social post by lunchtime, a flyer for an
@@ -49,7 +49,7 @@ export function ArticleView() {
             It might look fine when you are staring at it alone on your phone.
             Put it next to ten other businesses doing exactly the same thing,
             though, and it has nothing to say about why someone should choose
-            <Strong>you</Strong>. Recognition does not come from picking the
+            {" "}<Strong>you</Strong>. Recognition does not come from picking the
             most visually busy output. It comes from making the right choices,
             then making them consistently.
           </P>
@@ -125,7 +125,7 @@ export function ArticleView() {
         </article>
       </div>
 
-      <CtaSection />
+      <ArticleEnd slug="ai-generated-design-isnt-a-brand-strategy" />
     </div>
   );
 }

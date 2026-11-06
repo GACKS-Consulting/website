@@ -195,14 +195,8 @@ export function Tag({
   );
 }
 
-/** Tags separated by a dot, set as one line of meta. */
-export function TagLine({ items, className }: { items: string[]; className?: string }) {
-  return (
-    <p className={cx("font-mono text-xs text-faint", className)}>
-      {items.join("  ·  ")}
-    </p>
-  );
-}
+/** Project tags as small chips with icons. */
+export { TagChips as TagLine } from "./tag-chips";
 
 /** Browser chrome around a desktop screenshot or mock. */
 export function BrowserFrame({

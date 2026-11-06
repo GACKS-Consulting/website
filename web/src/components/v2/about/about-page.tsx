@@ -2,6 +2,7 @@ import { routes } from "@/lib/navigation";
 import { FinalCta, ProofBar, ServicesOverview } from "../home/sections";
 import { Reveal, RevealGroup, RevealItem } from "../reveal";
 import { StartProjectButton } from "../start-project";
+import { PhilosophyQuote } from "./philosophy-quote";
 import { ButtonLink, Container, Label, Section } from "../ui";
 
 // v2 About page. Copy comes from the previous About page (who we are, our
@@ -41,9 +42,8 @@ export function AboutPage() {
       {/* Hero */}
       <section className="pt-28 pb-20 sm:pt-32 sm:pb-28">
         <Container>
-          <Label className="rise">About GACKS</Label>
           <h1
-            className="rise mt-6 max-w-[880px] text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-fg sm:text-[56px] lg:text-[64px]"
+            className="rise max-w-[880px] text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-fg sm:text-[56px] lg:text-[64px]"
             style={{ animationDelay: "40ms" }}
           >
             A Mauritian team building software that <span className="text-brand-display">lasts</span>
@@ -67,24 +67,10 @@ export function AboutPage() {
 
       <ProofBar />
 
-      {/* Philosophy */}
-      <Section bordered={false}>
-        <Container>
-          <Reveal className="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
-            <Label className="self-start lg:pt-3">Our philosophy</Label>
-            <p className="max-w-[880px] text-[26px] leading-[1.3] font-medium tracking-[-0.02em] text-balance text-fg sm:text-[34px]">
-              Great software isn&apos;t just built, it&apos;s crafted.{" "}
-              <span className="text-muted">
-                We sweat the details others skip, because the gap between good and unforgettable lives in the
-                things you almost don&apos;t notice.
-              </span>
-            </p>
-          </Reveal>
-        </Container>
-      </Section>
+      <PhilosophyQuote />
 
       {/* Values */}
-      <Section>
+      <Section bordered={false}>
         <Container>
           <Reveal>
             <Label className="mb-4">What we value</Label>

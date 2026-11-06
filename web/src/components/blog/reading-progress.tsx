@@ -48,11 +48,11 @@ export function ReadingProgress({ targetId }: { targetId: string }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px]"
     >
       <div
         ref={barRef}
-        className="h-full w-full origin-left scale-x-0 bg-[#1B46F4]"
+        className="h-full w-full origin-left scale-x-0 bg-brand-display"
       />
     </div>
   );

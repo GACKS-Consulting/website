@@ -5,9 +5,9 @@ import { absoluteUrl, organization, siteName } from "@/lib/site";
 
 const url = absoluteUrl("/blog");
 
-const title = "Blog — Websites, Tracking & Growth";
+const title = "Blog";
 const description =
-  "Field notes from GACKS Consulting on Meta Ads tracking, WordPress and WooCommerce builds, CRMs and automation — written from live client accounts, with the real numbers left in.";
+  "Field notes from GACKS Consulting on custom software, websites and branding for Mauritian businesses, written from the projects we work on.";
 
 export const metadata: Metadata = {
   title,

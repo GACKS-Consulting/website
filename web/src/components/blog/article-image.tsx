@@ -76,16 +76,16 @@ export function ArticleImage({
       className={`my-12 ${wide ? "lg:-mx-8" : ""}`}
     >
       {frame ? (
-        <div className="overflow-hidden rounded-2xl border border-[#e6e9ec] bg-white shadow-[0_18px_44px_-28px_rgba(17,17,17,0.55)]">
+        <div className="overflow-hidden rounded-[12px] bg-surface ring-1 ring-line-strong">
           {/* Chrome bar — reads as "this is a real product screen", not a mockup. */}
           {chrome ? (
             <div
               aria-hidden
-              className="flex items-center gap-1.5 border-b border-[#eef1f2] bg-[#f6f7f8] px-4 py-2.5"
+              className="flex items-center gap-1.5 border-b border-line px-4 py-2.5"
             >
-              <span className="size-2.5 rounded-full bg-[#e0e4e7]" />
-              <span className="size-2.5 rounded-full bg-[#e0e4e7]" />
-              <span className="size-2.5 rounded-full bg-[#e0e4e7]" />
+              <span className="size-2.5 rounded-full bg-line-strong" />
+              <span className="size-2.5 rounded-full bg-line-strong" />
+              <span className="size-2.5 rounded-full bg-line-strong" />
             </div>
           ) : null}
           <Image
@@ -113,7 +113,7 @@ export function ArticleImage({
       )}
 
       {caption ? (
-        <figcaption className="mt-3 px-1 font-geist text-sm leading-relaxed text-[#111]/45">
+        <figcaption className="mt-3 px-1 text-sm leading-relaxed text-faint">
           {caption}
         </figcaption>
       ) : null}

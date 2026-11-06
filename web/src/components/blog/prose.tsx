@@ -12,7 +12,7 @@ export function Lede({ children }: { children: ReactNode }) {
     // introduce itself.
     <p
       id="article-lede"
-      className="font-geist text-[clamp(1.125rem,1.5vw,1.3rem)] leading-[1.65] tracking-[-0.01em] text-[#111]/70"
+      className="text-[19px] leading-[1.65] text-fg/85"
     >
       {children}
     </p>
@@ -24,7 +24,7 @@ export function H2({ id, children }: { id: string; children: ReactNode }) {
     <h2
       id={id}
       // scroll-mt clears the fixed header when a TOC link jumps here.
-      className="mt-16 scroll-mt-28 font-sans text-[clamp(1.75rem,2.6vw,2.375rem)] leading-[1.1] font-medium tracking-[-0.04em] text-[#111]"
+      className="mt-14 scroll-mt-24 text-[26px] leading-[1.2] font-medium tracking-[-0.02em] text-fg sm:text-[30px]"
     >
       {children}
     </h2>
@@ -33,7 +33,7 @@ export function H2({ id, children }: { id: string; children: ReactNode }) {
 
 export function H3({ children }: { children: ReactNode }) {
   return (
-    <h3 className="mt-10 font-sans text-[clamp(1.25rem,1.7vw,1.5rem)] leading-[1.2] font-medium tracking-[-0.03em] text-[#111]">
+    <h3 className="mt-10 text-[20px] leading-[1.3] font-medium tracking-[-0.015em] text-fg">
       {children}
     </h3>
   );
@@ -41,7 +41,7 @@ export function H3({ children }: { children: ReactNode }) {
 
 export function P({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-5 font-geist text-[clamp(1rem,1.15vw,1.0625rem)] leading-[1.75] tracking-[-0.005em] text-[#111]/72">
+    <p className="mt-5 text-[17px] leading-[1.75] text-fg/80">
       {children}
     </p>
   );
@@ -49,7 +49,7 @@ export function P({ children }: { children: ReactNode }) {
 
 export function UL({ children }: { children: ReactNode }) {
   return (
-    <ul className="mt-5 space-y-3 font-geist text-[clamp(1rem,1.15vw,1.0625rem)] leading-[1.7] text-[#111]/72">
+    <ul className="mt-5 space-y-3 text-[17px] leading-[1.7] text-fg/80">
       {children}
     </ul>
   );
@@ -60,7 +60,7 @@ export function LI({ children }: { children: ReactNode }) {
     <li className="relative pl-6">
       <span
         aria-hidden
-        className="absolute top-[0.65em] left-0 size-[7px] rounded-[2px] bg-[#1B46F4]"
+        className="absolute top-[0.65em] left-0 size-1.5 rounded-[1.5px] bg-accent"
       />
       {children}
     </li>
@@ -69,7 +69,7 @@ export function LI({ children }: { children: ReactNode }) {
 
 export function OL({ children }: { children: ReactNode }) {
   return (
-    <ol className="mt-5 space-y-4 font-geist text-[clamp(1rem,1.15vw,1.0625rem)] leading-[1.7] text-[#111]/72">
+    <ol className="mt-5 space-y-4 text-[17px] leading-[1.7] text-fg/80">
       {children}
     </ol>
   );
@@ -88,18 +88,18 @@ export function NumberedLI({
     <li className="relative pl-11">
       <span
         aria-hidden
-        className="absolute top-0 left-0 inline-flex size-7 items-center justify-center rounded-lg bg-[#111] font-geist text-xs font-bold text-white"
+        className="absolute top-0.5 left-0 inline-flex size-7 items-center justify-center rounded-[8px] bg-surface-2 font-mono text-xs text-brand-text ring-1 ring-line"
       >
         {step}
       </span>
-      <strong className="font-semibold text-[#111]">{title}</strong>
+      <strong className="font-medium text-fg">{title}</strong>
       <span className="block">{children}</span>
     </li>
   );
 }
 
 export function Strong({ children }: { children: ReactNode }) {
-  return <strong className="font-semibold text-[#111]">{children}</strong>;
+  return <strong className="font-medium text-fg">{children}</strong>;
 }
 
 /** Pull-out box for the one thing a section is really saying. */
@@ -111,11 +111,11 @@ export function Callout({
   children: ReactNode;
 }) {
   return (
-    <aside className="mt-8 rounded-2xl border border-[#1B46F4]/15 bg-[#1B46F4]/[0.04] p-6">
-      <p className="font-geist text-[11px] font-semibold tracking-[0.08em] text-[#1B46F4] uppercase">
+    <aside className="mt-8 rounded-[12px] border-l-2 border-brand bg-surface p-6 ring-1 ring-line">
+      <p className="text-sm font-medium text-brand-text">
         {label}
       </p>
-      <div className="mt-2 font-geist text-[0.9375rem] leading-[1.7] text-[#111]/75">
+      <div className="mt-2 text-[15px] leading-[1.7] text-fg/80">
         {children}
       </div>
     </aside>
@@ -125,15 +125,15 @@ export function Callout({
 /** Answer-first summary near the top — the block AI search tends to quote. */
 export function KeyTakeaways({ points }: { points: string[] }) {
   return (
-    <aside className="mt-10 rounded-2xl border border-[#e6e9ec] bg-white p-6 shadow-[0_4px_18px_-12px_rgba(17,17,17,0.35)] sm:p-8">
-      <h2 className="font-sans text-lg font-medium tracking-[-0.03em] text-[#111]">
+    <aside className="mt-10 rounded-[16px] bg-surface p-6 ring-1 ring-line sm:p-8">
+      <h2 className="text-lg font-medium tracking-[-0.015em] text-fg">
         Key takeaways
       </h2>
       <ul className="mt-4 space-y-3">
         {points.map((point) => (
           <li
             key={point}
-            className="relative pl-7 font-geist text-[0.9375rem] leading-[1.65] text-[#111]/72"
+            className="relative pl-7 text-[15px] leading-[1.65] text-fg/80"
           >
             <CheckIcon />
             {point}
@@ -149,7 +149,7 @@ function CheckIcon() {
     <svg
       aria-hidden
       viewBox="0 0 24 24"
-      className="absolute top-[0.3em] left-0 size-[18px] text-[#1B46F4]"
+      className="absolute top-[0.3em] left-0 size-[18px] text-brand-text"
       fill="none"
       stroke="currentColor"
       strokeWidth={2.4}
@@ -172,16 +172,16 @@ export function Table({
   caption?: string;
 }) {
   return (
-    <div className="mt-8 overflow-x-auto rounded-2xl border border-[#e6e9ec]">
+    <div className="mt-8 overflow-x-auto rounded-[12px] ring-1 ring-line">
       <table className="w-full min-w-[560px] border-collapse text-left">
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>
-          <tr className="bg-[#f6f7f8]">
+          <tr className="bg-surface">
             {head.map((cell) => (
               <th
                 key={cell}
                 scope="col"
-                className="px-5 py-3.5 font-geist text-[11px] font-semibold tracking-[0.06em] text-[#111]/55 uppercase"
+                className="px-5 py-3.5 text-[13px] font-medium text-muted"
               >
                 {cell}
               </th>
@@ -190,12 +190,12 @@ export function Table({
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-t border-[#eef1f2] align-top">
+            <tr key={i} className="border-t border-line align-top">
               {row.map((cell, j) => (
                 <td
                   key={j}
-                  className={`px-5 py-4 font-geist text-[0.9375rem] leading-[1.6] ${
-                    j === 0 ? "font-semibold text-[#111]" : "text-[#111]/70"
+                  className={`px-5 py-4 text-[15px] leading-[1.6] ${
+                    j === 0 ? "font-medium text-fg" : "text-muted"
                   }`}
                 >
                   {cell}
@@ -216,14 +216,14 @@ export function FaqList({
   faqs: { question: string; answer: string }[];
 }) {
   return (
-    <div className="mt-8 divide-y divide-[#eef1f2] border-y border-[#eef1f2]">
+    <div className="mt-8 divide-y divide-line border-y border-line">
       {faqs.map((faq) => (
         <details key={faq.question} className="group py-5">
-          <summary className="flex cursor-pointer list-none items-start justify-between gap-6 font-sans text-[1.0625rem] font-medium tracking-[-0.02em] text-[#111]">
+          <summary className="flex cursor-pointer list-none items-start justify-between gap-6 text-[17px] font-medium text-fg [&::-webkit-details-marker]:hidden">
             {faq.question}
             <span
               aria-hidden
-              className="mt-1 shrink-0 text-[#1B46F4] transition-transform duration-200 ease-out group-open:rotate-45"
+              className="mt-1 shrink-0 text-muted transition-transform duration-200 ease-out group-open:rotate-45"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -237,7 +237,7 @@ export function FaqList({
               </svg>
             </span>
           </summary>
-          <p className="mt-3 max-w-[62ch] font-geist text-[0.9375rem] leading-[1.7] text-[#111]/70">
+          <p className="mt-3 max-w-[62ch] text-[15px] leading-[1.7] text-muted">
             {faq.answer}
           </p>
         </details>

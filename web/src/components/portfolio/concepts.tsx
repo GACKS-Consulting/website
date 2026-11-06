@@ -21,7 +21,7 @@ import { easeOut } from "@/lib/motion";
 //   2. Add an entry below, with its real pixel size. Order here is page order.
 // The section renders nothing while this list is empty.
 
-type Concept = {
+export type Concept = {
   /** Absolute URL on the R2 asset bucket (allow-listed in next.config.mjs). */
   src: string;
   /** Intrinsic pixel size. The lightbox lays these out by width and lets tall
@@ -37,7 +37,7 @@ type Concept = {
 
 // Ordered so dark and light frames alternate down the three-column grid rather
 // than clumping — six dark mockups in a row reads as a mistake.
-const concepts: Concept[] = [
+export const concepts: Concept[] = [
   {
     src: "https://assets.gacksconsulting.com/concept/aether.webp",
     width: 1440,
@@ -135,7 +135,7 @@ const TALL_RATIO = 0.9;
 const TILE_ASPECT = "aspect-[4/3]";
 
 /** Frames are dense, so the caption carries the only text that has to be read. */
-function Lightbox({
+export function Lightbox({
   concepts: items,
   index,
   onClose,
@@ -225,10 +225,10 @@ function Lightbox({
 
         <div className="flex w-full shrink-0 flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <div>
-            <p className="font-geist text-xs font-semibold tracking-[0.1em] text-white/45 uppercase">
+            <p className="font-geist text-sm text-white/55">
               {concept.category}
             </p>
-            <h3 className="mt-1.5 font-sans text-2xl font-medium tracking-[-0.04em] text-white">
+            <h3 className="mt-1.5 font-sans text-2xl font-medium tracking-[-0.02em] text-white">
               {concept.title}
             </h3>
             {concept.note ? (
