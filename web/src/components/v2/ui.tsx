@@ -42,7 +42,7 @@ export function Section({
     <section
       id={id}
       className={cx(
-        "relative py-24 sm:py-32",
+        "relative py-16 sm:py-24 lg:py-32",
         bordered && "border-t border-line",
         className,
       )}

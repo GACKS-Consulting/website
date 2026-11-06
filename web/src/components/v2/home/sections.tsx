@@ -62,15 +62,15 @@ export function ProofBar() {
           </ul>
         </div>
         {stats.length ? (
-          <dl className="grid grid-cols-2 gap-x-10 gap-y-6 sm:grid-cols-3">
+          <dl className="grid grid-cols-3 gap-x-4 sm:gap-x-10">
             {stats.map((stat) => (
               <div key={stat.label} title={`${stat.definition} As of ${stat.asOf}.`}>
                 <dt className="sr-only">{stat.label}</dt>
                 <dd>
-                  <span className="block text-[28px] leading-none font-medium tracking-[-0.025em] text-fg tabular-nums">
+                  <span className="block text-[22px] leading-none font-medium tracking-[-0.025em] text-fg tabular-nums sm:text-[28px]">
                     <CountUp value={stat.value} />
                   </span>
-                  <span className="mt-2 block text-[13px] text-faint">{stat.label}</span>
+                  <span className="mt-2 block text-xs text-faint sm:text-[13px]">{stat.label}</span>
                 </dd>
               </div>
             ))}
@@ -255,13 +255,13 @@ export function SelectedWork() {
           title="Apps and platforms we've shipped"
           action={<ArrowLink href={routes.work}>View all work</ArrowLink>}
         />
-        <RevealGroup as="ul" className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <RevealGroup as="ul" className="mt-10 sm:mt-14 -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-0 [&::-webkit-scrollbar]:hidden sm:grid-cols-2 lg:grid-cols-3">
           {selectedWork.map((project) => {
             return (
               <RevealItem
                 as="li"
                 key={project.slug}
-                className="group flex flex-col overflow-hidden rounded-[16px] bg-surface ring-1 ring-line"
+                className="group flex w-[82vw] shrink-0 snap-start flex-col overflow-hidden rounded-[16px] bg-surface ring-1 ring-line sm:w-auto"
               >
                 <div className="relative flex h-[280px] items-end justify-center overflow-hidden bg-surface-2/60">
                   {project.device === "desktop" ? (
@@ -323,13 +323,13 @@ export function Testimonials() {
     <Section id="clients">
       <Container>
         <SectionHeading label="Clients" title="In their words" />
-        <RevealGroup as="ul" className="mt-14 grid gap-3 md:grid-cols-3">
+        <RevealGroup as="ul" className="mt-10 sm:mt-14 -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-0 [&::-webkit-scrollbar]:hidden md:grid-cols-3">
           {items.map((t) => (
             <RevealItem
               as="li"
               key={t.company}
               className={cx(
-                "flex flex-col rounded-[16px] bg-surface p-6 ring-1 sm:p-8",
+                "flex w-[82vw] shrink-0 snap-start flex-col rounded-[16px] bg-surface p-6 ring-1 sm:w-auto sm:p-8",
                 t.placeholder ? "ring-line-strong" : "ring-line",
               )}
             >
@@ -408,11 +408,11 @@ export function WhyGacks() {
             </Link>
             <Link
               href="/blog/your-business-shouldnt-adapt-to-its-software"
-              className={cx(buttonClass("ghost", "lg"), "group gap-2.5 px-3 text-fg ring-1 ring-line hover:ring-line-strong")}
+              className={cx(buttonClass("ghost", "lg"), "group gap-2.5 px-3 text-fg ring-1 ring-line hover:ring-line-strong max-[380px]:px-2.5")}
             >
               <Icon className="text-brand-text">{icon.book}</Icon>
               Read the article
-              {whyArticle ? <span className="font-mono text-xs text-faint">{whyArticle.readMinutes} min</span> : null}
+              {whyArticle ? <span className="font-mono text-xs text-faint max-[400px]:hidden">{whyArticle.readMinutes} min</span> : null}
             </Link>
           </div>
         </Reveal>
@@ -421,7 +421,7 @@ export function WhyGacks() {
             <RevealItem
               as="li"
               key={item.title}
-              className="border-b border-line py-7 sm:odd:pr-8 sm:even:border-l sm:even:pl-8"
+              className="border-b border-line py-5 sm:py-7 sm:odd:pr-8 sm:even:border-l sm:even:pl-8"
             >
               <Icon className="size-5 text-brand-text">{item.icon}</Icon>
               <p className="mt-4 text-[15px] font-medium text-fg">{item.title}</p>

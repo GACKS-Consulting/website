@@ -7,10 +7,10 @@ import {
   useEffect,
   useRef,
   useState,
-  type FormEvent,
   type ReactNode,
 } from "react";
 import { whatsappUrl } from "@/lib/site";
+import { ProjectForm } from "./project-form";
 import { buttonClass, cx, type ButtonSize, type ButtonVariant } from "./ui";
 
 // One entry point, two ways to reach us (plan §6). Any component can open the
@@ -38,14 +38,6 @@ export function useStartProject() {
   return useContext(Ctx);
 }
 
-const budgets = [
-  "Under Rs 25,000",
-  "Rs 25,000 – 100,000",
-  "Rs 100,000 – 500,000",
-  "Over Rs 500,000",
-  "Not sure yet",
-];
-
 export function StartProjectProvider({ children }: { children: ReactNode }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [service, setService] = useState<ServiceId>("unsure");
@@ -57,8 +49,6 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   const open = useCallback((options?: OpenOptions) => {
     setService(options?.service ?? "unsure");
     setStep(options?.step ?? "choose");
-    setStatus("idle");
-    setError("");
     dialogRef.current?.showModal();
   }, []);
 
@@ -79,52 +69,6 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
   const selected = serviceOptions.find((s) => s.id === service)!;
   const formFirst = service === "custom";
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const contact = String(data.get("contact") ?? "").trim();
-    const fullName = String(data.get("fullName") ?? "").trim();
-    const organisation = String(data.get("organisation") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
-    const isEmail = contact.includes("@");
-
-    setStatus("sending");
-    setError("");
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullName,
-          email: isEmail ? contact : "",
-          phone: isEmail ? "" : contact,
-          service: selected.label,
-          budget: String(data.get("budget") ?? ""),
-          message: [organisation && `Company: ${organisation}`, message]
-            .filter(Boolean)
-            .join("\n\n"),
-          source: "start-project-dialog",
-          company: String(data.get("company") ?? ""), // honeypot
-        }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.ok) {
-        setStatus("error");
-        setError(
-          result.error === "validation_failed"
-            ? "Please add your name and a phone number or email address."
-            : "Something went wrong. Please try again, or message us on WhatsApp.",
-        );
-        return;
-      }
-      setName(fullName.split(" ")[0] || fullName);
-      setStatus("idle");
-      setStep("done");
-    } catch {
-      setStatus("error");
-      setError("We couldn't send that. Check your connection, or message us on WhatsApp.");
-    }
-  }
 
   const whatsappCard = (
     <a
@@ -172,8 +116,6 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
     </button>
   );
 
-  const field =
-    "h-11 w-full rounded-lg border border-line-strong bg-surface px-3 text-[15px] text-fg placeholder:text-faint focus:border-brand focus:outline-none";
 
   return (
     <Ctx.Provider value={open}>
@@ -249,59 +191,21 @@ export function StartProjectProvider({ children }: { children: ReactNode }) {
           ) : null}
 
           {step === "form" ? (
-            <form onSubmit={submit} className="mt-6 grid gap-4" noValidate>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="grid gap-1.5 text-sm text-muted">
-                  Your name
-                  <input name="fullName" required autoComplete="name" className={field} />
-                </label>
-                <label className="grid gap-1.5 text-sm text-muted">
-                  Phone or email
-                  <input name="contact" required autoComplete="email" className={field} placeholder="5xxx xxxx or you@company.mu" />
-                </label>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="grid gap-1.5 text-sm text-muted">
-                  Company <span className="sr-only">(optional)</span>
-                  <input name="organisation" autoComplete="organization" className={field} placeholder="Optional" />
-                </label>
-                <label className="grid gap-1.5 text-sm text-muted">
-                  Budget
-                  <select name="budget" defaultValue="" className={field}>
-                    <option value="">Optional</option>
-                    {budgets.map((b) => (
-                      <option key={b}>{b}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              <label className="grid gap-1.5 text-sm text-muted">
-                Tell us a little about it
-                <textarea name="message" rows={4} className={cx(field, "h-auto py-2.5")} placeholder="Optional" />
-              </label>
-              {/* Honeypot: hidden from people, tempting to bots. */}
-              <input name="company" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] size-px opacity-0" />
-
-              {error ? (
-                <p role="alert" className="text-sm text-[#ff6b6b]">
-                  {error}
-                </p>
-              ) : null}
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <ProjectForm
+              className="mt-6"
+              serviceId={service}
+              serviceLabel={selected.label}
+              source="start-project-dialog"
+              onSent={(firstName) => {
+                setName(firstName);
+                setStep("done");
+              }}
+              secondaryAction={
                 <button type="button" onClick={() => setStep("choose")} className="text-sm text-muted hover:text-fg">
                   <span aria-hidden>←</span> Back
                 </button>
-                <button
-                  type="submit"
-                  disabled={status === "sending"}
-                  data-analytics-label={`lead_submit:${service}`}
-                  className={buttonClass("primary", "lg")}
-                >
-                  {status === "sending" ? "Sending…" : "Send"}
-                </button>
-              </div>
-            </form>
+              }
+            />
           ) : null}
 
           {step === "done" ? (

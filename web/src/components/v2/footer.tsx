@@ -16,8 +16,8 @@ export function Footer() {
   const phone = organization.telephone.replace(/^\+230(\d{4})(\d{4})$/, "+230 $1 $2");
   return (
     <footer className="border-t border-line bg-canvas text-fg">
-      <Container className="grid gap-12 py-16 md:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div>
+      <Container className="grid grid-cols-2 gap-x-6 gap-y-10 py-16 md:grid-cols-[1.4fr_repeat(4,1fr)] md:gap-12">
+        <div className="col-span-2 md:col-span-1">
           <GacksLogo />
           <p className="mt-4 max-w-[240px] text-sm leading-relaxed text-muted">
             Websites, software and design, built in Mauritius.

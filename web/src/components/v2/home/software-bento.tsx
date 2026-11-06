@@ -98,7 +98,7 @@ export function SoftwareBento() {
               aria-labelledby={`${id}-tab-${view}`}
               className="relative ml-6 overflow-hidden rounded-tl-[12px] ring-1 ring-line-strong sm:ml-8 lg:mt-8 lg:ml-0"
             >
-              <AsteliMock view={view} className="h-[400px] sm:h-[480px] lg:h-full lg:min-h-[560px]" />
+              <AsteliMock view={view} className="h-[320px] sm:h-[480px] lg:h-full lg:min-h-[560px]" />
             </div>
           </RevealItem>
 
@@ -132,7 +132,7 @@ export function SoftwareBento() {
           <RevealItem as="article" className={cx(tile, "flex flex-col p-6 sm:p-8 lg:col-span-4")}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Tag className="text-fg">For larger companies</Tag>
-              <ArrowLink href={routes.fishly}>Read the Fishly case study</ArrowLink>
+              <ArrowLink href={routes.fishly} className="max-sm:hidden">Read the Fishly case study</ArrowLink>
             </div>
             <h3 className="mt-6 max-w-[520px] text-[22px] leading-[1.3] font-medium tracking-[-0.02em] text-balance text-fg">
               When off-the-shelf stops fitting, we build the system around you
@@ -153,6 +153,8 @@ export function SoftwareBento() {
               </p>
               <TagLine items={fishly.tags} />
             </div>
+            {/* On phones the case-study link follows the screenshot instead of sitting above the headline. */}
+            <ArrowLink href={routes.fishly} className="mt-6 sm:hidden">Read the Fishly case study</ArrowLink>
           </RevealItem>
 
           {/* How enterprise projects run */}
@@ -167,21 +169,21 @@ export function SoftwareBento() {
                 Discuss a project
               </StartProjectButton>
             </div>
-            <ol className="relative mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="relative mt-8 grid gap-x-8 gap-y-6 sm:mt-10 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-4">
               {/* One continuous line through the icons, so the four phases read as a sequence. */}
               <span aria-hidden className="absolute top-[18px] right-0 left-0 hidden h-px bg-line-strong lg:block" />
               {steps.map(([title, body], i) => (
-                <li key={title} className="relative">
-                  <span className="grid size-9 place-items-center rounded-[10px] bg-surface-2 text-fg shadow-[var(--highlight)] ring-1 ring-line-strong">
+                <li key={title} className="relative grid grid-cols-[36px_minmax(0,1fr)] gap-x-4 lg:block">
+                  <span className="row-span-2 grid size-9 place-items-center rounded-[10px] bg-surface-2 text-fg shadow-[var(--highlight)] ring-1 ring-line-strong">
                     <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       {stepIcons[i]}
                     </svg>
                   </span>
-                  <p className="mt-5 flex items-baseline gap-2 text-[15px] font-medium text-fg">
+                  <p className="col-start-2 flex items-center gap-2 self-center text-[15px] font-medium text-fg lg:mt-5">
                     <span className="font-mono text-xs font-normal text-brand-text">0{i + 1}</span>
                     {title}
                   </p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+                  <p className="col-start-2 mt-1 text-sm leading-relaxed text-muted lg:mt-2">{body}</p>
                 </li>
               ))}
             </ol>

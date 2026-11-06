@@ -76,7 +76,7 @@ export async function POST(request: Request) {
         timeframe,
         message,
         // Allow-listed so the sheet column stays clean.
-        source: body.source === "start-project-dialog" ? "start-project-dialog" : "website-contact",
+        source: body.source === "start-project-dialog" || body.source === "contact-page" ? body.source : "website-contact",
         pageUrl: headers.get("referer") ?? "",
         referrer: headers.get("referer") ?? "",
         userAgent: headers.get("user-agent") ?? "",

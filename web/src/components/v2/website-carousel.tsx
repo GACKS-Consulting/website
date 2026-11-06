@@ -153,7 +153,7 @@ export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
             drag.current.moved = false;
           }
         }}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-1 pb-2 select-none [scrollbar-width:none] sm:px-6 xl:scroll-px-[calc((100vw-1200px)/2+1.5rem)] xl:px-[calc((100vw-1200px)/2+1.5rem)] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-1 pb-2 select-none [scrollbar-width:none] sm:px-6 scroll-px-4 sm:scroll-px-6 xl:scroll-px-[calc((100vw-1200px)/2+1.5rem)] xl:px-[calc((100vw-1200px)/2+1.5rem)] [&::-webkit-scrollbar]:hidden"
       >
         {sites.map((site) => (
           <li key={site.slug} className="w-[82vw] max-w-[440px] shrink-0 snap-start sm:w-[440px]">
