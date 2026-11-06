@@ -9,12 +9,20 @@ import { BrowserFrame, cx } from "./ui";
 // Live client sites as a carousel. Native scroll-snap does the heavy lifting
 // (touch swipe, trackpads, keyboard), with arrow buttons, mouse drag and a
 // progress bar on top. Cards stay real links to the live sites.
+//
+// It advances one card every few seconds and loops, pausing while someone is
+// hovering, focusing, dragging or touching it, when it is off-screen or the
+// tab is hidden, and never running for people who prefer reduced motion.
+
+const AUTOPLAY_MS = 4000;
 
 export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
   const track = useRef<HTMLUListElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
   const drag = useRef({ active: false, moved: false, x: 0, left: 0 });
+  const paused = useRef({ hover: false, focus: false, touch: false, offscreen: true });
+  const lastInteraction = useRef(0);
 
   const { scrollXProgress } = useScroll({ container: track });
   const progress = useSpring(scrollXProgress, { stiffness: 300, damping: 40, restDelta: 0.001 });
@@ -38,15 +46,48 @@ export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
     };
   }, [sync]);
 
-  const step = (direction: 1 | -1) => {
+  const step = useCallback((direction: 1 | -1, loop = false) => {
     const el = track.current;
     const card = el?.querySelector("li");
     if (!el || !card) return;
+    const atLastStop = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    if (loop && direction === 1 && atLastStop) {
+      el.scrollTo({ left: 0, behavior: "smooth" });
+      return;
+    }
     el.scrollBy({ left: direction * (card.clientWidth + 12), behavior: "smooth" });
+  }, []);
+
+  // Manual use pushes the next automatic step back by a full interval.
+  const touched = () => {
+    lastInteraction.current = Date.now();
   };
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      paused.current.offscreen = !entry.isIntersecting;
+    }, { threshold: 0.4 });
+    observer.observe(el);
+
+    const timer = window.setInterval(() => {
+      const p = paused.current;
+      if (p.hover || p.focus || p.touch || p.offscreen || drag.current.active || document.hidden) return;
+      if (Date.now() - lastInteraction.current < AUTOPLAY_MS) return;
+      step(1, true);
+    }, AUTOPLAY_MS);
+
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, [step]);
 
   // Mouse drag (touch already scrolls natively).
   const onPointerDown = (e: React.PointerEvent) => {
+    touched();
     if (e.pointerType !== "mouse" || !track.current) return;
     drag.current = { active: true, moved: false, x: e.clientX, left: track.current.scrollLeft };
   };
@@ -82,7 +123,28 @@ export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
-        onPointerLeave={endDrag}
+        onPointerLeave={(e) => {
+          endDrag();
+          if (e.pointerType === "mouse") paused.current.hover = false;
+        }}
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") paused.current.hover = true;
+        }}
+        onTouchStart={() => {
+          paused.current.touch = true;
+          touched();
+        }}
+        onTouchEnd={() => {
+          paused.current.touch = false;
+          touched();
+        }}
+        onWheel={touched}
+        onFocus={() => {
+          paused.current.focus = true;
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) paused.current.focus = false;
+        }}
         onClickCapture={(e) => {
           // A drag that ends over a link must not open it.
           if (drag.current.moved) {
@@ -91,7 +153,7 @@ export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
             drag.current.moved = false;
           }
         }}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 select-none [scrollbar-width:none] sm:px-6 xl:scroll-px-[calc((100vw-1200px)/2+1.5rem)] xl:px-[calc((100vw-1200px)/2+1.5rem)] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-1 pb-2 select-none [scrollbar-width:none] sm:px-6 xl:scroll-px-[calc((100vw-1200px)/2+1.5rem)] xl:px-[calc((100vw-1200px)/2+1.5rem)] [&::-webkit-scrollbar]:hidden"
       >
         {sites.map((site) => (
           <li key={site.slug} className="w-[82vw] max-w-[440px] shrink-0 snap-start sm:w-[440px]">
@@ -120,7 +182,8 @@ export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
                   <p className="mt-0.5 text-[13px] text-faint">{site.kind}</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{site.oneLiner}</p>
                 </div>
-                <span className="shrink-0 text-sm text-muted transition-colors duration-150 group-hover:text-fg">
+                {/* Hidden until hover or keyboard focus; always shown on touch screens, which cannot hover. */}
+                <span className="shrink-0 text-sm text-fg opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
                   Visit ↗
                 </span>
               </div>
@@ -134,8 +197,8 @@ export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
           <motion.div style={{ scaleX: progress }} className="absolute inset-0 origin-left bg-fg" />
         </div>
         <div className="flex gap-2">
-          <CarouselButton label="Previous site" disabled={atStart} onClick={() => step(-1)} direction="left" />
-          <CarouselButton label="Next site" disabled={atEnd} onClick={() => step(1)} direction="right" />
+          <CarouselButton label="Previous site" disabled={atStart} onClick={() => { touched(); step(-1); }} direction="left" />
+          <CarouselButton label="Next site" disabled={atEnd} onClick={() => { touched(); step(1); }} direction="right" />
         </div>
       </div>
     </div>

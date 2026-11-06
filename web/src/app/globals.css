@@ -19,7 +19,9 @@
 /* v2 colour tokens. Components use the Tailwind names (bg-canvas, text-fg,
    border-line…), never raw hex, so both themes come from this one block. */
 :root,
-[data-theme="dark"] {
+[data-theme="dark"],
+/* Colour-break band: in light mode it switches to the dark theme. */
+[data-theme="light"] .band-invert {
   /* One graphite ramp with the faintest cool tint, never pure black. */
   color-scheme: dark;
   --deep: #08090b;
@@ -35,6 +37,8 @@
   --brand-hover: #3459ff;
   /* Raw brand blue is ~3.2:1 on this background, too low for text. */
   --brand-text: #8aa0ff;
+  /* Brand blue for large display words: lifted slightly so it holds up on the dark ramp. */
+  --brand-display: #3a62ff;
   --accent: #ffe733;
   --highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
@@ -53,6 +57,7 @@
   --brand: #1b46f4;
   --brand-hover: #1538c9;
   --brand-text: #1b46f4;
+  --brand-display: #1b46f4;
   --accent: #ffe733;
   --highlight: 0 1px 2px rgb(0 0 0 / 0.05);
 }
@@ -70,7 +75,20 @@
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-text: var(--brand-text);
+  --color-brand-display: var(--brand-display);
   --color-accent: var(--accent);
+}
+
+/* In dark mode the band stays dark, one surface step lighter than the page. */
+[data-theme="dark"] .band-invert {
+  --bg: #131418;
+  --surface: #1a1b20;
+  --surface-2: #22232a;
+}
+
+.band-invert {
+  background: var(--bg);
+  color: var(--fg);
 }
 
 body {

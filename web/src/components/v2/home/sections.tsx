@@ -18,6 +18,7 @@ import {
   BrowserFrame,
   Container,
   Label,
+  Marker,
   PhoneFrame,
   PlaceholderMark,
   Section,
@@ -195,7 +196,33 @@ export function ServicesOverview() {
 /* 6. Websites                                                         */
 /* ------------------------------------------------------------------ */
 
-const websiteTicks = ["Mobile-first", "Fast loading", "SEO set up", "English & French", "Online payments"];
+/** "All website work" as a small button that previews the real sites behind it. */
+function AllWebsitesLink() {
+  return (
+    <Link
+      href={routes.workWebsites}
+      className={cx(buttonClass("secondary", "md"), "group h-11 gap-3 pr-4 pl-2")}
+    >
+      <span className="flex -space-x-2" aria-hidden>
+        {liveSites.slice(0, 4).map((site) => (
+          <Image
+            key={site.slug}
+            src={site.shot.src}
+            alt=""
+            width={64}
+            height={64}
+            sizes="28px"
+            className="size-7 rounded-[7px] object-cover object-left-top ring-2 ring-surface-2"
+          />
+        ))}
+      </span>
+      All website work
+      <span aria-hidden className="text-muted transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-fg">
+        →
+      </span>
+    </Link>
+  );
+}
 
 export function Websites() {
   return (
@@ -203,33 +230,14 @@ export function Websites() {
       <Container>
         <SectionHeading
           label="Websites"
-          title="Websites for Mauritian businesses."
-          muted="Live, not mock-ups"
-          action={<ArrowLink href={routes.workWebsites}>All website work</ArrowLink>}
+          title="Websites built for Mauritian businesses"
+          action={<AllWebsitesLink />}
         />
       </Container>
 
       <Reveal className="mt-14">
         <WebsiteCarousel sites={liveSites} />
       </Reveal>
-
-      <Container>
-        <Reveal className="mt-12 grid gap-8 rounded-[16px] bg-surface ring-1 ring-line p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
-          <div>
-            <p className="text-[20px] leading-snug font-medium tracking-[-0.02em] text-fg">
-              Packages from Rs 8,500. Online stores from Rs 19,500.
-              <span className="text-muted"> Hosting & care from Rs 1,000/month.</span>
-            </p>
-            <TagLine items={websiteTicks} className="mt-4" />
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <StartProjectButton location="websites" service="websites">
-              Get a website
-            </StartProjectButton>
-            <ArrowLink href={routes.websites}>See packages</ArrowLink>
-          </div>
-        </Reveal>
-      </Container>
     </Section>
   );
 }
@@ -350,14 +358,35 @@ export function Testimonials() {
 /* 9. Why GACKS                                                        */
 /* ------------------------------------------------------------------ */
 
-const advantages = [
-  ["Local team", "Based in Mauritius, in your time zone. We can meet in person."],
-  ["Local payments", "MIPS online checkout on your store, and Juice, blink and my.t money recorded in Asteli."],
-  ["Data protection", "Built with the Data Protection Act 2017 in mind: role-based access, and your data exportable on request."],
-  ["Clear pricing in rupees", "Packages up front. Custom work quoted phase by phase."],
-  ["We stay after launch", "Hosting, care plans and real support on WhatsApp."],
-  ["English & French", "Sites and software for how Mauritius actually speaks."],
+// Line icons in the Lucide style (24px grid, 1.5 stroke).
+const icon = {
+  pin: <><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></>,
+  card: <><rect width="20" height="14" x="2" y="5" rx="2" /><path d="M2 10h20" /></>,
+  shield: <><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></>,
+  note: <><rect width="20" height="12" x="2" y="6" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></>,
+  chat: <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />,
+  languages: <><path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" /></>,
+  book: <><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></>,
+};
+
+function Icon({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={cx("size-[18px]", className)} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {children}
+    </svg>
+  );
+}
+
+const advantages: { title: string; body: string; icon: React.ReactNode }[] = [
+  { title: "Local team", body: "Our team is available to come and meet you in person.", icon: icon.pin },
+  { title: "Local payments", body: "We work with multiple providers so your business gets its preferred payment processor.", icon: icon.card },
+  { title: "Data protection", body: "Built with the Data Protection Act 2017 in mind.", icon: icon.shield },
+  { title: "Clear pricing in Mauritian Rupees (Rs)", body: "Packages up front. Custom work quoted phase by phase.", icon: icon.note },
+  { title: "We stay after launch", body: "Hosting, care plans and real support on WhatsApp.", icon: icon.chat },
+  { title: "Multilingual", body: "Our team speaks English, Creole and French, so you can work with us in the language you prefer.", icon: icon.languages },
 ];
+
+const whyArticle = articles.find((a) => a.slug === "your-business-shouldnt-adapt-to-its-software");
 
 export function WhyGacks() {
   return (
@@ -372,16 +401,31 @@ export function WhyGacks() {
             Most businesses we meet aren&apos;t short on software. They&apos;re drowning in it. We start
             from how you already work and build the technology around it, then we stay to look after it.
           </p>
-          <div className="mt-8 flex flex-wrap gap-5">
-            <ArrowLink href={routes.about}>About us</ArrowLink>
-            <ArrowLink href="/blog/your-business-shouldnt-adapt-to-its-software">Read the article</ArrowLink>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={routes.about} className={cx(buttonClass("secondary", "lg"), "group")}>
+              About us
+              <span aria-hidden className="text-muted transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-fg">→</span>
+            </Link>
+            <Link
+              href="/blog/your-business-shouldnt-adapt-to-its-software"
+              className={cx(buttonClass("ghost", "lg"), "group gap-2.5 px-3 text-fg ring-1 ring-line hover:ring-line-strong")}
+            >
+              <Icon className="text-brand-text">{icon.book}</Icon>
+              Read the article
+              {whyArticle ? <span className="font-mono text-xs text-faint">{whyArticle.readMinutes} min</span> : null}
+            </Link>
           </div>
         </Reveal>
-        <RevealGroup as="dl" className="grid border-t border-line sm:grid-cols-2">
-          {advantages.map(([title, body]) => (
-            <RevealItem key={title} className="border-b border-line py-6 sm:odd:pr-8 sm:even:border-l sm:even:pl-8">
-              <dt className="text-[15px] font-medium text-fg">{title}</dt>
-              <dd className="mt-1.5 text-sm leading-relaxed text-muted">{body}</dd>
+        <RevealGroup as="ul" className="grid border-t border-line sm:grid-cols-2">
+          {advantages.map((item) => (
+            <RevealItem
+              as="li"
+              key={item.title}
+              className="border-b border-line py-7 sm:odd:pr-8 sm:even:border-l sm:even:pl-8"
+            >
+              <Icon className="size-5 text-brand-text">{item.icon}</Icon>
+              <p className="mt-4 text-[15px] font-medium text-fg">{item.title}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{item.body}</p>
             </RevealItem>
           ))}
         </RevealGroup>
@@ -483,15 +527,18 @@ export function FinalCta() {
   return (
     <section className="pb-24 sm:pb-32">
       <Container>
-        <Reveal className="relative overflow-hidden rounded-[20px] bg-surface px-6 py-16 text-center ring-1 ring-line sm:px-12 sm:py-24">
-          <div className="relative">
-            <h2 className="text-[32px] leading-[1.08] font-medium tracking-[-0.025em] text-fg sm:text-[48px]">
+        <Reveal className="grid gap-12 overflow-hidden rounded-[20px] bg-surface p-6 ring-1 ring-line sm:p-12 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-16">
+          <div>
+            <h2 className="text-[32px] leading-[1.08] font-medium tracking-[-0.025em] text-balance text-fg sm:text-[44px]">
               Have a project in mind?
             </h2>
-            <p className="mx-auto mt-4 max-w-[440px] text-[17px] text-muted">
+            <p className="mt-4 max-w-[440px] text-[17px] leading-[1.6] text-muted">
               Tell us what you need. We usually reply the same working day.
             </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <StartProjectButton location="final-cta" step="form" size="lg">
+                Fill in a short form
+              </StartProjectButton>
               <a
                 href={whatsappUrl()}
                 target="_blank"
@@ -502,23 +549,33 @@ export function FinalCta() {
                 <WhatsAppIcon className="size-4 text-[#25D366]" />
                 Message us on WhatsApp
               </a>
-              <StartProjectButton location="final-cta" step="form" size="lg">
-                Fill in a short form
-              </StartProjectButton>
             </div>
-            <p className="mt-8 font-mono text-xs text-faint">
-              <a href={`mailto:${organization.email}`} className="hover:text-fg">
+            <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+              <a
+                href={`mailto:${organization.email}`}
+                className="inline-flex items-center gap-2 transition-colors duration-150 hover:text-fg"
+              >
+                <Icon className="size-4 text-faint">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </Icon>
                 {organization.email}
               </a>
-              <span className="mx-3">·</span>
-              <a href={`tel:${organization.telephone}`} className="hover:text-fg">
+              <a
+                href={`tel:${organization.telephone}`}
+                className="inline-flex items-center gap-2 tabular-nums transition-colors duration-150 hover:text-fg"
+              >
+                <Icon className="size-4 text-faint">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </Icon>
                 {phone}
               </a>
             </p>
           </div>
+          {/* Reserved for an illustration later. */}
+          <div aria-hidden className="hidden lg:block" />
         </Reveal>
       </Container>
     </section>
   );
 }
-

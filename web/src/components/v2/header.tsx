@@ -82,14 +82,9 @@ export function Header() {
     <header
       className={cx(
         "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-200",
-        // backdrop-filter makes the header the containing block for fixed
-        // children, which would collapse the mobile sheet, so it's dropped
-        // (and the bar made opaque) while menus are open.
-        mobileOpen || panel
-          ? "border-line bg-canvas"
-          : solid
-            ? "border-line bg-canvas/80 backdrop-blur-xl"
-            : "border-transparent bg-transparent",
+        // Transparent over the hero, a solid bar with a hairline once scrolled
+        // or while a menu is open. No blur.
+        solid ? "border-line bg-canvas" : "border-transparent bg-transparent",
       )}
       onMouseLeave={hoverClose}
     >

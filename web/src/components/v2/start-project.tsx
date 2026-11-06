@@ -358,9 +358,14 @@ export function StartProjectButton({
         open({ service, step });
       }}
       data-analytics-label={`start_project_open:${location}${service ? `:${service}` : ""}`}
-      className={buttonClass(variant, size, className)}
+      className={cx(buttonClass(variant, size, className), "group")}
     >
       {children}
+      {children === "Start a project" ? (
+        <svg viewBox="0 0 16 16" className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M3 8h10M9 4l4 4-4 4" />
+        </svg>
+      ) : null}
     </a>
   );
 }

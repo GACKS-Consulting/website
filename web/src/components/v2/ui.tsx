@@ -53,8 +53,8 @@ export function Section({
 }
 
 /**
- * The GACKS signature: the small yellow square from the G mark, used as the
- * marker for anything new or live. Nowhere else.
+ * The GACKS signature: the small yellow square from the G mark. It marks
+ * section labels and anything new or live, and nothing else.
  */
 export function Marker({ className }: { className?: string }) {
   return <span aria-hidden className={cx("inline-block size-1.5 shrink-0 rounded-[1.5px] bg-accent", className)} />;
@@ -62,7 +62,12 @@ export function Marker({ className }: { className?: string }) {
 
 /** Small label above a heading. Sentence case, quiet. */
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cx("text-sm text-faint", className)}>{children}</p>;
+  return (
+    <p className={cx("flex items-center gap-2 text-sm text-muted", className)}>
+      <Marker />
+      {children}
+    </p>
+  );
 }
 
 /**
@@ -110,11 +115,15 @@ const buttonBase =
   "inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
 
 const buttonVariants = {
-  // Off-white on dark, ink on light. Blue is kept for the few places it means something.
-  primary: "bg-fg text-canvas hover:opacity-90",
+  // Brand blue with white text (6.5:1). Used for the main action in a view.
+  primary: "bg-brand text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.16)] hover:bg-brand-hover",
+  inverse: "bg-fg text-canvas hover:opacity-90",
+  // Yellow on brand-blue surfaces, like the logo.
+  accent: "bg-accent text-[#16171a] hover:bg-[#fff06b]",
+  // Quiet button on brand-blue surfaces.
+  onBrand: "bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/15",
   secondary: "bg-surface-2 text-fg shadow-[var(--highlight)] ring-1 ring-line hover:bg-surface-2/70",
   ghost: "text-muted hover:text-fg",
-  brand: "bg-brand text-white hover:bg-brand-hover",
 } as const;
 
 const buttonSizes = {
@@ -261,10 +270,10 @@ export function PlaceholderMark({ children = "Draft" }: { children?: ReactNode }
  */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-2 text-fg", className)}>
+    <span className={cx("inline-flex items-center gap-2.5 text-fg", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- tiny first-party SVG */}
-      <img src="/GACKS%20Logo.svg" alt="" width={24} height={24} className="size-6" />
-      <span className="text-[17px] leading-none font-semibold tracking-[-0.02em]">GACKS</span>
+      <img src="/GACKS%20Logo.svg" alt="" width={28} height={28} className="size-7" />
+      <span className="text-[22px] leading-none font-semibold tracking-[-0.03em]">GACKS</span>
     </span>
   );
 }

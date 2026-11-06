@@ -23,8 +23,11 @@ export function HomeView() {
       <SoftwareBento />
       <Websites />
       <SelectedWork />
-      <Testimonials />
-      <WhyGacks />
+      {/* Colour break: these two sections flip to the opposite theme. */}
+      <div className="band-invert">
+        <Testimonials />
+        <WhyGacks />
+      </div>
       <FromTheBlog />
       <Faq />
       <FinalCta />

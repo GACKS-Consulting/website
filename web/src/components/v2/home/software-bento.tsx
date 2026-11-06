@@ -15,18 +15,20 @@ import { ArrowLink, Container, PhoneFrame, Section, SectionHeading, Tag, TagLine
 // Asteli as a full-width feature, then Reservli beside the Fishly case,
 // then how enterprise projects run. Four tiles, one job each.
 
+// Line icons in the Lucide style (24px grid, 1.5 stroke): search, layers,
+// rocket, life buoy.
+const stepIcons = [
+  <path key="d" d="m21 21-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z" />,
+  <path key="a" d="m12 2 9 5-9 5-9-5 9-5Zm-9 10 9 5 9-5M3 17l9 5 9-5" />,
+  <path key="p" d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09ZM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Zm-3-3H4s.55-3.03 2-4c1.62-1.08 5 0 5 0m1 7v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />,
+  <path key="r" d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-6a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.93 4.93l4.24 4.24m5.66 5.66 4.24 4.24m0-14.14-4.24 4.24m-5.66 5.66-4.24 4.24" />,
+];
+
 const steps = [
   ["Discovery", "We map your workflows, people and edge cases before writing code."],
   ["Architecture", "Data model, integrations and access agreed up front."],
   ["Phased delivery", "Short cycles, a pilot with one team, then the rollout."],
   ["Run & support", "Monitoring, maintenance and a named contact."],
-];
-
-const expectations = [
-  "You own your data",
-  "Role-based access",
-  "Connects to your existing tools",
-  "Documentation & training",
 ];
 
 const tile = "relative overflow-hidden rounded-[16px] bg-surface ring-1 ring-line";
@@ -155,22 +157,34 @@ export function SoftwareBento() {
 
           {/* How enterprise projects run */}
           <RevealItem as="article" className={cx(tile, "p-6 sm:p-8 lg:col-span-6")}>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <h3 className="text-[17px] font-medium text-fg">How we work with larger companies</h3>
-              <StartProjectButton location="bento-custom" service="custom" step="form" variant="secondary">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h3 className="text-[22px] leading-[1.3] font-medium tracking-[-0.02em] text-balance text-fg">
+                  From discovery to rollout, in four phases
+                </h3>
+              </div>
+              <StartProjectButton location="bento-custom" service="custom" step="form" variant="secondary" className="self-start sm:self-auto">
                 Discuss a project
               </StartProjectButton>
             </div>
-            <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            <ol className="relative mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {/* One continuous line through the icons, so the four phases read as a sequence. */}
+              <span aria-hidden className="absolute top-[18px] right-0 left-0 hidden h-px bg-line-strong lg:block" />
               {steps.map(([title, body], i) => (
-                <li key={title} className="border-t border-line pt-4">
-                  <span className="font-mono text-xs text-faint">0{i + 1}</span>
-                  <p className="mt-3 text-[15px] font-medium text-fg">{title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{body}</p>
+                <li key={title} className="relative">
+                  <span className="grid size-9 place-items-center rounded-[10px] bg-surface-2 text-fg shadow-[var(--highlight)] ring-1 ring-line-strong">
+                    <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      {stepIcons[i]}
+                    </svg>
+                  </span>
+                  <p className="mt-5 flex items-baseline gap-2 text-[15px] font-medium text-fg">
+                    <span className="font-mono text-xs font-normal text-brand-text">0{i + 1}</span>
+                    {title}
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
                 </li>
               ))}
             </ol>
-            <TagLine items={expectations} className="mt-8 border-t border-line pt-5" />
           </RevealItem>
         </RevealGroup>
       </Container>
