@@ -117,7 +117,7 @@ export function DemoFab({
                   {/* pr keeps the pill from hugging the last letter */}
                   <span className="pr-1.5">
                     Click me to book your{" "}
-                    <span className="font-serif font-normal italic tracking-normal text-[#FFE733]">
+                    <span className="font-normal tracking-normal text-[#FFE733]">
                       free
                     </span>{" "}
                     demo

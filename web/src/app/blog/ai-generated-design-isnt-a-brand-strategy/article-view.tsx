@@ -88,7 +88,7 @@ export function ArticleView() {
             width={1440}
             height={960}
             frame={false}
-            caption="Strong visual identity is built from decisions that work together â€” not a single generated image."
+            caption="Strong visual identity is built from decisions that work together — not a single generated image."
           />
 
           <H2 id="design-needs-judgment">Design needs judgment</H2>

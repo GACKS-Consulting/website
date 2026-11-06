@@ -18,6 +18,7 @@ type Payload = {
   billingPreference?: string;
   timeframe?: string;
   message?: string;
+  source?: string;
   company?: string; // honeypot
 };
 
@@ -74,7 +75,8 @@ export async function POST(request: Request) {
         billingPreference,
         timeframe,
         message,
-        source: "website-contact",
+        // Allow-listed so the sheet column stays clean.
+        source: body.source === "start-project-dialog" ? "start-project-dialog" : "website-contact",
         pageUrl: headers.get("referer") ?? "",
         referrer: headers.get("referer") ?? "",
         userAgent: headers.get("user-agent") ?? "",

@@ -29,7 +29,7 @@ export function DesignHero() {
             className="max-w-[810px] font-sans text-[clamp(2.75rem,5.83vw,5.25rem)] leading-[0.795] font-medium tracking-[-0.05em] text-[#111]"
           >
             Make your <span className="text-[#1B46F4]">business</span> look{" "}
-            <span className="font-serif font-normal italic tracking-normal">
+            <span className="font-normal tracking-normal">
               established.
             </span>
           </motion.h1>

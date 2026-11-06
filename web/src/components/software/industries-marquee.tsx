@@ -22,7 +22,7 @@ export function IndustriesMarquee() {
           >
             {industries.map((industry) => (
               <li key={industry} className="flex items-center">
-                <span className="px-8 font-serif text-[clamp(2.5rem,5vw,4.5rem)] leading-none text-white italic">
+                <span className="px-8 text-[clamp(2.5rem,5vw,4.5rem)] leading-none text-white">
                   {industry}
                 </span>
                 <span className="size-2 shrink-0 rounded-full bg-white/80" />

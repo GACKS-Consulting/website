@@ -11,7 +11,7 @@ export function ContactHero() {
         className="text-5xl font-medium leading-[0.95] tracking-tight text-[#111] sm:text-6xl"
       >
         Level up your business{" "}
-        <span className="font-serif font-normal italic">today</span>
+        <span className="font-normal">today</span>
       </motion.h1>
       <motion.p
         variants={fadeUp}

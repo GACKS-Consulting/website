@@ -1,15 +1,33 @@
-import { HomeHero } from "@/components/home/home-hero";
-import { Services } from "@/components/home/services";
-import { PortfolioCarousel } from "@/components/ui/portfolio-carousel";
-import { CtaSection } from "@/components/ui/cta-section";
+import { Hero } from "@/components/v2/home/hero";
+import { SoftwareBento } from "@/components/v2/home/software-bento";
+import {
+  Faq,
+  FinalCta,
+  FromTheBlog,
+  ProofBar,
+  SelectedWork,
+  ServicesOverview,
+  Testimonials,
+  Websites,
+  WhyGacks,
+} from "@/components/v2/home/sections";
 
+// v2 homepage. Section order and copy: plans/site-v2-home-and-header.md §7.
+// `data-v2` opts <main> out of the legacy light-only styling in globals.css.
 export function HomeView() {
   return (
-    <div>
-      <HomeHero />
-      <Services />
-      <PortfolioCarousel />
-      <CtaSection />
+    <div data-v2 className="bg-canvas text-fg">
+      <Hero />
+      <ProofBar />
+      <ServicesOverview />
+      <SoftwareBento />
+      <Websites />
+      <SelectedWork />
+      <Testimonials />
+      <WhyGacks />
+      <FromTheBlog />
+      <Faq />
+      <FinalCta />
     </div>
   );
 }

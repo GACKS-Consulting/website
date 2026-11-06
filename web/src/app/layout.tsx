@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { Figtree, Geist, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/v2/header";
+import { Footer } from "@/components/v2/footer";
+import { StartProjectProvider } from "@/components/v2/start-project";
+import { themeScript } from "@/components/v2/theme-toggle";
 import { ContactFab } from "@/components/layout/contact-fab";
 import { absoluteUrl, organization, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -23,21 +25,14 @@ const organizationJsonLd = {
   sameAs: organization.sameAs,
 };
 
-const figtree = Figtree({
-  subsets: ["latin"],
-  variable: "--font-figtree",
-});
-
 const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist",
 });
 
-const instrumentSerif = Instrument_Serif({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
+  variable: "--font-geist-mono",
 });
 
 export const metadata: Metadata = {
@@ -74,9 +69,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${figtree.variable} ${geist.variable} ${instrumentSerif.variable}`}
+      data-theme="dark"
+      // The pre-paint theme script may change data-theme before hydration.
+      suppressHydrationWarning
+      className={`${geist.variable} ${geistMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="relative flex min-h-screen flex-col font-sans antialiased">
+        <StartProjectProvider>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-RTCHD8GD76"
           strategy="afterInteractive"
@@ -95,10 +97,11 @@ export default function RootLayout({
         />
         <Header />
         <WebsiteTracker />
-        <main className="flex-1">{children}</main>
+        <main id="main" className="flex-1">{children}</main>
         <Footer />
-        {/* Site-wide, minus /contact and /blog/* — see the component. */}
+        {/* Old pages only: v2 pages have WhatsApp in the header and final CTA. */}
         <ContactFab />
+        </StartProjectProvider>
       </body>
     </html>
   );

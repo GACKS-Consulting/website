@@ -9,7 +9,7 @@ export function SoftwarePortfolioView() {
         title={
           <>
             Platforms we&rsquo;ve{" "}
-            <span className="font-serif text-[1.1em] italic">engineered</span>
+            <span className="text-[1.1em]">engineered</span>
           </>
         }
         description="ERPs, dashboards and mobile apps built around how a business actually runs. Scroll to walk through them."

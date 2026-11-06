@@ -72,7 +72,7 @@ export function AboutHero() {
               className="mt-6 font-sans text-[clamp(2.75rem,6vw,5.25rem)] leading-[0.95] font-medium tracking-[-0.03em] text-white"
             >
               We build software that drives{" "}
-              <span className="font-serif text-[#3B82F6] italic">growth.</span>
+              <span className="text-[#3B82F6]">growth.</span>
             </motion.h1>
             <motion.p
               variants={fadeUp}

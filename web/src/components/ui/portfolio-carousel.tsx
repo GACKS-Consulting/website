@@ -98,7 +98,7 @@ const DEFAULT_INTRO: Intro = {
       Don&rsquo;t take our word for it.{" "}
       {/* Block, not a natural wrap: the sentence break is the whole rhythm of
           the line, and letting it reflow puts "for it. Visit" together. */}
-      <span className="block font-serif italic tracking-[-0.02em] text-[#1B46F4]">
+      <span className="block tracking-[-0.02em] text-[#1B46F4]">
         Visit them.
       </span>
     </>

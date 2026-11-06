@@ -22,7 +22,7 @@ export function SoftwareHero() {
           >
             Software built for{" "}
             <span className="text-[#1B46F4]">every</span>{" "}
-            <span className="font-serif italic">industry.</span>
+            <span>industry.</span>
           </motion.h1>
 
           <motion.p

@@ -339,7 +339,7 @@ export function Concepts() {
               </p>
               <h2 className="mt-4 max-w-[640px] font-sans text-[clamp(2rem,3.33vw,3rem)] leading-[1.05] font-medium tracking-[-0.05em] text-[#111]">
                 Ideas we&rsquo;d love to{" "}
-                <span className="font-serif italic tracking-[-0.02em] text-[#1B46F4]">
+                <span className="tracking-[-0.02em] text-[#1B46F4]">
                   build.
                 </span>
               </h2>

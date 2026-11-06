@@ -30,7 +30,7 @@ export function BlogHero() {
             className="mt-5 font-sans text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[0.95] font-medium tracking-[-0.05em] text-[#111]"
           >
             Weekly, from the{" "}
-            <span className="block font-serif font-normal italic tracking-normal">
+            <span className="block font-normal tracking-normal">
               GACKS Team
             </span>
           </SplitHeading>

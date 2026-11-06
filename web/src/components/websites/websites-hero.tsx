@@ -42,7 +42,7 @@ export function WebsitesHero({ variant = "image" }: { variant?: WebsitesHeroVari
                 after "presence", and that break has to survive every viewport. */}
             <span className="block">
               with{" "}
-              <span className="font-serif font-normal italic tracking-normal">
+              <span className="font-normal tracking-normal">
                 High Quality Websites
               </span>
             </span>

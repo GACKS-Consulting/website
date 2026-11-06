@@ -78,7 +78,7 @@ export function OurProcess() {
             </div>
             <span
               aria-hidden
-              className="hidden font-serif text-[100px] leading-none tracking-[-0.05em] text-gray-200 italic sm:block"
+              className="hidden text-[100px] leading-none tracking-[-0.05em] text-gray-200 sm:block"
             >
               {step.number}
             </span>

@@ -1,0 +1,171 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { motion, useScroll, useSpring } from "framer-motion";
+import type { LiveSite } from "@/lib/work";
+import { BrowserFrame, cx } from "./ui";
+
+// Live client sites as a carousel. Native scroll-snap does the heavy lifting
+// (touch swipe, trackpads, keyboard), with arrow buttons, mouse drag and a
+// progress bar on top. Cards stay real links to the live sites.
+
+export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
+  const track = useRef<HTMLUListElement>(null);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+  const drag = useRef({ active: false, moved: false, x: 0, left: 0 });
+
+  const { scrollXProgress } = useScroll({ container: track });
+  const progress = useSpring(scrollXProgress, { stiffness: 300, damping: 40, restDelta: 0.001 });
+
+  const sync = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
+    setAtStart(el.scrollLeft <= 4);
+    setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    sync();
+    el.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      el.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, [sync]);
+
+  const step = (direction: 1 | -1) => {
+    const el = track.current;
+    const card = el?.querySelector("li");
+    if (!el || !card) return;
+    el.scrollBy({ left: direction * (card.clientWidth + 12), behavior: "smooth" });
+  };
+
+  // Mouse drag (touch already scrolls natively).
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || !track.current) return;
+    drag.current = { active: true, moved: false, x: e.clientX, left: track.current.scrollLeft };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const el = track.current;
+    if (!drag.current.active || !el) return;
+    const dx = e.clientX - drag.current.x;
+    if (Math.abs(dx) > 4 && !drag.current.moved) {
+      drag.current.moved = true;
+      el.style.scrollSnapType = "none";
+      el.style.cursor = "grabbing";
+    }
+    if (drag.current.moved) el.scrollLeft = drag.current.left - dx;
+  };
+  const endDrag = () => {
+    const el = track.current;
+    if (!drag.current.active || !el) return;
+    drag.current.active = false;
+    el.style.cursor = "";
+    if (drag.current.moved) {
+      // Let snapping settle the card back onto a stop.
+      const left = el.scrollLeft;
+      el.style.scrollSnapType = "";
+      el.scrollLeft = left;
+    }
+  };
+
+  return (
+    <div>
+      <ul
+        ref={track}
+        aria-label="Live client websites"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerLeave={endDrag}
+        onClickCapture={(e) => {
+          // A drag that ends over a link must not open it.
+          if (drag.current.moved) {
+            e.preventDefault();
+            e.stopPropagation();
+            drag.current.moved = false;
+          }
+        }}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 select-none [scrollbar-width:none] sm:px-6 xl:scroll-px-[calc((100vw-1200px)/2+1.5rem)] xl:px-[calc((100vw-1200px)/2+1.5rem)] [&::-webkit-scrollbar]:hidden"
+      >
+        {sites.map((site) => (
+          <li key={site.slug} className="w-[82vw] max-w-[440px] shrink-0 snap-start sm:w-[440px]">
+            <a
+              href={site.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              draggable={false}
+              aria-label={`${site.name}, ${site.kind}. Visit the live site (opens in a new tab)`}
+              className="group block"
+            >
+              <BrowserFrame url={site.url.replace("https://", "")}>
+                <Image
+                  src={site.shot.src}
+                  alt={site.shot.alt}
+                  width={site.shot.width}
+                  height={site.shot.height}
+                  draggable={false}
+                  sizes="440px"
+                  className="pointer-events-none aspect-[16/10] w-full object-cover object-top"
+                />
+              </BrowserFrame>
+              <div className="mt-4 flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[15px] font-medium text-fg">{site.name}</p>
+                  <p className="mt-0.5 text-[13px] text-faint">{site.kind}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{site.oneLiner}</p>
+                </div>
+                <span className="shrink-0 text-sm text-muted transition-colors duration-150 group-hover:text-fg">
+                  Visit ↗
+                </span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mx-auto mt-8 flex max-w-[1200px] items-center gap-6 px-4 sm:px-6">
+        <div className="relative h-px flex-1 overflow-hidden bg-line-strong">
+          <motion.div style={{ scaleX: progress }} className="absolute inset-0 origin-left bg-fg" />
+        </div>
+        <div className="flex gap-2">
+          <CarouselButton label="Previous site" disabled={atStart} onClick={() => step(-1)} direction="left" />
+          <CarouselButton label="Next site" disabled={atEnd} onClick={() => step(1)} direction="right" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CarouselButton({
+  label,
+  disabled,
+  onClick,
+  direction,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  direction: "left" | "right";
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className={cx(
+        "grid size-10 place-items-center rounded-lg bg-surface-2 text-fg shadow-[var(--highlight)] ring-1 ring-line transition-[opacity,background-color] duration-150 hover:bg-surface disabled:opacity-40",
+      )}
+    >
+      <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+        {direction === "left" ? <path d="M10 3.5 5.5 8l4.5 4.5" /> : <path d="M6 3.5 10.5 8 6 12.5" />}
+      </svg>
+    </button>
+  );
+}

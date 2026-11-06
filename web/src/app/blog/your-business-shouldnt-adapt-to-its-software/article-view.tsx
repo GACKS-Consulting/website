@@ -16,7 +16,7 @@ export function ArticleView() {
 
       <ArticleHero article={article}>
         Your Business Shouldn&apos;t Have to Adapt to{" "}
-        <span className="font-serif font-normal italic tracking-normal">
+        <span className="font-normal tracking-normal">
           Its Software
         </span>
       </ArticleHero>

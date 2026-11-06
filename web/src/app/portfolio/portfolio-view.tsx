@@ -10,7 +10,7 @@ export function PortfolioView() {
         title={
           <>
             Websites we&rsquo;ve{" "}
-            <span className="font-serif text-[1.1em] italic">put live</span>
+            <span className="text-[1.1em]">put live</span>
           </>
         }
         description="Every site here is running today — open any of them. Below, the Figma directions we explored along the way."

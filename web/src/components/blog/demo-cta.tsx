@@ -61,7 +61,7 @@ export function DemoCta({
               <RevealItem>
                 <h2 className="font-sans text-[clamp(2rem,3.2vw,2.75rem)] leading-[1] font-medium tracking-[-0.045em] text-white">
                   {heading}
-                  <span className="block font-serif font-normal italic tracking-normal text-[#FFE733]">
+                  <span className="block font-normal tracking-normal text-[#FFE733]">
                     {headingAccent}
                   </span>
                 </h2>

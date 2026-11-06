@@ -49,7 +49,7 @@ export const articles: Article[] = [
     ],
     regions: [],
     coverLabel:
-      "GACKS â€” why AI-generated design is not a brand strategy",
+      "GACKS — why AI-generated design is not a brand strategy",
     featured: true,
   },
   {

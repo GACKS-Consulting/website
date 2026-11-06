@@ -97,7 +97,7 @@ export function DemoForm({
         <motion.div variants={fadeUp}>
           <h3 className="font-sans text-[1.5rem] leading-tight font-medium tracking-[-0.035em] text-[#111]">
             Book your{" "}
-            <span className="font-serif font-normal italic tracking-normal text-[#1B46F4]">
+            <span className="font-normal tracking-normal text-[#1B46F4]">
               free
             </span>{" "}
             demo

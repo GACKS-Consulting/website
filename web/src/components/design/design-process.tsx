@@ -153,7 +153,7 @@ export function ProcessCards({
                       />
                     )}
                     <span
-                      className={`font-serif ${compact ? "text-4xl" : "text-5xl"} leading-none tracking-[-0.05em] italic ${t.numeral}`}
+                      className={` ${compact ? "text-4xl" : "text-5xl"} leading-none tracking-[-0.05em] ${t.numeral}`}
                     >
                       {step.number}
                     </span>

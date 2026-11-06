@@ -30,7 +30,8 @@ export function ContactFab() {
   const reduceMotion = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
 
-  const hidden = pathname.startsWith("/blog") || pathname.startsWith("/proposal/");
+  // v2 pages (currently just the homepage) carry WhatsApp in the header.
+  const hidden = pathname === "/" || pathname.startsWith("/blog");
 
   useEffect(() => {
     if (hidden) return;
@@ -99,7 +100,7 @@ export function ContactFab() {
               {/* pr keeps the pill from hugging the last letter */}
               <span className="pr-1.5">
                 Chat on{" "}
-                <span className="font-serif font-normal italic tracking-normal text-white">
+                <span className="font-normal tracking-normal text-white">
                   WhatsApp
                 </span>
               </span>

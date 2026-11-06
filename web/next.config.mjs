@@ -1,5 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Site v2 redirects (plans/site-v2-home-and-header.md §4). /software and
+  // /portfolio get their redirects when /custom-development and /work ship.
+  async redirects() {
+    return [
+      // Client proposals were removed from the site.
+      { source: "/proposal/:path*", destination: "/", permanent: true },
+    ];
+  },
   images: {
     // Blog images are hosted on our Cloudflare R2 asset bucket rather than
     // shipped in /public, so next/image needs the host allow-listed.

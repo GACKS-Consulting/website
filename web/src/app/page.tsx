@@ -4,7 +4,7 @@ import { absoluteUrl, siteName } from "@/lib/site";
 
 const url = absoluteUrl("/");
 const description =
-  "GACKS Consulting builds websites, custom software and the tracking behind them for businesses in Mauritius, the UAE and across Africa.";
+  "GACKS is a Mauritian software company: websites, ready-to-run software like Asteli and Reservli, and custom systems for larger businesses.";
 
 export const metadata: Metadata = {
   // title.absolute skips the layout's "%s - GACKS Consulting" template, since
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     type: "website",
     url,
     siteName,
-    title: "GACKS Consulting - Websites, Software & Design",
+    title: "GACKS - Websites, software & custom systems in Mauritius",
     description,
     images: [{ url: absoluteUrl("/og-default.png"), width: 1050, height: 630 }],
   },
