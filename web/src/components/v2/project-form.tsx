@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { buttonClass, cx } from "./ui";
@@ -118,8 +119,16 @@ export function ProjectForm({
         </p>
       ) : null}
 
-      <div className={cx("flex flex-wrap items-center gap-3 pt-2", secondaryAction ? "justify-between" : "justify-end")}>
-        {secondaryAction}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        {secondaryAction ?? (
+          <p className="max-w-[300px] text-[13px] leading-snug text-faint">
+            We only use your details to reply to you. See our{" "}
+            <Link href="/privacy" className="text-muted underline decoration-line-strong underline-offset-2 hover:text-fg">
+              privacy policy
+            </Link>
+            .
+          </p>
+        )}
         <button
           type="submit"
           disabled={status === "sending"}

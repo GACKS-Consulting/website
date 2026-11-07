@@ -53,7 +53,7 @@ export const moduleGroups: Group[] = [
   {
     name: "Procurement",
     icon: <><circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" /><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></>,
-    items: ["Suppliers", "Purchase orders", "Purchases", "Import purchase orders", "Bulk purchase orders", "Foreign supplier payments", "Supplier categories", "Order tracking"],
+    items: ["Suppliers", "Purchase orders", "Purchases", "Import purchase orders", "Order tracking"],
   },
   {
     name: "Finance",
@@ -117,7 +117,7 @@ export const moduleGroups: Group[] = [
   {
     name: "Maps & field work",
     icon: <><path d="M14.1 6.03a2 2 0 0 0 1.8 0l3.65-1.83A1 1 0 0 1 21 5.1v12.28a1 1 0 0 1-.55.9l-4.55 2.27a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.65 1.83A1 1 0 0 1 3 19.38V7.1a1 1 0 0 1 .55-.9L8.1 3.93a2 2 0 0 1 1.8 0Z" /><path d="M15 5.76v15M9 3.24v15" /></>,
-    items: ["Incident reporting", "Live map dashboards", "Route planning", "Priority scoring", "Duplicate detection", "Community upvotes"],
+    items: ["Incident reporting", "Live map dashboards", "Route planning", "Priority scoring", "Community upvotes"],
   },
   {
     name: "Web & content",

@@ -168,7 +168,7 @@ export function Header() {
                                   <MenuItem
                                     key={item.href}
                                     href={item.href}
-                                    icon={<MenuIcon>{SERVICE_ICONS[i]}</MenuIcon>}
+                                    icon={<MenuIcon tone={SERVICE_TONES[i]}>{SERVICE_ICONS[i]}</MenuIcon>}
                                     title={item.label}
                                     meta={item.tag}
                                     description={item.description}
@@ -295,13 +295,26 @@ export function Header() {
 const SERVICE_ICONS = [
   <><rect key="a" width="20" height="16" x="2" y="4" rx="2" /><path key="b" d="M2 9h20M6 6.5h.01M9 6.5h.01" /></>,
   <><path key="a" d="m12 2 9 5-9 5-9-5 9-5Z" /><path key="b" d="m3 12 9 5 9-5M3 17l9 5 9-5" /></>,
-  <><path key="a" d="M15.7 4.3a2.4 2.4 0 0 1 3.4 3.4L7.5 19.3 3 21l1.7-4.5Z" /><path key="b" d="m14 6 4 4" /></>,
+  <><path key="a" d="M15.7 4.3a2.4 2.4 0 0 1 3.4 3.4L7.5 19.3 3 21l1.7-4.5Z" /><path key="b" d="m14 6 4 4" stroke="#FFD60A" /></>,
 ];
 
-function MenuIcon({ children }: { children: React.ReactNode }) {
+// Tiles in the logo palette: white on blue, ink on yellow,
+// and white on ink with a yellow nib.
+const SERVICE_TONES = [
+  "bg-[#1B46F4] text-white",
+  "bg-[#FFD60A] text-[#111111]",
+  "bg-[#111111] text-white ring-1 ring-white/10",
+];
+
+function MenuIcon({ tone, children }: { tone: string; children: React.ReactNode }) {
   return (
-    <span className="grid size-8 place-items-center rounded-[8px] bg-surface-2 text-muted ring-1 ring-line transition-colors duration-150 group-hover:text-fg">
-      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <span
+      className={cx(
+        "grid size-8 place-items-center rounded-[8px] shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-150 ease-out group-hover:-rotate-6",
+        tone,
+      )}
+    >
+      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         {children}
       </svg>
     </span>

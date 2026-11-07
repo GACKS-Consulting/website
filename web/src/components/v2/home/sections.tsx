@@ -13,6 +13,7 @@ import { Reveal, RevealGroup, RevealItem } from "../reveal";
 import { StartProjectButton, WhatsAppIcon } from "../start-project";
 import { WebsiteCarousel } from "../website-carousel";
 import { CountUp } from "../count-up";
+import { ReplyThread } from "./reply-thread";
 import {
   ArrowLink,
   BrowserFrame,
@@ -94,7 +95,7 @@ export function ServicesOverview() {
       title: "Websites",
       cta: "Explore websites",
       span: "lg:col-span-5",
-      body: "Hand-made websites and online stores that load fast and bring in enquiries. From Rs 8,500.",
+      body: "Hand-made websites and online stores that load fast and bring in enquiries.",
       visual: (
         <Image
           src={liveSites[1].shot.src}
@@ -381,7 +382,7 @@ const advantages: { title: string; body: string; icon: React.ReactNode }[] = [
   { title: "Local team", body: "Our team is available to come and meet you in person.", icon: icon.pin },
   { title: "Local payments", body: "We work with multiple providers so your business gets its preferred payment processor.", icon: icon.card },
   { title: "Data protection", body: "Built with the Data Protection Act 2017 in mind.", icon: icon.shield },
-  { title: "Clear pricing in Mauritian Rupees (Rs)", body: "Packages up front. Custom work quoted phase by phase.", icon: icon.note },
+  { title: "Fixed quotes in Mauritian Rupees (Rs)", body: "Agreed before we start. Custom work quoted phase by phase.", icon: icon.note },
   { title: "We stay after launch", body: "Hosting, care plans and real support on WhatsApp.", icon: icon.chat },
   { title: "Multilingual", body: "Our team speaks English, Creole and French, so you can work with us in the language you prefer.", icon: icon.languages },
 ];
@@ -527,8 +528,8 @@ export function FinalCta() {
   return (
     <section className="pb-24 sm:pb-32">
       <Container>
-        <Reveal className="grid gap-12 overflow-hidden rounded-[20px] bg-surface p-6 ring-1 ring-line sm:p-12 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-16">
-          <div>
+        <Reveal className="grid gap-12 overflow-hidden rounded-[20px] bg-surface p-6 ring-1 ring-line sm:p-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16">
+          <div className="lg:self-center">
             <h2 className="text-[32px] leading-[1.08] font-medium tracking-[-0.025em] text-balance text-fg sm:text-[44px]">
               Have a project in mind?
             </h2>
@@ -572,8 +573,7 @@ export function FinalCta() {
               </a>
             </p>
           </div>
-          {/* Reserved for an illustration later. */}
-          <div aria-hidden className="hidden lg:block" />
+          <ReplyThread />
         </Reveal>
       </Container>
     </section>

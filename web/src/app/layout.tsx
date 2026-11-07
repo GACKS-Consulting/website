@@ -4,7 +4,6 @@ import Script from "next/script";
 import { Header } from "@/components/v2/header";
 import { Footer } from "@/components/v2/footer";
 import { themeScript } from "@/components/v2/theme-toggle";
-import { ContactFab } from "@/components/layout/contact-fab";
 import { absoluteUrl, organization, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 import { WebsiteTracker } from "@/components/analytics/website-tracker";
@@ -99,7 +98,6 @@ export default function RootLayout({
         <main id="main" className="flex-1">{children}</main>
         <Footer />
         {/* Old pages only: v2 pages have WhatsApp in the header and final CTA. */}
-        <ContactFab />
         </>
       </body>
     </html>

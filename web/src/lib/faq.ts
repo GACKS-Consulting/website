@@ -1,11 +1,11 @@
 export type Faq = { question: string; answer: string };
 
-// TODO: confirm prices and timelines before launch (plan §10).
+// No prices here: every project gets a fixed quote instead.
 export const homeFaq: Faq[] = [
   {
     question: "How much does a website cost?",
     answer:
-      "Website packages start at Rs 8,500 for a focused one-page site, and online stores start at Rs 19,500. Hosting and care start at Rs 1,000 a month. You get a fixed quote before any work begins.",
+      "It depends on what you need: the number of pages, an online store, payments and integrations. Tell us about your project and we send a fixed quote in rupees before any work begins, with hosting and care priced alongside it.",
   },
   {
     question: "How long does it take?",
