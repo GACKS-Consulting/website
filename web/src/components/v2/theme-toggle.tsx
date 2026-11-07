@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useT } from "@/lib/i18n";
 import { cx } from "./ui";
 
 export const THEME_KEY = "gacks-theme";
@@ -25,6 +26,7 @@ const readTheme = (): Theme =>
   document.documentElement.dataset.theme === "light" ? "light" : "dark";
 
 export function ThemeToggle({ className }: { className?: string }) {
+  const t = useT();
   const theme = useSyncExternalStore(subscribe, readTheme, () => "dark" as Theme);
   const next: Theme = theme === "light" ? "dark" : "light";
 
@@ -37,7 +39,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           localStorage.setItem(THEME_KEY, next);
         } catch {}
       }}
-      aria-label={`Switch to ${next} theme`}
+      aria-label={t(`Switch to ${next} theme`, `Passer au thème ${next === "dark" ? "sombre" : "clair"}`)}
       data-analytics-label={`theme_toggle:${next}`}
       className={cx(
         "grid size-9 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-fg",

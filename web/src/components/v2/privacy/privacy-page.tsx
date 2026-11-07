@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import { H2, LI, P, Strong, Table, UL } from "@/components/blog/prose";
 import { organization } from "@/lib/site";

@@ -3,8 +3,9 @@
 import { useId, useState } from "react";
 import Image from "next/image";
 import { routes } from "@/lib/navigation";
-import { asteli, asteliFeatures, reservli, type AsteliView } from "@/lib/products";
-import { fishly } from "@/lib/work";
+import { useT, type T } from "@/lib/i18n";
+import { getAsteli, getAsteliFeatures, getReservli, type AsteliView } from "@/lib/products";
+import { getFishly } from "@/lib/work";
 import { AsteliMock } from "../asteli-mock";
 import { ReservliMark, ReservliPhone } from "../reservli-mock";
 import { RevealGroup, RevealItem } from "../reveal";
@@ -24,16 +25,34 @@ const stepIcons = [
   <path key="r" d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-6a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.93 4.93l4.24 4.24m5.66 5.66 4.24 4.24m0-14.14-4.24 4.24m-5.66 5.66-4.24 4.24" />,
 ];
 
-const steps = [
-  ["Discovery", "We map your workflows, people and edge cases before writing code."],
-  ["Architecture", "Data model, integrations and access agreed up front."],
-  ["Phased delivery", "Short cycles, a pilot with one team, then the rollout."],
-  ["Run & support", "Monitoring, maintenance and a named contact."],
+const getSteps = (t: T) => [
+  [
+    t("Discovery", "Découverte"),
+    t("We map your workflows, people and edge cases before writing code.", "Nous cartographions vos processus, vos équipes et vos cas particuliers avant d’écrire du code."),
+  ],
+  [
+    "Architecture",
+    t("Data model, integrations and access agreed up front.", "Modèle de données, intégrations et accès convenus dès le départ."),
+  ],
+  [
+    t("Phased delivery", "Livraison par phases"),
+    t("Short cycles, a pilot with one team, then the rollout.", "Des cycles courts, un pilote avec une équipe, puis le déploiement."),
+  ],
+  [
+    t("Run & support", "Exploitation et support"),
+    t("Monitoring, maintenance and a named contact.", "Supervision, maintenance et un interlocuteur dédié."),
+  ],
 ];
 
 const tile = "relative overflow-hidden rounded-[16px] bg-surface ring-1 ring-line";
 
 export function SoftwareBento() {
+  const t = useT();
+  const asteli = getAsteli(t);
+  const reservli = getReservli(t);
+  const asteliFeatures = getAsteliFeatures(t);
+  const fishly = getFishly(t);
+  const steps = getSteps(t);
   const [view, setView] = useState<AsteliView>("store");
   const id = useId();
 
@@ -41,10 +60,13 @@ export function SoftwareBento() {
     <Section id="software">
       <Container>
         <SectionHeading
-          label="Software"
-          title="Ready to run for growing businesses."
-          muted="Built from scratch for larger ones"
-          intro="Products we own and keep improving, and custom platforms for companies whose operation doesn't fit a template."
+          label={t("Software", "Logiciels")}
+          title={t("Ready to run for growing businesses.", "Prêts à l’emploi pour les entreprises en croissance.")}
+          muted={t("Built from scratch for larger ones", "Conçus sur mesure pour les plus grandes")}
+          intro={t(
+            "Products we own and keep improving, and custom platforms for companies whose operation doesn't fit a template.",
+            "Des produits que nous possédons et améliorons en continu, et des plateformes sur mesure pour les entreprises dont l’activité ne rentre dans aucun modèle.",
+          )}
         />
 
         <RevealGroup className="mt-14 grid gap-3 lg:grid-cols-6">
@@ -61,7 +83,7 @@ export function SoftwareBento() {
               </p>
               <p className="mt-3 text-[15px] leading-relaxed text-muted">{asteli.description}</p>
 
-              <div role="tablist" aria-label="Asteli features" aria-orientation="vertical" className="mt-8 grid gap-1">
+              <div role="tablist" aria-label={t("Asteli features", "Fonctionnalités d’Asteli")} aria-orientation="vertical" className="mt-8 grid gap-1">
                 {asteliFeatures.map((f) => {
                   const active = view === f.id;
                   return (
@@ -86,9 +108,9 @@ export function SoftwareBento() {
 
               <div className="mt-8 flex flex-wrap items-center gap-4 lg:mt-auto lg:pt-8">
                 <StartProjectButton location="bento-asteli" service="asteli">
-                  Book a demo
+                  {t("Book a demo", "Réserver une démo")}
                 </StartProjectButton>
-                <ArrowLink href={routes.asteli}>Explore Asteli</ArrowLink>
+                <ArrowLink href={routes.asteli}>{t("Explore Asteli", "Découvrir Asteli")}</ArrowLink>
               </div>
             </div>
 
@@ -116,7 +138,7 @@ export function SoftwareBento() {
               <p className="mt-3 text-[15px] leading-relaxed text-muted">{reservli.description}</p>
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <StartProjectButton location="bento-reservli" service="reservli" variant="secondary">
-                  Join the waitlist
+                  {t("Join the waitlist", "Rejoindre la liste d’attente")}
                 </StartProjectButton>
               </div>
             </div>
@@ -131,11 +153,11 @@ export function SoftwareBento() {
           {/* Custom development: Fishly */}
           <RevealItem as="article" className={cx(tile, "flex flex-col p-6 sm:p-8 lg:col-span-4")}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <Tag className="text-fg">For larger companies</Tag>
-              <ArrowLink href={routes.fishly} className="max-sm:hidden">Read the Fishly case study</ArrowLink>
+              <Tag className="text-fg">{t("For larger companies", "Pour les grandes entreprises")}</Tag>
+              <ArrowLink href={routes.fishly} className="max-sm:hidden">{t("Read the Fishly case study", "Lire l’étude de cas Fishly")}</ArrowLink>
             </div>
             <h3 className="mt-6 max-w-[520px] text-[22px] leading-[1.3] font-medium tracking-[-0.02em] text-balance text-fg">
-              When off-the-shelf stops fitting, we build the system around you
+              {t("When off-the-shelf stops fitting, we build the system around you", "Quand les solutions toutes faites ne conviennent plus, nous construisons le système autour de vous")}
             </h3>
             <div className="mt-8 overflow-hidden rounded-[10px] ring-1 ring-line">
               <Image
@@ -154,7 +176,7 @@ export function SoftwareBento() {
               <TagLine items={fishly.tags} />
             </div>
             {/* On phones the case-study link follows the screenshot instead of sitting above the headline. */}
-            <ArrowLink href={routes.fishly} className="mt-6 sm:hidden">Read the Fishly case study</ArrowLink>
+            <ArrowLink href={routes.fishly} className="mt-6 sm:hidden">{t("Read the Fishly case study", "Lire l’étude de cas Fishly")}</ArrowLink>
           </RevealItem>
 
           {/* How enterprise projects run */}
@@ -162,11 +184,11 @@ export function SoftwareBento() {
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h3 className="text-[22px] leading-[1.3] font-medium tracking-[-0.02em] text-balance text-fg">
-                  From discovery to rollout, in four phases
+                  {t("From discovery to rollout, in four phases", "De la découverte au déploiement, en quatre phases")}
                 </h3>
               </div>
               <StartProjectButton location="bento-custom" service="custom" variant="secondary" className="self-start sm:self-auto">
-                Discuss a project
+                {t("Discuss a project", "Discuter d’un projet")}
               </StartProjectButton>
             </div>
             <ol className="relative mt-8 grid gap-x-8 gap-y-6 sm:mt-10 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-4">

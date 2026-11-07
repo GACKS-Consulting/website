@@ -1,11 +1,11 @@
-﻿import Link from "next/link";
+﻿import { Link } from "@/i18n/navigation";
 import type { ComponentProps, ReactNode } from "react";
 import { Reveal } from "./reveal";
 
 // v2 primitives. Colours come only from theme tokens (globals.css), so every
 // component here works in dark and light without a dark: variant.
 //
-// Craft rules (see the unslop pass): weights 400â€“500, sentence case, no
+// Craft rules (see the unslop pass): weights 400–500, sentence case, no
 // uppercase tracked labels, blue used rarely, depth from surface steps and
 // hairlines rather than shadows.
 
@@ -174,7 +174,7 @@ export function ArrowLink({
     >
       {children}
       <span aria-hidden className="text-muted">
-        {external ? "â†—" : "â†’"}
+        {external ? "↗" : "→"}
       </span>
     </Link>
   );

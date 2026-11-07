@@ -1,20 +1,58 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
+import { useT, type T } from "@/lib/i18n";
 import { buttonClass, cx, type ButtonSize, type ButtonVariant } from "./ui";
 
 // Every "Start a project" entry point leads to /contact, which offers the form
 // and WhatsApp side by side. ?service=… pre-selects what the visitor needs.
 
-export const serviceOptions = [
-  { id: "websites", label: "Website", whatsapp: "Hi GACKS, I'd like a website for my business." },
-  { id: "asteli", label: "Asteli", whatsapp: "Hi GACKS, I'm interested in Asteli for my shop." },
-  { id: "reservli", label: "Reservli", whatsapp: "Hi GACKS, I'd like to hear about Reservli for my business." },
-  { id: "custom", label: "Custom software", whatsapp: "Hi GACKS, I'd like to discuss a custom software project." },
-  { id: "design", label: "Design", whatsapp: "Hi GACKS, I'd like help with branding and design." },
-  { id: "unsure", label: "Not sure yet", whatsapp: "Hi GACKS, I'd like to discuss a project." },
-] as const;
+export const serviceIds = ["websites", "asteli", "reservli", "custom", "design", "unsure"] as const;
+export type ServiceId = (typeof serviceIds)[number];
 
-export type ServiceId = (typeof serviceOptions)[number]["id"];
+/** Service choices with their label and the WhatsApp opener, in the visitor's language. */
+export function getServiceOptions(t: T): { id: ServiceId; label: string; whatsapp: string }[] {
+  return [
+    {
+      id: "websites",
+      label: t("Website", "Site web"),
+      whatsapp: t("Hi GACKS, I'd like a website for my business.", "Bonjour GACKS, j’aimerais un site web pour mon entreprise."),
+    },
+    {
+      id: "asteli",
+      label: "Asteli",
+      whatsapp: t("Hi GACKS, I'm interested in Asteli for my shop.", "Bonjour GACKS, Asteli m’intéresse pour ma boutique."),
+    },
+    {
+      id: "reservli",
+      label: "Reservli",
+      whatsapp: t(
+        "Hi GACKS, I'd like to hear about Reservli for my business.",
+        "Bonjour GACKS, j’aimerais en savoir plus sur Reservli pour mon entreprise.",
+      ),
+    },
+    {
+      id: "custom",
+      label: t("Custom software", "Logiciel sur mesure"),
+      whatsapp: t(
+        "Hi GACKS, I'd like to discuss a custom software project.",
+        "Bonjour GACKS, j’aimerais discuter d’un projet de logiciel sur mesure.",
+      ),
+    },
+    {
+      id: "design",
+      label: "Design",
+      whatsapp: t(
+        "Hi GACKS, I'd like help with branding and design.",
+        "Bonjour GACKS, j’aimerais de l’aide pour mon image de marque et mon design.",
+      ),
+    },
+    {
+      id: "unsure",
+      label: t("Not sure yet", "Je ne sais pas encore"),
+      whatsapp: t("Hi GACKS, I'd like to discuss a project.", "Bonjour GACKS, j’aimerais discuter d’un projet."),
+    },
+  ];
+}
 
 /** Any "Start a project" style button: goes to the contact page, with the
  *  service pre-selected when one is given. */
@@ -24,7 +62,7 @@ export function StartProjectButton({
   variant = "primary",
   size = "md",
   className,
-  children = "Start a project",
+  children,
 }: {
   service?: ServiceId;
   location: string;
@@ -33,14 +71,16 @@ export function StartProjectButton({
   className?: string;
   children?: ReactNode;
 }) {
+  const t = useT();
+  const isDefault = children === undefined;
   return (
     <Link
       href={`/contact${service ? `?service=${service}` : ""}`}
       data-analytics-label={`start_project_open:${location}${service ? `:${service}` : ""}`}
       className={cx(buttonClass(variant, size, className), "group")}
     >
-      {children}
-      {children === "Start a project" ? (
+      {isDefault ? t("Start a project", "Lancer un projet") : children}
+      {isDefault ? (
         <svg viewBox="0 0 16 16" className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M3 8h10M9 4l4 4-4 4" />
         </svg>

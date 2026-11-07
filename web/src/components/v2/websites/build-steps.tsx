@@ -1,14 +1,36 @@
+import { useT, type T } from "@/lib/i18n";
 import { RevealGroup, RevealItem } from "../reveal";
 import { Marker, cx } from "../ui";
 
 // "How it works" on /websites: the same little website at four stages, so
 // the row reads left to right as one site going from notes to live.
 
-const steps = [
-  { title: "Discovery", body: "We learn about your business, your customers and your competitors." },
-  { title: "Design", body: "A clear layout made around your brand, reviewed with you before we build." },
-  { title: "Build", body: "We build it fast and responsive, and connect your forms, analytics and payments." },
-  { title: "Launch & care", body: "We test, launch and keep it running, with changes when you need them." },
+const getSteps = (t: T) => [
+  {
+    title: t("Discovery", "Découverte"),
+    body: t("We learn about your business, your customers and your competitors.", "Nous apprenons à connaître votre entreprise, vos clients et vos concurrents."),
+  },
+  {
+    title: t("Design", "Conception"),
+    body: t(
+      "A clear layout made around your brand, reviewed with you before we build.",
+      "Une mise en page claire, pensée autour de votre marque et validée avec vous avant de développer.",
+    ),
+  },
+  {
+    title: t("Build", "Développement"),
+    body: t(
+      "We build it fast and responsive, and connect your forms, analytics and payments.",
+      "Nous le développons rapide et adaptatif, et connectons vos formulaires, vos statistiques et vos paiements.",
+    ),
+  },
+  {
+    title: t("Launch & care", "Lancement et suivi"),
+    body: t(
+      "We test, launch and keep it running, with changes when you need them.",
+      "Nous testons, lançons et maintenons le site, avec des modifications quand vous en avez besoin.",
+    ),
+  },
 ];
 
 function MiniBrowser({ url, live, children }: { url?: string; live?: boolean; children: React.ReactNode }) {
@@ -30,7 +52,13 @@ function MiniBrowser({ url, live, children }: { url?: string; live?: boolean; ch
 
 /** Stage 1: questions and notes, no page yet. */
 function Notes() {
-  const rows = ["Who are your customers?", "What do they ask first?", "Who else do they compare?", "What should the site do?"];
+  const t = useT();
+  const rows = [
+    t("Who are your customers?", "Qui sont vos clients ?"),
+    t("What do they ask first?", "Que demandent-ils en premier ?"),
+    t("Who else do they compare?", "À qui vous comparent-ils ?"),
+    t("What should the site do?", "Que doit faire le site ?"),
+  ];
   return (
     <MiniBrowser>
       <div className="grid gap-1.5">
@@ -82,6 +110,7 @@ const INDENT = [0, 1, 2, 3, 3, 2, 2, 2, 1, 0];
 
 /** Stage 3: the page being coded, in a small editor. */
 function Built() {
+  const t = useT();
   const k = "text-brand-text"; // keywords and tags
   const s = "text-[#9a7400] dark:text-accent"; // strings (darker yellow on light for contrast)
   const c = "text-faint"; // punctuation
@@ -91,8 +120,8 @@ function Built() {
     <><span className={k}>export default</span> <span className={k}>function</span> <span className="text-fg">Home</span><span className={c}>() {"{"}</span></>,
     <><span className={k}>return</span> <span className={c}>(</span></>,
     <><span className={c}>&lt;</span><span className={k}>Hero</span></>,
-    <><span className="text-muted">title</span><span className={c}>=</span><span className={s}>&quot;Book your trip&quot;</span></>,
-    <><span className="text-muted">cta</span><span className={c}>=</span><span className={s}>&quot;WhatsApp us&quot;</span></>,
+    <><span className="text-muted">title</span><span className={c}>=</span><span className={s}>&quot;{t("Book your trip", "Réservez votre voyage")}&quot;</span></>,
+    <><span className="text-muted">cta</span><span className={c}>=</span><span className={s}>&quot;{t("WhatsApp us", "Écrivez-nous sur WhatsApp")}&quot;</span></>,
     <><span className={c}>/&gt;</span></>,
     <><span className={c}>&lt;</span><span className={k}>Packages</span> <span className={c}>/&gt;</span></>,
     <><span className={c}>&lt;</span><span className={k}>ContactForm</span> <span className={c}>/&gt;</span></>,
@@ -128,6 +157,7 @@ function Built() {
 
 /** Stage 4: the finished site, live on a laptop. */
 function Live() {
+  const t = useT();
   return (
     <div className="flex aspect-[4/3.35] flex-col items-center justify-end px-1">
       {/* Screen */}
@@ -159,7 +189,7 @@ function Live() {
             </div>
             <span className="absolute right-1.5 bottom-1.5 flex items-center gap-1 rounded-[3px] bg-surface-2 px-1 py-0.5 text-[7px] text-fg ring-1 ring-line">
               <Marker className="size-1" />
-              Live
+              {t("Live", "En ligne")}
             </span>
           </div>
         </div>
@@ -175,6 +205,8 @@ function Live() {
 const visuals = [<Notes key="n" />, <Wireframe key="w" />, <Built key="b" />, <Live key="l" />];
 
 export function BuildSteps() {
+  const t = useT();
+  const steps = getSteps(t);
   return (
     <RevealGroup as="ol" className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((step, i) => (

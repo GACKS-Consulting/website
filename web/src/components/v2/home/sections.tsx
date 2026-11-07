@@ -1,12 +1,14 @@
 import Image from "next/image";
-import Link from "next/link";
-import { articles } from "@/lib/blog";
-import { homeFaq } from "@/lib/faq";
+import { Link } from "@/i18n/navigation";
+import { useLocale } from "next-intl";
+import { articles, getSortedArticles } from "@/lib/blog";
+import { getHomeFaq } from "@/lib/faq";
+import { useT, type T } from "@/lib/i18n";
 import { routes } from "@/lib/navigation";
-import { organization, whatsappUrl } from "@/lib/site";
-import { visibleStats } from "@/lib/stats";
+import { organization, whatsappGreeting, whatsappUrl } from "@/lib/site";
+import { getVisibleStats } from "@/lib/stats";
 import { visibleTestimonials } from "@/lib/testimonials";
-import { fishly, liveSites, selectedWork } from "@/lib/work";
+import { getFishly, getLiveSites, getSelectedWork } from "@/lib/work";
 import { AsteliMock } from "../asteli-mock";
 import { ReservliPhone } from "../reservli-mock";
 import { Reveal, RevealGroup, RevealItem } from "../reveal";
@@ -41,13 +43,14 @@ const clientLogos = [
 ];
 
 export function ProofBar() {
-  const stats = visibleStats();
+  const t = useT();
+  const stats = getVisibleStats(t);
   return (
     <section className="border-y border-line">
       <Container>
       <Reveal className="grid gap-10 py-10 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-10">
-          <p className="max-w-[180px] text-sm text-muted">Trusted by businesses across Mauritius</p>
+          <p className="max-w-[180px] text-sm text-muted">{t("Trusted by businesses across Mauritius", "Des entreprises de tout Maurice nous font confiance")}</p>
           <ul className="flex flex-wrap items-center gap-x-10 gap-y-4">
             {clientLogos.map((logo) => (
               <li key={logo.src}>
@@ -65,7 +68,7 @@ export function ProofBar() {
         {stats.length ? (
           <dl className="grid grid-cols-3 gap-x-4 sm:gap-x-10">
             {stats.map((stat) => (
-              <div key={stat.label} title={`${stat.definition} As of ${stat.asOf}.`}>
+              <div key={stat.label} title={`${stat.definition} ${t("As of", "Au")} ${stat.asOf}.`}>
                 <dt className="sr-only">{stat.label}</dt>
                 <dd>
                   <span className="block text-[22px] leading-none font-medium tracking-[-0.025em] text-fg tabular-nums sm:text-[28px]">
@@ -88,14 +91,20 @@ export function ProofBar() {
 /* ------------------------------------------------------------------ */
 
 export function ServicesOverview() {
+  const t = useT();
+  const liveSites = getLiveSites(t);
+  const fishly = getFishly(t);
   const cards = [
     {
       href: routes.websites,
-      tag: "For SMEs",
-      title: "Websites",
-      cta: "Explore websites",
+      tag: t("For SMEs", "Pour les PME"),
+      title: t("Websites", "Sites web"),
+      cta: t("Explore websites", "Découvrir les sites web"),
       span: "lg:col-span-5",
-      body: "Hand-made websites and online stores that load fast and bring in enquiries.",
+      body: t(
+        "Hand-made websites and online stores that load fast and bring in enquiries.",
+        "Des sites web faits main et des boutiques en ligne qui se chargent vite et génèrent des demandes.",
+      ),
       visual: (
         <Image
           src={liveSites[1].shot.src}
@@ -109,11 +118,14 @@ export function ServicesOverview() {
     },
     {
       href: routes.products,
-      tag: "For SMEs",
+      tag: t("For SMEs", "Pour les PME"),
       title: "Asteli & Reservli",
-      cta: "Explore our products",
+      cta: t("Explore our products", "Découvrir nos produits"),
       span: "lg:col-span-7",
-      body: "Ready-to-run software for shops, salons and barbers. Set up for you, supported locally.",
+      body: t(
+        "Ready-to-run software for shops, salons and barbers. Set up for you, supported locally.",
+        "Des logiciels prêts à l’emploi pour boutiques, salons et barbiers. Mis en place pour vous, avec un support local.",
+      ),
       visual: (
         <div className="absolute inset-x-6 top-0 flex gap-3">
           <div className="min-w-0 flex-1 overflow-hidden rounded-t-[10px] ring-1 ring-line-strong">
@@ -127,11 +139,14 @@ export function ServicesOverview() {
     },
     {
       href: routes.custom,
-      tag: "For enterprises",
-      title: "Custom development",
-      cta: "Explore custom development",
+      tag: t("For enterprises", "Pour les grandes entreprises"),
+      title: t("Custom development", "Développement sur mesure"),
+      cta: t("Explore custom development", "Découvrir le développement sur mesure"),
       span: "lg:col-span-7",
-      body: "ERPs, platforms and mobile apps built around your operation and delivered in phases.",
+      body: t(
+        "ERPs, platforms and mobile apps built around your operation and delivered in phases.",
+        "Des ERP, des plateformes et des applications mobiles conçus autour de votre activité et livrés par phases.",
+      ),
       visual: (
         <Image
           src={fishly.shot.src}
@@ -145,15 +160,18 @@ export function ServicesOverview() {
     },
     {
       href: routes.design,
-      tag: "For both",
+      tag: t("For both", "Pour les deux"),
       title: "Design",
-      cta: "Explore design",
+      cta: t("Explore design", "Découvrir le design"),
       span: "lg:col-span-5",
-      body: "Brand identity, business materials and digital & print design that make you recognisable.",
+      body: t(
+        "Brand identity, business materials and digital & print design that make you recognisable.",
+        "Identité de marque, supports d’entreprise et design digital et print qui vous rendent reconnaissable.",
+      ),
       visual: (
         <Image
           src="https://assets.gacksconsulting.com/home/service-04-brand.webp"
-          alt="Tripally brand guideline card designed by GACKS"
+          alt={t("Tripally brand guideline card designed by GACKS", "Carte de charte graphique Tripally conçue par GACKS")}
           width={289}
           height={267}
           sizes="320px"
@@ -166,7 +184,7 @@ export function ServicesOverview() {
   return (
     <Section id="services" bordered={false}>
       <Container>
-        <SectionHeading label="What we do" title="Four ways we help." muted="Pick where you are" />
+        <SectionHeading label={t("What we do", "Ce que nous faisons")} title={t("Four ways we help.", "Quatre façons de vous aider.")} muted={t("Pick where you are", "Choisissez où vous en êtes")} />
         <RevealGroup className="mt-14 grid gap-3 lg:grid-cols-12">
           {cards.map((card) => (
             <RevealItem key={card.title} className={cx("flex", card.span)}>
@@ -199,6 +217,8 @@ export function ServicesOverview() {
 
 /** "All website work" as a small button that previews the real sites behind it. */
 function AllWebsitesLink() {
+  const t = useT();
+  const liveSites = getLiveSites(t);
   return (
     <Link
       href={routes.workWebsites}
@@ -217,7 +237,7 @@ function AllWebsitesLink() {
           />
         ))}
       </span>
-      All website work
+      {t("All website work", "Tous nos sites web")}
       <span aria-hidden className="text-muted transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-fg">
         →
       </span>
@@ -226,12 +246,14 @@ function AllWebsitesLink() {
 }
 
 export function Websites() {
+  const t = useT();
+  const liveSites = getLiveSites(t);
   return (
     <Section id="websites">
       <Container>
         <SectionHeading
-          label="Websites"
-          title="Websites built for Mauritian businesses"
+          label={t("Websites", "Sites web")}
+          title={t("Websites built for Mauritian businesses", "Des sites web conçus pour les entreprises mauriciennes")}
           action={<AllWebsitesLink />}
         />
       </Container>
@@ -248,13 +270,15 @@ export function Websites() {
 /* ------------------------------------------------------------------ */
 
 export function SelectedWork() {
+  const t = useT();
+  const selectedWork = getSelectedWork(t);
   return (
     <Section id="work">
       <Container>
         <SectionHeading
-          label="Selected work"
-          title="Apps and platforms we've shipped"
-          action={<ArrowLink href={routes.work}>View all work</ArrowLink>}
+          label={t("Selected work", "Réalisations choisies")}
+          title={t("Apps and platforms we’ve shipped", "Applications et plateformes que nous avons livrées")}
+          action={<ArrowLink href={routes.work}>{t("View all work", "Voir toutes nos réalisations")}</ArrowLink>}
         />
         <RevealGroup as="ul" className="mt-10 sm:mt-14 -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-0 [&::-webkit-scrollbar]:hidden sm:grid-cols-2 lg:grid-cols-3">
           {selectedWork.map((project) => {
@@ -318,32 +342,33 @@ export function SelectedWork() {
 /* ------------------------------------------------------------------ */
 
 export function Testimonials() {
+  const t = useT();
   const items = visibleTestimonials();
   if (!items.length) return null;
   return (
     <Section id="clients">
       <Container>
-        <SectionHeading label="Clients" title="In their words" />
+        <SectionHeading label="Clients" title={t("In their words", "Avec leurs mots")} />
         <RevealGroup as="ul" className="mt-10 sm:mt-14 -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-0 [&::-webkit-scrollbar]:hidden md:grid-cols-3">
-          {items.map((t) => (
+          {items.map((item) => (
             <RevealItem
               as="li"
-              key={t.company}
+              key={item.company}
               className={cx(
                 "flex w-[82vw] shrink-0 snap-start flex-col rounded-[16px] bg-surface p-6 ring-1 sm:w-auto sm:p-8",
-                t.placeholder ? "ring-line-strong" : "ring-line",
+                item.placeholder ? "ring-line-strong" : "ring-line",
               )}
             >
-              {t.placeholder ? <PlaceholderMark>Placeholder</PlaceholderMark> : null}
-              <blockquote className="mt-4 text-[17px] leading-relaxed text-fg">“{t.quote}”</blockquote>
+              {item.placeholder ? <PlaceholderMark>{t("Placeholder", "Exemple")}</PlaceholderMark> : null}
+              <blockquote className="mt-4 text-[17px] leading-relaxed text-fg">“{item.quote}”</blockquote>
               <div className="mt-auto flex items-center gap-3 pt-8">
                 <span className="grid size-10 place-items-center rounded-full bg-surface-2 text-sm font-medium text-muted">
-                  {t.company.charAt(0)}
+                  {item.company.charAt(0)}
                 </span>
                 <div>
-                  <p className="text-sm font-medium text-fg">{t.name}</p>
+                  <p className="text-sm font-medium text-fg">{item.name}</p>
                   <p className="text-sm text-muted">
-                    {t.role}, {t.company}
+                    {item.role}, {item.company}
                   </p>
                 </div>
               </div>
@@ -378,33 +403,70 @@ function Icon({ children, className }: { children: React.ReactNode; className?: 
   );
 }
 
-const advantages: { title: string; body: string; icon: React.ReactNode }[] = [
-  { title: "Local team", body: "Our team is available to come and meet you in person.", icon: icon.pin },
-  { title: "Local payments", body: "We work with multiple providers so your business gets its preferred payment processor.", icon: icon.card },
-  { title: "Data protection", body: "Built with the Data Protection Act 2017 in mind.", icon: icon.shield },
-  { title: "Fixed quotes in Mauritian Rupees (Rs)", body: "Agreed before we start. Custom work quoted phase by phase.", icon: icon.note },
-  { title: "We stay after launch", body: "Hosting, care plans and real support on WhatsApp.", icon: icon.chat },
-  { title: "Multilingual", body: "Our team speaks English, Creole and French, so you can work with us in the language you prefer.", icon: icon.languages },
+const getAdvantages = (t: T): { title: string; body: string; icon: React.ReactNode }[] => [
+  {
+    title: t("Local team", "Équipe locale"),
+    body: t("Our team is available to come and meet you in person.", "Notre équipe peut venir vous rencontrer en personne."),
+    icon: icon.pin,
+  },
+  {
+    title: t("Local payments", "Paiements locaux"),
+    body: t(
+      "We work with multiple providers so your business gets its preferred payment processor.",
+      "Nous travaillons avec plusieurs prestataires pour que votre entreprise ait le processeur de paiement qu’elle préfère.",
+    ),
+    icon: icon.card,
+  },
+  {
+    title: t("Data protection", "Protection des données"),
+    body: t("Built with the Data Protection Act 2017 in mind.", "Conçu dans le respect du Data Protection Act 2017."),
+    icon: icon.shield,
+  },
+  {
+    title: t("Fixed quotes in Mauritian Rupees (Rs)", "Devis fermes en roupies mauriciennes (Rs)"),
+    body: t(
+      "Agreed before we start. Custom work quoted phase by phase.",
+      "Convenus avant de commencer. Travaux sur mesure chiffrés phase par phase.",
+    ),
+    icon: icon.note,
+  },
+  {
+    title: t("We stay after launch", "Nous restons après le lancement"),
+    body: t("Hosting, care plans and real support on WhatsApp.", "Hébergement, forfaits de suivi et vrai support sur WhatsApp."),
+    icon: icon.chat,
+  },
+  {
+    title: t("Multilingual", "Multilingue"),
+    body: t(
+      "Our team speaks English, Creole and French, so you can work with us in the language you prefer.",
+      "Notre équipe parle anglais, créole et français : vous travaillez avec nous dans la langue de votre choix.",
+    ),
+    icon: icon.languages,
+  },
 ];
 
 const whyArticle = articles.find((a) => a.slug === "your-business-shouldnt-adapt-to-its-software");
 
 export function WhyGacks() {
+  const t = useT();
+  const advantages = getAdvantages(t);
   return (
     <Section id="why">
       <Container className="grid gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <Reveal>
-          <Label className="mb-4">Why GACKS</Label>
+          <Label className="mb-4">{t("Why GACKS", "Pourquoi GACKS")}</Label>
           <h2 className="text-[30px] leading-[1.08] font-medium tracking-[-0.025em] text-balance text-fg sm:text-[44px]">
-            Your business shouldn&apos;t have to adapt to its software
+            {t("Your business shouldn’t have to adapt to its software", "Votre entreprise ne devrait pas avoir à s’adapter à son logiciel")}
           </h2>
           <p className="mt-6 max-w-[520px] text-[17px] leading-[1.6] text-muted sm:text-lg">
-            Most businesses we meet aren&apos;t short on software. They&apos;re drowning in it. We start
-            from how you already work and build the technology around it, then we stay to look after it.
+            {t(
+              "Most businesses we meet aren’t short on software. They’re drowning in it. We start from how you already work and build the technology around it, then we stay to look after it.",
+              "La plupart des entreprises que nous rencontrons ne manquent pas de logiciels. Elles en sont submergées. Nous partons de votre façon de travailler pour bâtir la technologie autour, puis nous restons pour nous en occuper.",
+            )}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={routes.about} className={cx(buttonClass("secondary", "lg"), "group")}>
-              About us
+              {t("About us", "À propos de nous")}
               <span aria-hidden className="text-muted transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-fg">→</span>
             </Link>
             <Link
@@ -412,7 +474,7 @@ export function WhyGacks() {
               className={cx(buttonClass("ghost", "lg"), "group gap-2.5 px-3 text-fg ring-1 ring-line hover:ring-line-strong max-[380px]:px-2.5")}
             >
               <Icon className="text-brand-text">{icon.book}</Icon>
-              Read the article
+              {t("Read the article", "Lire l’article")}
               {whyArticle ? <span className="font-mono text-xs text-faint max-[400px]:hidden">{whyArticle.readMinutes} min</span> : null}
             </Link>
           </div>
@@ -439,14 +501,15 @@ export function WhyGacks() {
 /* 10. From the blog                                                   */
 /* ------------------------------------------------------------------ */
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
-
 export function FromTheBlog() {
-  const posts = [...articles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 3);
+  const t = useT();
+  const locale = useLocale();
+  const dateFormat = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const posts = getSortedArticles(locale).slice(0, 3);
   return (
     <Section id="blog">
       <Container>
-        <SectionHeading label="From the blog" title="How we think about software and brands" action={<ArrowLink href={routes.blog}>All articles</ArrowLink>} />
+        <SectionHeading label={t("From the blog", "Depuis le blog")} title={t("How we think about software and brands", "Notre regard sur les logiciels et les marques")} action={<ArrowLink href={routes.blog}>{t("All articles", "Tous les articles")}</ArrowLink>} />
         <RevealGroup as="ul" className="mt-12 border-t border-line">
           {posts.map((post) => (
             <RevealItem as="li" key={post.slug} className="border-b border-line">
@@ -478,6 +541,8 @@ export function FromTheBlog() {
 /* ------------------------------------------------------------------ */
 
 export function Faq() {
+  const t = useT();
+  const homeFaq = getHomeFaq(t);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -491,11 +556,11 @@ export function Faq() {
     <Section id="faq">
       <Container className="grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
         <div>
-          <SectionHeading label="FAQ" title="Questions we hear a lot" />
+          <SectionHeading label="FAQ" title={t("Questions we hear a lot", "Les questions qu’on nous pose souvent")} />
           <p className="mt-5 text-[15px] text-muted">
-            Something else?{" "}
+            {t("Something else?", "Une autre question ?")}{" "}
             <Link href={routes.contact} className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">
-              Ask us directly
+              {t("Ask us directly", "Posez-la-nous directement")}
             </Link>
             .
           </p>
@@ -524,6 +589,7 @@ export function Faq() {
 /* ------------------------------------------------------------------ */
 
 export function FinalCta() {
+  const t = useT();
   const phone = organization.telephone.replace(/^\+230(\d{4})(\d{4})$/, "+230 $1 $2");
   return (
     <section className="pb-24 sm:pb-32">
@@ -531,24 +597,24 @@ export function FinalCta() {
         <Reveal className="grid gap-12 overflow-hidden rounded-[20px] bg-surface p-6 ring-1 ring-line sm:p-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16">
           <div className="lg:self-center">
             <h2 className="text-[32px] leading-[1.08] font-medium tracking-[-0.025em] text-balance text-fg sm:text-[44px]">
-              Have a project in mind?
+              {t("Have a project in mind?", "Un projet en tête ?")}
             </h2>
             <p className="mt-4 max-w-[440px] text-[17px] leading-[1.6] text-muted">
-              Tell us what you need. We usually reply the same working day.
+              {t("Tell us what you need. We usually reply the same working day.", "Dites-nous ce dont vous avez besoin. Nous répondons en général le jour ouvré même.")}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <StartProjectButton location="final-cta" size="lg">
-                Fill in a short form
+                {t("Fill in a short form", "Remplir un court formulaire")}
               </StartProjectButton>
               <a
-                href={whatsappUrl()}
+                href={whatsappUrl(whatsappGreeting(t))}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-analytics-label="whatsapp_click:final-cta"
                 className={buttonClass("secondary", "lg")}
               >
                 <WhatsAppIcon className="size-4 text-[#25D366]" />
-                Message us on WhatsApp
+                {t("Message us on WhatsApp", "Écrivez-nous sur WhatsApp")}
               </a>
             </div>
             <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">

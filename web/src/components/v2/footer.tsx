@@ -1,7 +1,8 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
-import { footerColumns } from "@/lib/navigation";
-import { organization, whatsappUrl } from "@/lib/site";
+import { getFooterColumns } from "@/lib/navigation";
+import { useT } from "@/lib/i18n";
+import { organization, whatsappGreeting, whatsappUrl } from "@/lib/site";
 import { FooterWordmark } from "./footer-wordmark";
 import { GacksLogo } from "./header";
 import { LocalTime } from "./local-time";
@@ -55,6 +56,8 @@ const socials: { label: string; href: string; bg: string; hover?: string; icon: 
 ];
 
 export function Footer() {
+  const t = useT();
+  const footerColumns = getFooterColumns(t);
   const phone = organization.telephone.replace(/^\+230(\d{4})(\d{4})$/, "+230 $1 $2");
   return (
     <footer className="overflow-hidden border-t border-line bg-canvas text-fg">
@@ -63,7 +66,8 @@ export function Footer() {
         <div className="lg:border-r lg:border-line lg:pr-12">
           <GacksLogo />
           <p className="mt-8 max-w-[420px] text-[28px] leading-[1.15] font-medium tracking-[-0.025em] text-balance text-fg sm:text-[34px]">
-            Websites, software and design, built in <span className="text-brand-display">Mauritius</span>
+            {t("Websites, software and design, built in", "Des sites web, des logiciels et du design, conçus à")}{" "}
+            <span className="text-brand-display">{t("Mauritius", "Maurice")}</span>
           </p>
           <ul className="mt-8 flex gap-2">
             {socials.map((s) => (
@@ -122,7 +126,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href={whatsappUrl()}
+                  href={whatsappUrl(whatsappGreeting(t))}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-analytics-label="whatsapp_click:footer"
@@ -139,9 +143,9 @@ export function Footer() {
       {/* Above the wordmark, whose oversized letters reach up into this row */}
       <Container className="relative z-10 flex items-center justify-between gap-4 border-t border-line py-6 text-sm text-faint">
         <p className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <span>© {new Date().getFullYear()} GACKS. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} GACKS. {t("All rights reserved.", "Tous droits réservés.")}</span>
           <Link href="/privacy" className="transition-colors hover:text-fg">
-            Privacy policy
+            {t("Privacy policy", "Politique de confidentialité")}
           </Link>
         </p>
         <ThemeToggle />

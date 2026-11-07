@@ -4,6 +4,8 @@
 // so they point at the closest live page. When a route ships, change its
 // entry here and every link on the site follows.
 
+import type { T } from "@/lib/i18n";
+
 export const routes = {
   home: "/",
   websites: "/websites",
@@ -30,68 +32,83 @@ export type MenuItem = {
   preview: { src: string; alt: string };
 };
 
-export const serviceMenu: MenuItem[] = [
-  {
-    href: routes.websites,
-    label: "Websites",
-    tag: "For growing businesses",
-    description: "Hand-made websites and online stores that bring in enquiries.",
-    preview: {
-      src: "https://assets.gacksconsulting.com/website-carousel/chill.webp",
-      alt: "Chill Travel & Tours website",
+export function getServiceMenu(t: T): MenuItem[] {
+  return [
+    {
+      href: routes.websites,
+      label: t("Websites", "Sites web"),
+      tag: t("For growing businesses", "Pour les entreprises en croissance"),
+      description: t(
+        "Hand-made websites and online stores that bring in enquiries.",
+        "Des sites web faits main et des boutiques en ligne qui génèrent des demandes.",
+      ),
+      preview: {
+        src: "https://assets.gacksconsulting.com/website-carousel/chill.webp",
+        alt: "Chill Travel & Tours website",
+      },
     },
-  },
-  {
-    href: routes.custom,
-    label: "Custom development",
-    tag: "For larger companies",
-    description: "Platforms, ERPs and apps built around your operation.",
-    preview: {
-      src: "/v2/fishly-dashboard.webp",
-      alt: "Fishly operations dashboard",
+    {
+      href: routes.custom,
+      label: t("Custom development", "Développement sur mesure"),
+      tag: t("For larger companies", "Pour les grandes entreprises"),
+      description: t(
+        "Platforms, ERPs and apps built around your operation.",
+        "Plateformes, ERP et applications conçus autour de votre activité.",
+      ),
+      preview: {
+        src: "/v2/fishly-dashboard.webp",
+        alt: "Fishly operations dashboard",
+      },
     },
-  },
-  {
-    href: routes.design,
-    label: "Design",
-    tag: "Brand, print & digital",
-    description: "Identity, business materials and campaign design.",
-    preview: {
-      src: "https://assets.gacksconsulting.com/home/service-04-brand.webp",
-      alt: "Tripally brand guideline card",
+    {
+      href: routes.design,
+      label: "Design",
+      tag: t("Brand, print & digital", "Marque, print et digital"),
+      description: t(
+        "Identity, business materials and campaign design.",
+        "Identité, supports d'entreprise et design de campagnes.",
+      ),
+      preview: {
+        src: "https://assets.gacksconsulting.com/home/service-04-brand.webp",
+        alt: "Tripally brand guideline card",
+      },
     },
-  },
-];
+  ];
+}
 
-export const simpleLinks = [
-  { href: routes.work, label: "Work" },
-  { href: routes.about, label: "About" },
-  { href: routes.blog, label: "Blog" },
-];
+export function getSimpleLinks(t: T) {
+  return [
+    { href: routes.work, label: t("Work", "Réalisations") },
+    { href: routes.about, label: t("About", "À propos") },
+    { href: routes.blog, label: "Blog" },
+  ];
+}
 
-export const footerColumns = [
-  {
-    title: "Services",
-    links: [
-      { href: routes.websites, label: "Websites" },
-      { href: routes.custom, label: "Custom development" },
-      { href: routes.design, label: "Design" },
-    ],
-  },
-  {
-    title: "Products",
-    links: [
-      { href: routes.asteli, label: "Asteli" },
-      { href: routes.reservli, label: "Reservli" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { href: routes.work, label: "Work" },
-      { href: routes.about, label: "About" },
-      { href: routes.blog, label: "Blog" },
-      { href: routes.contact, label: "Contact" },
-    ],
-  },
-];
+export function getFooterColumns(t: T) {
+  return [
+    {
+      title: "Services",
+      links: [
+        { href: routes.websites, label: t("Websites", "Sites web") },
+        { href: routes.custom, label: t("Custom development", "Développement sur mesure") },
+        { href: routes.design, label: "Design" },
+      ],
+    },
+    {
+      title: t("Products", "Produits"),
+      links: [
+        { href: routes.asteli, label: "Asteli" },
+        { href: routes.reservli, label: "Reservli" },
+      ],
+    },
+    {
+      title: t("Company", "Entreprise"),
+      links: [
+        { href: routes.work, label: t("Work", "Réalisations") },
+        { href: routes.about, label: t("About", "À propos") },
+        { href: routes.blog, label: "Blog" },
+        { href: routes.contact, label: "Contact" },
+      ],
+    },
+  ];
+}

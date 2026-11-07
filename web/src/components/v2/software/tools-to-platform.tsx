@@ -1,35 +1,36 @@
 import Image from "next/image";
-import { fishly } from "@/lib/work";
+import { useT, type T } from "@/lib/i18n";
+import { getFishly } from "@/lib/work";
 import { BrowserFrame, Marker } from "../ui";
 
 // Hero visual for /software: the tools a growing business ends up juggling,
 // each feeding a line into one platform built around it (Fishly, a real
 // GACKS build). Lines carry a slow dash flow; static with reduced motion.
 
-const tools = [
+const getTools = (t: T) => [
   {
-    name: "Stock spreadsheet",
+    name: t("Stock spreadsheet", "Tableur de stock"),
     meta: "v3_FINAL(2).xlsx",
     icon: <><rect key="a" width="18" height="18" x="3" y="3" rx="2" /><path key="b" d="M3 9h18M3 15h18M9 3v18" /></>,
   },
   {
-    name: "WhatsApp orders",
-    meta: "142 unread",
+    name: t("WhatsApp orders", "Commandes WhatsApp"),
+    meta: t("142 unread", "142 non lus"),
     icon: <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />,
   },
   {
-    name: "Invoicing app",
-    meta: "Retyped by hand",
+    name: t("Invoicing app", "Application de facturation"),
+    meta: t("Retyped by hand", "Ressaisie à la main"),
     icon: <><path key="a" d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /><path key="b" d="M8 7h8M8 11h8M8 15h5" /></>,
   },
   {
-    name: "CRM nobody opens",
-    meta: "Last login: March",
+    name: t("CRM nobody opens", "Un CRM que personne n’ouvre"),
+    meta: t("Last login: March", "Dernière connexion : mars"),
     icon: <><circle key="a" cx="9" cy="7" r="4" /><path key="b" d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M22 21v-2a4 4 0 0 0-3-3.9" /></>,
   },
   {
-    name: "Paper notes",
-    meta: "Somewhere in a drawer",
+    name: t("Paper notes", "Notes papier"),
+    meta: t("Somewhere in a drawer", "Quelque part dans un tiroir"),
     icon: <><path key="a" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path key="b" d="M14 2v6h6M8 13h8M8 17h5" /></>,
   },
 ];
@@ -38,6 +39,9 @@ const tools = [
 const ys = [50, 150, 250, 350, 450];
 
 export function ToolsToPlatform() {
+  const t = useT();
+  const tools = getTools(t);
+  const fishly = getFishly(t);
   return (
     <div>
     <div className="grid gap-6 lg:grid-cols-[260px_120px_minmax(0,1fr)] lg:items-stretch lg:gap-0">
@@ -93,7 +97,7 @@ export function ToolsToPlatform() {
     </div>
         <p className="mt-3 flex items-center gap-2 text-[13px] text-muted lg:ml-[380px]">
           <Marker />
-          <span className="text-fg">Fishly</span> · one platform for stock, orders, invoices, customers and deliveries
+          <span className="text-fg">Fishly</span> · {t("one platform for stock, orders, invoices, customers and deliveries", "une seule plateforme pour le stock, les commandes, les factures, les clients et les livraisons")}
         </p>
     </div>
   );

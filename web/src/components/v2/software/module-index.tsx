@@ -1,3 +1,4 @@
+import { useLocale } from "next-intl";
 import type { ReactNode } from "react";
 import { Reveal } from "../reveal";
 import { Marker } from "../ui";
@@ -144,7 +145,128 @@ export const moduleGroups: Group[] = [
 
 export const moduleCount = moduleGroups.reduce((n, g) => n + g.items.length, 0);
 
+// French names, keyed by the English text above.
+const fr: Record<string, string> = {
+  Reporting: "Rapports",
+  Dashboards: "Tableaux de bord",
+  "Website analytics": "Statistiques du site web",
+  "Quick actions": "Actions rapides",
+  "End-of-day reports": "Rapports de fin de journée",
+  "Business reports": "Rapports d’activité",
+  "Expected cash flow": "Trésorerie prévisionnelle",
+  Leads: "Prospects",
+  "Clients & customers": "Clients",
+  Appointments: "Rendez-vous",
+  "Booking slots": "Créneaux de réservation",
+  Cases: "Dossiers",
+  Referrals: "Parrainages",
+  "Marketing email": "E-mails marketing",
+  Promotions: "Promotions",
+  "Profiles & ratings": "Profils et évaluations",
+  "In-app messaging": "Messagerie intégrée",
+  "Group chats": "Discussions de groupe",
+  "Meeting booking": "Prise de rendez-vous",
+  Sales: "Ventes",
+  Quotations: "Devis",
+  "Sales orders": "Commandes clients",
+  "Proforma invoices": "Factures proforma",
+  "Sales invoices": "Factures de vente",
+  "MRA e-invoicing": "Facturation électronique MRA",
+  "Billing documents": "Documents de facturation",
+  "Delivery notes": "Bons de livraison",
+  "After sales": "Après-vente",
+  Refunds: "Remboursements",
+  Returns: "Retours",
+  Commission: "Commissions",
+  Inventory: "Stocks",
+  "Product master": "Fiches produits",
+  "Services & packages": "Services et forfaits",
+  "Live inventory": "Stock en direct",
+  "Stock counting": "Comptage de stock",
+  "Stock in transit": "Stock en transit",
+  Batches: "Lots",
+  Pricing: "Tarification",
+  "Inter-company transfers": "Transferts inter-sociétés",
+  Procurement: "Achats",
+  Suppliers: "Fournisseurs",
+  "Purchase orders": "Bons de commande",
+  Purchases: "Achats",
+  "Import purchase orders": "Commandes d’importation",
+  "Order tracking": "Suivi des commandes",
+  Finance: "Finance",
+  Payments: "Paiements",
+  Receipts: "Reçus",
+  "Deposit statements": "Relevés de dépôts",
+  "Account statements": "Relevés de compte",
+  "Credit facilities": "Facilités de crédit",
+  "Credit facility receipts": "Reçus de facilités de crédit",
+  "In-house financing": "Financement interne",
+  "Installment plans": "Paiements échelonnés",
+  "Custom business logic calculator": "Calculateur à règles métier personnalisées",
+  "Petty cash": "Petite caisse",
+  "Finance desk": "Bureau financier",
+  "End-of-day transactions": "Transactions de fin de journée",
+  Accounting: "Comptabilité",
+  "Chart of accounts": "Plan comptable",
+  Journals: "Journaux",
+  "Trial balance": "Balance de vérification",
+  "Trade payables & debtors": "Fournisseurs et clients débiteurs",
+  Expenses: "Dépenses",
+  "Expense notes": "Notes de frais",
+  "Accounting codes": "Codes comptables",
+  "Cash account entries": "Écritures de caisse",
+  "Inventory valuation": "Valorisation des stocks",
+  "Fixed assets": "Immobilisations",
+  "Profit & loss": "Compte de résultat",
+  "Balance sheet": "Bilan",
+  "VAT reports": "Rapports de TVA",
+  "VAT locks": "Verrouillage de TVA",
+  "Market intelligence": "Veille commerciale",
+  "Market analysis": "Analyse de marché",
+  "Competitor tracking": "Suivi de la concurrence",
+  "Market share": "Parts de marché",
+  "Milestone tracking": "Suivi des échéances",
+  "AI & automation": "IA et automatisation",
+  "AI chat agents": "Agents conversationnels IA",
+  "AI booking receptionist": "Réceptionniste de réservation IA",
+  "Voice agents": "Agents vocaux",
+  "Email agents": "Agents e-mail",
+  "AI planning assistants": "Assistants de planification IA",
+  "Personalised recommendations": "Recommandations personnalisées",
+  "Plain-language analytics": "Analyses en langage clair",
+  "Image severity scoring": "Notation de gravité par image",
+  "Mood & sentiment detection": "Détection d’humeur et de sentiment",
+  "Smart user matching": "Mise en relation intelligente",
+  "Maps & field work": "Cartes et terrain",
+  "Incident reporting": "Signalement d’incidents",
+  "Live map dashboards": "Cartes en direct",
+  "Route planning": "Planification d’itinéraires",
+  "Priority scoring": "Notation des priorités",
+  "Community upvotes": "Votes de la communauté",
+  "Web & content": "Web et contenu",
+  "Website administration": "Administration du site",
+  "Website content management system": "Système de gestion de contenu du site",
+  "Web products": "Produits web",
+  "Service pages": "Pages de services",
+  "Booking pages": "Pages de réservation",
+  Testimonials: "Témoignages",
+  Banners: "Bannières",
+  Administration: "Administration",
+  "Users & roles": "Utilisateurs et rôles",
+  Attendance: "Présence",
+  Ticketing: "Gestion de tickets",
+  "Audit log": "Journal d’audit",
+  "Access log": "Journal d’accès",
+  Locations: "Sites",
+  "Exchange rates": "Taux de change",
+  "Document templates": "Modèles de documents",
+  "Module switches": "Activation des modules",
+  "Data setup": "Paramétrage des données",
+};
+
 export function ModuleIndex() {
+  const locale = useLocale();
+  const tr = (en: string) => (locale === "fr" ? (fr[en] ?? en) : en);
   return (
     <Reveal className="mt-12 rounded-[16px] bg-surface p-6 pb-0 ring-1 ring-line sm:p-8 sm:pb-0">
       <div className="columns-2 gap-8 sm:columns-3 lg:columns-4 lg:gap-10 [column-rule:1px_solid_var(--line)]">
@@ -163,7 +285,7 @@ export function ModuleIndex() {
               >
                 {g.icon}
               </svg>
-              {g.name}
+              {tr(g.name)}
               <span className="ml-auto font-mono text-[11px] font-normal text-faint tabular-nums">{g.items.length}</span>
             </p>
             <ul className="mt-3 grid gap-0.5">
@@ -173,7 +295,7 @@ export function ModuleIndex() {
                   className="group/item flex items-center gap-2 rounded-[6px] py-1 text-[13px] text-muted transition-colors hover:text-fg sm:text-sm"
                 >
                   <Marker className="size-1.5 opacity-0 transition-opacity group-hover/item:opacity-100" />
-                  <span className="-ml-3.5 transition-transform group-hover/item:translate-x-3.5">{item}</span>
+                  <span className="-ml-3.5 transition-transform group-hover/item:translate-x-3.5">{tr(item)}</span>
                 </li>
               ))}
             </ul>

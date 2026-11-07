@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { routes, serviceMenu, simpleLinks } from "@/lib/navigation";
-import { asteli, reservli } from "@/lib/products";
+import { Link } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { routes, getServiceMenu, getSimpleLinks } from "@/lib/navigation";
+import { getAsteli, getReservli } from "@/lib/products";
+import { useT } from "@/lib/i18n";
 import { whatsappUrl } from "@/lib/site";
+import { LanguageSwitch } from "./language-switch";
 import { ThemeToggle } from "./theme-toggle";
 import { StartProjectButton, WhatsAppIcon } from "./start-project";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
@@ -16,15 +18,21 @@ import { ReservliMark } from "./reservli-mock";
 type Panel = "services" | "products" | null;
 
 export function GacksLogo() {
+  const t = useT();
   return (
-    <Link href="/" className="flex items-center gap-2" aria-label="GACKS home">
+    <Link href="/" className="flex items-center gap-2" aria-label={t("GACKS home", "Accueil GACKS")}>
       <Wordmark />
     </Link>
   );
 }
 
 export function Header() {
+  const t = useT();
   const pathname = usePathname();
+  const serviceMenu = getServiceMenu(t);
+  const simpleLinks = getSimpleLinks(t);
+  const asteli = getAsteli(t);
+  const reservli = getReservli(t);
   const [scrolled, setScrolled] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -92,14 +100,14 @@ export function Header() {
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-10 focus:rounded-lg focus:bg-fg focus:px-3 focus:py-2 focus:text-canvas"
       >
-        Skip to content
+        {t("Skip to content", "Aller au contenu")}
       </a>
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
         <GacksLogo />
 
         <div className="flex items-center gap-1.5">
           {/* Desktop nav, grouped on the right like the actions it leads to. */}
-          <nav aria-label="Main" className="relative hidden lg:block">
+          <nav aria-label={t("Main", "Principale")} className="relative hidden lg:block">
             <ul className="flex items-center gap-0.5">
               {(["services", "products"] as const).map((key) => (
                 <li key={key} onMouseEnter={() => hoverOpen(key)}>
@@ -110,7 +118,7 @@ export function Header() {
                     onClick={() => setPanel(panel === key ? null : key)}
                     className={cx(navItem, panel === key && "bg-surface-2/70 text-fg dark:text-fg")}
                   >
-                    {key === "services" ? "Services" : "Products"}
+                    {key === "services" ? "Services" : t("Products", "Produits")}
                     <svg
                       viewBox="0 0 12 12"
                       className={cx("size-3 opacity-60 transition-transform duration-200", panel === key && "rotate-180")}
@@ -176,13 +184,13 @@ export function Header() {
                                 ))}
                               </ul>
                               <MenuFooter>
-                                <span>Not sure what you need?</span>
+                                <span>{t("Not sure what you need?", "Vous ne savez pas ce qu’il vous faut ?")}</span>
                                 <Link
                                   href={routes.contact}
                                   onClick={() => setPanel(null)}
                                   className="font-medium text-fg transition-colors duration-150 hover:text-brand-text"
                                 >
-                                  Start a project →
+                                  {t("Start a project", "Lancer un projet")} →
                                 </Link>
                               </MenuFooter>
                             </>
@@ -217,6 +225,7 @@ export function Header() {
 
           <span aria-hidden className="mx-2 hidden h-4 w-px bg-line-strong lg:block" />
           <ThemeToggle className="max-lg:hidden dark:text-fg/90" />
+          <LanguageSwitch className="ml-1 max-lg:hidden" />
           <a
             href={whatsappUrl()}
             target="_blank"
@@ -233,7 +242,7 @@ export function Header() {
             className="grid size-9 place-items-center rounded-lg text-fg hover:bg-surface-2 lg:hidden"
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-label={mobileOpen ? t("Close menu", "Fermer le menu") : t("Open menu", "Ouvrir le menu")}
             onClick={() => setMobileOpen((v) => !v)}
           >
             <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
@@ -249,17 +258,17 @@ export function Header() {
         hidden={!mobileOpen}
         className="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-canvas lg:hidden"
       >
-        <nav aria-label="Mobile" className="flex min-h-full flex-col px-4 pt-4 pb-8">
+        <nav aria-label={t("Mobile", "Mobile")} className="flex min-h-full flex-col px-4 pt-4 pb-8">
           <MobileGroup title="Services">
             {serviceMenu.map((item) => (
               <MobileLink key={item.href} href={item.href} label={item.label} hint={item.tag} />
             ))}
           </MobileGroup>
-          <MobileGroup title="Products">
+          <MobileGroup title={t("Products", "Produits")}>
             <MobileLink href={routes.asteli} label="Asteli" hint={asteli.status} />
             <MobileLink href={routes.reservli} label="Reservli" hint={reservli.status} />
           </MobileGroup>
-          <MobileGroup title="Company">
+          <MobileGroup title={t("Company", "Entreprise")}>
             {simpleLinks.map((link) => (
               <MobileLink key={link.href} href={link.href} label={link.label} />
             ))}
@@ -268,8 +277,12 @@ export function Header() {
 
           <div className="mt-auto grid gap-2 pt-8">
             <div className="mb-2 flex items-center justify-between border-t border-line pt-4">
-              <span className="text-sm text-muted">Theme</span>
+              <span className="text-sm text-muted">{t("Theme", "Thème")}</span>
               <ThemeToggle />
+            </div>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-sm text-muted">{t("Language", "Langue")}</span>
+              <LanguageSwitch />
             </div>
             <a
               href={whatsappUrl()}
@@ -279,10 +292,10 @@ export function Header() {
               className={buttonClass("secondary", "lg")}
             >
               <WhatsAppIcon className="size-4 text-[#25D366]" />
-              Message on WhatsApp
+              {t("Message on WhatsApp", "Écrire sur WhatsApp")}
             </a>
             <StartProjectButton location="mobile-menu" size="lg">
-              Fill in a form
+              {t("Fill in a form", "Remplir un formulaire")}
             </StartProjectButton>
           </div>
         </nav>

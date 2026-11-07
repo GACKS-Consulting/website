@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { articlePath, formatArticleDate, sortedArticles, type Article } from "@/lib/blog";
 import { FinalCta } from "../home/sections";
 import { RevealGroup, RevealItem, Reveal } from "../reveal";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect } from "react";
 import { BeachScene } from "@/components/v2/not-found-page";
 import { buttonClass } from "@/components/v2/ui";

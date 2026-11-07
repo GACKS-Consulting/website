@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { formatArticleDate, type Article } from "@/lib/blog";
 
 // v2 article header: left-aligned in the reading column, breadcrumb above the

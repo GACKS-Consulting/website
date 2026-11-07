@@ -2,9 +2,10 @@
 
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
+import { makeT, useT } from "@/lib/i18n";
 import { organization, whatsappUrl } from "@/lib/site";
 import { ProjectForm } from "../project-form";
-import { serviceOptions, WhatsAppIcon, type ServiceId } from "../start-project";
+import { getServiceOptions, serviceIds, WhatsAppIcon, type ServiceId } from "../start-project";
 import { Container, Label, buttonClass, cx } from "../ui";
 
 // v2 Contact page: ways to reach us on the left, the enquiry form on the
@@ -36,22 +37,26 @@ const productIds: ServiceId[] = ["asteli", "reservli"];
 function ServiceFromUrl({ onService }: { onService: (id: ServiceId) => void }) {
   const requested = useSearchParams().get("service");
   useEffect(() => {
-    const match = serviceOptions.find((option) => option.id === requested);
-    if (match) onService(match.id);
+    const match = serviceIds.find((id) => id === requested);
+    if (match) onService(match);
   }, [requested, onService]);
   return null;
 }
 
 export function ContactPage({ faq }: { faq: ReactNode }) {
+  const t = useT();
+  const serviceOptions = getServiceOptions(t);
   const [service, setService] = useState<ServiceId>("unsure");
   const [sentTo, setSentTo] = useState<string | null>(null);
 
   const selected = serviceOptions.find((option) => option.id === service)!;
+  // The leads sheet is read in English whatever language the visitor used.
+  const selectedLabelEn = getServiceOptions(makeT("en")).find((option) => option.id === service)!.label;
   const phone = organization.telephone.replace(/^\+230(\d{4})(\d{4})$/, "+230 $1 $2");
 
   const methods = [
     {
-      label: "Email",
+      label: "E-mail",
       value: organization.email,
       href: `mailto:${organization.email}`,
       icon: (
@@ -62,7 +67,7 @@ export function ContactPage({ faq }: { faq: ReactNode }) {
       ),
     },
     {
-      label: "Phone",
+      label: t("Phone", "Téléphone"),
       value: phone,
       href: `tel:${organization.telephone}`,
       icon: (
@@ -72,8 +77,8 @@ export function ContactPage({ faq }: { faq: ReactNode }) {
       ),
     },
     {
-      label: "Where we are",
-      value: "Based in Mauritius. Our team can come and meet you in person.",
+      label: t("Where we are", "Où nous trouver"),
+      value: t("Based in Mauritius. Our team can come and meet you in person.", "Basés à Maurice. Notre équipe peut venir vous rencontrer en personne."),
       icon: (
         <Icon>
           <path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0" />
@@ -96,13 +101,13 @@ export function ContactPage({ faq }: { faq: ReactNode }) {
               className="rise mt-6 text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-fg sm:text-[56px]"
               style={{ animationDelay: "40ms" }}
             >
-              Let&apos;s talk about your <span className="text-brand-display">project</span>
+              {t("Let’s talk about your", "Parlons de votre")} <span className="text-brand-display">{t("project", "projet")}</span>
             </h1>
             <p
               className="rise mt-6 max-w-[480px] text-[17px] leading-[1.6] text-muted sm:text-lg dark:text-fg/80"
               style={{ animationDelay: "80ms" }}
             >
-              Tell us what you need. We usually reply the same working day, in English, Creole or French.
+              {t("Tell us what you need. We usually reply the same working day, in English, Creole or French.", "Dites-nous ce dont vous avez besoin. Nous répondons en général le jour ouvré même, en anglais, en créole ou en français.")}
             </p>
 
             <div className="rise mt-8" style={{ animationDelay: "120ms" }}>
@@ -114,7 +119,7 @@ export function ContactPage({ faq }: { faq: ReactNode }) {
                 className={buttonClass("whatsapp", "lg")}
               >
                 <WhatsAppIcon className="size-[18px] text-white" />
-                Message us on WhatsApp
+                {t("Message us on WhatsApp", "Écrivez-nous sur WhatsApp")}
               </a>
             </div>
 
@@ -140,9 +145,9 @@ export function ContactPage({ faq }: { faq: ReactNode }) {
           <div className="rise rounded-[20px] bg-surface p-6 ring-1 ring-line sm:p-8" style={{ animationDelay: "120ms" }}>
             {sentTo === null ? (
               <>
-                <h2 className="text-[22px] font-medium tracking-[-0.02em] text-fg">Send us a short brief</h2>
+                <h2 className="text-[22px] font-medium tracking-[-0.02em] text-fg">{t("Send us a short brief", "Envoyez-nous un court message")}</h2>
                 <fieldset className="mt-6">
-                  <legend className="text-sm text-muted">What do you need?</legend>
+                  <legend className="text-sm text-muted">{t("What do you need?", "De quoi avez-vous besoin ?")}</legend>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {serviceOptions
                       .filter((option) => !productIds.includes(option.id) || option.id === service)
@@ -167,24 +172,24 @@ export function ContactPage({ faq }: { faq: ReactNode }) {
                 <ProjectForm
                   className="mt-6"
                   serviceId={service}
-                  serviceLabel={selected.label}
+                  serviceLabel={selectedLabelEn}
                   source="contact-page"
-                  submitLabel="Send brief"
+                  submitLabel={t("Send brief", "Envoyer le message")}
                   onSent={(firstName) => setSentTo(firstName)}
                 />
               </>
             ) : (
               <div role="status">
-                <h2 className="text-[22px] font-medium tracking-[-0.02em] text-fg">Message sent</h2>
+                <h2 className="text-[22px] font-medium tracking-[-0.02em] text-fg">{t("Message sent", "Message envoyé")}</h2>
                 <p className="mt-3 text-[15px] leading-relaxed text-muted">
-                  Thanks{sentTo ? `, ${sentTo}` : ""}. We&apos;ll get back to you within one working day.
+                  {t("Thanks", "Merci")}{sentTo ? `, ${sentTo}` : ""}. {t("We’ll get back to you within one working day.", "Nous vous répondrons sous un jour ouvré.")}
                 </p>
                 <button
                   type="button"
                   onClick={() => setSentTo(null)}
                   className={buttonClass("secondary", "md", "mt-8")}
                 >
-                  Send another message
+                  {t("Send another message", "Envoyer un autre message")}
                 </button>
               </div>
             )}

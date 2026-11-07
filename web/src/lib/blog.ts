@@ -80,8 +80,59 @@ export const articles: Article[] = [
   },
 ];
 
-export function getArticle(slug: string) {
-  return articles.find((article) => article.slug === slug);
+const fr: Record<string, Partial<Article>> = {
+  "ai-generated-design-isnt-a-brand-strategy": {
+    title: "Le design généré par IA n’est pas une stratégie de marque",
+    metaTitle: "Le design généré par IA n’est pas une stratégie de marque",
+    description:
+      "Il est tentant de confier le design à l’IA. Mais un prompt ne comprend ni votre activité, ni votre public, ni les décisions qui rendent une marque reconnaissable.",
+    excerpt:
+      "Un prompt peut produire un joli post en quelques secondes. Mais quand votre marque est confiée à l’IA, qui fait les choix qui disent à vos clients pourquoi vous comptez ?",
+    category: "Design et image de marque",
+    author: { name: "GACKS Consulting", role: "Équipe design" },
+    keywords: [
+      "design généré par ia",
+      "design de marque maurice",
+      "stratégie de marque",
+      "graphisme maurice",
+      "image de marque entreprise",
+    ],
+    coverLabel: "GACKS — pourquoi le design généré par IA n’est pas une stratégie de marque",
+  },
+  "your-business-shouldnt-adapt-to-its-software": {
+    title: "Votre entreprise ne devrait pas avoir à s’adapter à son logiciel",
+    metaTitle: "Votre entreprise ne doit pas s’adapter à son logiciel",
+    description:
+      "Les logiciels génériques vous obligent à changer votre façon de travailler. Les logiciels sur mesure font l’inverse : CRM, facturation, stocks et outils internes conçus autour du fonctionnement réel de votre entreprise.",
+    excerpt:
+      "Un tableur pour le stock, un CRM abandonné par la moitié de l’équipe, un outil de facturation qui ne parle à aucun des deux. Voici pourquoi nous construisons une seule plateforme autour de votre entreprise, et non l’inverse.",
+    category: "Logiciels et automatisation",
+    author: { name: "GACKS Consulting", role: "Équipe fondatrice" },
+    keywords: [
+      "logiciel sur mesure maurice",
+      "développement d’outils internes",
+      "développement crm sur mesure",
+      "logiciel d’entreprise maurice",
+      "agence logiciel sur mesure afrique",
+      "logiciel sur mesure émirats",
+    ],
+    coverLabel: "GACKS — un logiciel sur mesure conçu autour du fonctionnement réel de votre entreprise",
+  },
+};
+
+/** An article with its text in the visitor's language. */
+export function localizeArticle(article: Article, locale: string): Article {
+  if (locale !== "fr") return article;
+  return { ...article, ...fr[article.slug] };
+}
+
+export function getArticle(slug: string, locale = "en") {
+  const article = articles.find((a) => a.slug === slug);
+  return article ? localizeArticle(article, locale) : undefined;
+}
+
+export function getSortedArticles(locale: string) {
+  return sortedArticles.map((a) => localizeArticle(a, locale));
 }
 
 export function articlePath(slug: string) {
@@ -93,8 +144,8 @@ export const sortedArticles = [...articles].sort((a, b) =>
   b.publishedAt.localeCompare(a.publishedAt),
 );
 
-export function formatArticleDate(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+export function formatArticleDate(iso: string, locale = "en") {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",

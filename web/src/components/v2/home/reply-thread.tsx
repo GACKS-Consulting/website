@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { MotionConfig, motion } from "framer-motion";
+import { useT } from "@/lib/i18n";
 import { cx } from "../ui";
 
 // Right side of the closing CTA: what happens after you get in touch. A short
@@ -51,6 +52,7 @@ function Bubble({
 }
 
 export function ReplyThread() {
+  const t = useT();
   return (
     <MotionConfig reducedMotion="user">
       <div aria-hidden className="relative hidden self-center lg:block">
@@ -62,18 +64,18 @@ export function ReplyThread() {
             </span>
             <span className="min-w-0">
               <span className="block text-sm font-medium text-fg">GACKS</span>
-              <span className="block text-[11px] text-faint">Replies the same working day</span>
+              <span className="block text-[11px] text-faint">{t("Replies the same working day", "Répond le jour ouvré même")}</span>
             </span>
-            <span className="ml-auto font-mono text-[11px] text-faint">Today</span>
+            <span className="ml-auto font-mono text-[11px] text-faint">{t("Today", "Aujourd’hui")}</span>
           </div>
 
           {/* Messages */}
           <div className="flex flex-col gap-2.5 px-4 py-4">
             <Bubble from="client" time="09:12" delay={0.1}>
-              We&apos;d like a website for our bakery in Curepipe
+              {t("We’d like a website for our bakery in Curepipe", "Nous aimerions un site web pour notre boulangerie à Curepipe")}
             </Bubble>
             <Bubble from="gacks" time="09:31" delay={0.7}>
-              Happy to help. Free for a quick call at 2pm?
+              {t("Happy to help. Free for a quick call at 2pm?", "Avec plaisir. Disponible pour un court appel à 14 h ?")}
             </Bubble>
 
             {/* Outcome */}
@@ -91,8 +93,8 @@ export function ReplyThread() {
                 </svg>
               </span>
               <span className="min-w-0">
-                <span className="block text-sm text-fg">Discovery call booked</span>
-                <span className="block font-mono text-[11px] text-faint tabular-nums">Today · 14:00 – 14:30</span>
+                <span className="block text-sm text-fg">{t("Discovery call booked", "Appel de découverte réservé")}</span>
+                <span className="block font-mono text-[11px] text-faint tabular-nums">{t("Today · 14:00 – 14:30", "Aujourd’hui · 14 h 00 – 14 h 30")}</span>
               </span>
               <span className="ml-auto size-2 rounded-[2px] bg-accent" />
             </motion.div>

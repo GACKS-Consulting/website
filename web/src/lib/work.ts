@@ -2,6 +2,8 @@
 // for /work as well (plan §8); the old lists in portfolio-timeline.tsx,
 // portfolio-carousel.tsx and concepts.tsx are retired as those pages move over.
 
+import type { T } from "@/lib/i18n";
+
 export type Shot = {
   src: string;
   width: number;
@@ -146,3 +148,105 @@ export const selectedWork: AppProject[] = [
     shot: { src: "/portfolio/gently-2.png", width: 390, height: 844, alt: "Gently app screen" },
   },
 ];
+
+// French copy, keyed by slug. Names and URLs stay as they are.
+const frSites: Record<string, { kind: string; oneLiner: string; alt: string }> = {
+  "chill-travel": {
+    kind: "Site de réservation",
+    oneLiner: "Des forfaits vacances avec recherche de vols en direct, en anglais et en français.",
+    alt: "Page d’accueil de Chill Travel & Tours",
+  },
+  "star-candle-soap": {
+    kind: "Boutique en ligne",
+    oneLiner: "Une vitrine pour des savons et bougies artisanaux, livrés partout à Maurice.",
+    alt: "Boutique en ligne Star Candle & Soap",
+  },
+  "astra-prime": {
+    kind: "Site d’entreprise",
+    oneLiner: "Maisons conteneurs, électricité, solaire et peinture, réunis sur un seul site d’entreprise.",
+    alt: "Site d’entreprise Astra Prime",
+  },
+  "tripally-site": {
+    kind: "Site de lancement produit",
+    oneLiner: "La vitrine d’un planificateur de voyages basé sur l’IA, pour les voyageurs et les hôtes.",
+    alt: "Site de lancement de TripAlly",
+  },
+  "servis-site": {
+    kind: "Page de présentation d’application",
+    oneLiner: "Une place de marché mauricienne pour électriciens, plombiers et menuisiers.",
+    alt: "Page de présentation de l’application Servis",
+  },
+};
+
+const frApps: Record<string, { oneLiner: string; tags: string[]; alt: string }> = {
+  mauguard: {
+    oneLiner:
+      "Les usagers signalent nids-de-poule, câbles défectueux et inondations ; les équipes reçoivent des itinéraires de réparation optimisés.",
+    tags: ["Mobile", "Tableau de bord", "Civic tech"],
+    alt: "Fil des incidents MauGuard",
+  },
+  tripally: {
+    oneLiner: "Planifiez vos voyages, réservez des séjours et gardez vos souvenirs, avec un back-office pour les hôtes.",
+    tags: ["Mobile", "Réservations", "Planificateur IA"],
+    alt: "Écran des voyages TripAlly",
+  },
+  servis: {
+    oneLiner: "Engagez des freelances de confiance, publiez des offres et gérez vos réservations dans une seule application.",
+    tags: ["Mobile", "Place de marché"],
+    alt: "Place de marché de services Servis",
+  },
+  agreecult: {
+    oneLiner: "Un CRM et assistant agricole basé sur l’IA, construit sur Salesforce Agentforce.",
+    tags: ["Salesforce", "Agent IA"],
+    alt: "Portail de commande de semences AgreeCult",
+  },
+  buzz: {
+    oneLiner: "Suivez et échangez des crédits d’énergie solaire, et mesurez l’impact que vous avez.",
+    tags: ["Mobile", "Énergie", "Portefeuille"],
+    alt: "Portefeuille d’énergie Buzz",
+  },
+  gently: {
+    oneLiner: "Suivi de l’humeur, journal et soutien par IA pour le bien-être au quotidien.",
+    tags: ["Mobile", "Chat IA"],
+    alt: "Écran de l’application Gently",
+  },
+};
+
+const listT = (t: T, en: string[], fr: string[]) => t(en.join("|"), fr.join("|")).split("|");
+
+export function getLiveSites(t: T): LiveSite[] {
+  return liveSites.map((site) => {
+    const f = frSites[site.slug];
+    return {
+      ...site,
+      kind: t(site.kind, f.kind),
+      oneLiner: t(site.oneLiner, f.oneLiner),
+      shot: { ...site.shot, alt: t(site.shot.alt, f.alt) },
+    };
+  });
+}
+
+export function getFishly(t: T) {
+  return {
+    ...fishly,
+    oneLiner: t(fishly.oneLiner, "Plateforme de fruits de mer de bout en bout"),
+    summary: t(
+      fishly.summary,
+      "Inventaire, bons de commande, facturation, livraisons, fournisseurs, flotte et entrepôts sur une seule plateforme, avec une application mobile pour l’équipe sur la route.",
+    ),
+    tags: listT(t, fishly.tags, ["ERP", "Mobile", "Tableau de bord web", "IA"]),
+    shot: { ...fishly.shot, alt: t(fishly.shot.alt, "Tableau de bord des ventes et clients de Fishly") },
+  };
+}
+
+export function getSelectedWork(t: T): AppProject[] {
+  return selectedWork.map((app) => {
+    const f = frApps[app.slug];
+    return {
+      ...app,
+      oneLiner: t(app.oneLiner, f.oneLiner),
+      tags: listT(t, app.tags, f.tags),
+      shot: { ...app.shot, alt: t(app.shot.alt, f.alt) },
+    };
+  });
+}

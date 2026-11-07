@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { articlePath, formatArticleDate, sortedArticles } from "@/lib/blog";
 import { FinalCta } from "../home/sections";
 

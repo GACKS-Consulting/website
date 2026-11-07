@@ -10,6 +10,11 @@ export const whatsappNumber = "23058018214";
 const defaultWhatsappMessage =
   "Hi GACKS Consulting, I'd like to discuss a project.";
 
+/** Opening WhatsApp message in the visitor's language. */
+export function whatsappGreeting(t: (en: string, fr: string) => string) {
+  return t(defaultWhatsappMessage, "Bonjour GACKS Consulting, j’aimerais discuter d’un projet.");
+}
+
 export function whatsappUrl(message = defaultWhatsappMessage) {
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }

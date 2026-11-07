@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { liveSites } from "@/lib/work";
+import { useT } from "@/lib/i18n";
+import { getLiveSites } from "@/lib/work";
 import { Marker, cx } from "../ui";
 
 // Hero visual for /websites: one browser window that cycles through the live
@@ -14,6 +15,8 @@ const HOLD_MS = 4200;
 const TYPE_MS = 18;
 
 export function SiteCycler() {
+  const t = useT();
+  const liveSites = getLiveSites(t);
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -78,7 +81,7 @@ export function SiteCycler() {
             {!loaded ? <span aria-hidden className="-ml-1.5 h-3 w-px animate-[caret_1s_steps(1)_infinite] bg-fg" /> : null}
           </span>
           <span className="w-[42px] text-right font-mono text-[11px] text-faint opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-            Visit ↗
+            {t("Visit", "Visiter")} ↗
           </span>
         </div>
 
@@ -115,7 +118,7 @@ export function SiteCycler() {
       </a>
 
       {/* Which site is live on screen */}
-      <ol className="grid content-start gap-1 max-lg:grid-cols-2 max-sm:grid-cols-1" aria-label="Live client sites">
+      <ol className="grid content-start gap-1 max-lg:grid-cols-2 max-sm:grid-cols-1" aria-label={t("Live client sites", "Sites clients en ligne")}>
         {liveSites.map((s, i) => {
           const active = i === index;
           return (

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useSpring } from "framer-motion";
+import { useT } from "@/lib/i18n";
 import type { LiveSite } from "@/lib/work";
 import { BrowserFrame, cx } from "./ui";
 
@@ -17,6 +18,7 @@ import { BrowserFrame, cx } from "./ui";
 const AUTOPLAY_MS = 4000;
 
 export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
+  const t = useT();
   const track = useRef<HTMLUListElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -119,7 +121,7 @@ export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
     <div>
       <ul
         ref={track}
-        aria-label="Live client websites"
+        aria-label={t("Live client websites", "Sites web clients en ligne")}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
@@ -162,7 +164,7 @@ export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
               target="_blank"
               rel="noopener noreferrer"
               draggable={false}
-              aria-label={`${site.name}, ${site.kind}. Visit the live site (opens in a new tab)`}
+              aria-label={`${site.name}, ${site.kind}. ${t("Visit the live site (opens in a new tab)", "Visiter le site en ligne (s’ouvre dans un nouvel onglet)")}`}
               className="group block"
             >
               <BrowserFrame url={site.url.replace("https://", "")}>
@@ -184,7 +186,7 @@ export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
                 </div>
                 {/* Hidden until hover or keyboard focus; always shown on touch screens, which cannot hover. */}
                 <span className="shrink-0 text-sm text-fg opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
-                  Visit ↗
+                  {t("Visit", "Visiter")} ↗
                 </span>
               </div>
             </a>
@@ -197,8 +199,8 @@ export function WebsiteCarousel({ sites }: { sites: LiveSite[] }) {
           <motion.div style={{ scaleX: progress }} className="absolute inset-0 origin-left bg-fg" />
         </div>
         <div className="flex gap-2">
-          <CarouselButton label="Previous site" disabled={atStart} onClick={() => { touched(); step(-1); }} direction="left" />
-          <CarouselButton label="Next site" disabled={atEnd} onClick={() => { touched(); step(1); }} direction="right" />
+          <CarouselButton label={t("Previous site", "Site précédent")} disabled={atStart} onClick={() => { touched(); step(-1); }} direction="left" />
+          <CarouselButton label={t("Next site", "Site suivant")} disabled={atEnd} onClick={() => { touched(); step(1); }} direction="right" />
         </div>
       </div>
     </div>
