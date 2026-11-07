@@ -3,8 +3,9 @@
 import { useCallback, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence } from "framer-motion";
-import { concepts, Lightbox } from "@/components/portfolio/concepts";
-import { liveSites, type LiveSite } from "@/lib/work";
+import { concepts as baseConcepts, getConcepts, Lightbox } from "@/components/portfolio/concepts";
+import { useT } from "@/lib/i18n";
+import { getLiveSites, type LiveSite } from "@/lib/work";
 import { FinalCta } from "../home/sections";
 import { NextSiteCard } from "./next-site-card";
 import { RevealGroup, RevealItem } from "../reveal";
@@ -14,12 +15,13 @@ import { BrowserFrame, Container, Section, SectionHeading, cx } from "../ui";
 // then the Figma concept directions, clearly labelled as concepts.
 
 function SiteCard({ site, index }: { site: LiveSite; index: number }) {
+  const t = useT();
   return (
     <a
       href={site.url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${site.name}, ${site.kind}. Visit the live site (opens in a new tab)`}
+      aria-label={`${site.name}, ${site.kind}. ${t("Visit the live site (opens in a new tab)", "Visiter le site en ligne (s’ouvre dans un nouvel onglet)")}`}
       className="group block"
     >
       <BrowserFrame
@@ -37,7 +39,7 @@ function SiteCard({ site, index }: { site: LiveSite; index: number }) {
           />
           {/* Appears on hover/focus; always visible on touch screens. */}
           <span className="absolute right-3 bottom-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-canvas/90 px-3 text-[13px] font-medium text-fg ring-1 ring-line-strong opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
-            Visit site <span aria-hidden>↗</span>
+            {t("Visit site", "Visiter le site")} <span aria-hidden>↗</span>
           </span>
         </div>
       </BrowserFrame>
@@ -59,10 +61,13 @@ function SiteCard({ site, index }: { site: LiveSite; index: number }) {
 }
 
 export function PortfolioPage() {
+  const t = useT();
+  const liveSites = getLiveSites(t);
+  const concepts = getConcepts(t);
   const [open, setOpen] = useState<number | null>(null);
   const close = useCallback(() => setOpen(null), []);
   const step = useCallback(
-    (delta: number) => setOpen((i) => (i === null ? i : (i + delta + concepts.length) % concepts.length)),
+    (delta: number) => setOpen((i) => (i === null ? i : (i + delta + baseConcepts.length) % baseConcepts.length)),
     [],
   );
 
@@ -99,9 +104,12 @@ export function PortfolioPage() {
         <Container>
           <SectionHeading
             label="Concepts"
-            title="Design directions"
-            muted="we explored"
-            intro="Figma explorations, some for briefs that shipped differently. Open any frame to see the full page."
+            title={t("Design directions", "Des pistes de design")}
+            muted={t("we explored", "que nous avons explorées")}
+            intro={t(
+              "Figma explorations, some for briefs that shipped differently. Open any frame to see the full page.",
+              "Des explorations Figma, certaines pour des projets qui ont finalement pris une autre direction. Ouvrez un visuel pour voir la page entière.",
+            )}
           />
           <RevealGroup as="ul" className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3">
             {concepts.map((concept, i) => (
@@ -110,7 +118,7 @@ export function PortfolioPage() {
                   type="button"
                   onClick={() => setOpen(i)}
                   className="group block w-full text-left"
-                  aria-label={`Open ${concept.title} concept`}
+                  aria-label={t(`Open ${concept.title} concept`, `Ouvrir le concept ${concept.title}`)}
                 >
                   <div className="overflow-hidden rounded-[12px] bg-surface ring-1 ring-line transition-[box-shadow] duration-150 group-hover:ring-line-strong">
                     <Image
@@ -133,7 +141,7 @@ export function PortfolioPage() {
           </RevealGroup>
           <p className="mt-8 flex items-center gap-2 text-sm text-faint">
             <span aria-hidden className="inline-block size-1.5 rounded-[1.5px] bg-line-strong" />
-            Concepts are design work, not delivered client sites.
+            {t("Concepts are design work, not delivered client sites.", "Les concepts sont du travail de design, pas des sites clients livrés.")}
           </p>
         </Container>
       </Section>

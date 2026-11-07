@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useT } from "@/lib/i18n";
 
 // Typography primitives for long-form article bodies. These exist instead of a
 // prose plugin so headings, callouts and tables carry the same type scale,
@@ -104,16 +105,17 @@ export function Strong({ children }: { children: ReactNode }) {
 
 /** Pull-out box for the one thing a section is really saying. */
 export function Callout({
-  label = "Worth knowing",
+  label,
   children,
 }: {
   label?: string;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <aside className="mt-8 rounded-[12px] border-l-2 border-brand bg-surface p-6 ring-1 ring-line">
       <p className="text-sm font-medium text-brand-text">
-        {label}
+        {label ?? t("Worth knowing", "À savoir")}
       </p>
       <div className="mt-2 text-[15px] leading-[1.7] text-fg/80">
         {children}
@@ -124,10 +126,11 @@ export function Callout({
 
 /** Answer-first summary near the top — the block AI search tends to quote. */
 export function KeyTakeaways({ points }: { points: string[] }) {
+  const t = useT();
   return (
     <aside className="mt-10 rounded-[16px] bg-surface p-6 ring-1 ring-line sm:p-8">
       <h2 className="text-lg font-medium tracking-[-0.015em] text-fg">
-        Key takeaways
+        {t("Key takeaways", "L’essentiel à retenir")}
       </h2>
       <ul className="mt-4 space-y-3">
         {points.map((point) => (

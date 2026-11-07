@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import NextLink from "next/link";
+import { getPathname, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { useT } from "@/lib/i18n";
 import { cx } from "./ui";
@@ -25,10 +26,10 @@ export function LanguageSwitch({ className }: { className?: string }) {
       {routing.locales.map((l) => {
         const active = l === locale;
         return (
-          <Link
+          <NextLink
             key={l}
-            href={pathname}
-            locale={l}
+            // The real URL of this page in language l (no /en prefix for English).
+            href={getPathname({ href: pathname, locale: l })}
             lang={l}
             hrefLang={l}
             aria-label={labels[l]}
@@ -40,7 +41,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
             )}
           >
             {l}
-          </Link>
+          </NextLink>
         );
       })}
     </div>

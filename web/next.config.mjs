@@ -21,7 +21,7 @@ const nextConfig = {
     // Dense UI screenshots need a little more detail than Next's default q75.
     // AVIF is preferred where supported, with WebP as the broad fallback.
     formats: ["image/avif", "image/webp"],
-    qualities: [75, 85, 95],
+    qualities: [75, 85, 90, 95],
     // Keep dynamic optimization within the sizes this site actually renders.
     // In particular, avoid expensive 3840px transformations on the VPS.
     deviceSizes: [360, 640, 768, 1024, 1280, 1536],

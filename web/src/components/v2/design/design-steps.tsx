@@ -1,15 +1,16 @@
 import { RevealGroup, RevealItem } from "../reveal";
+import { useT, type T } from "@/lib/i18n";
 import { cx } from "../ui";
 import { SelectionFrame } from "./selection-frame";
 
 // "How we work" on /design: one brand taking shape across four stages, from
 // words on a board to the files you receive.
 
-const steps = [
-  { title: "Discover", body: "We learn your business, your customers and the competitors you are up against." },
-  { title: "Define", body: "We agree the direction: positioning, tone and the look the brand should own." },
-  { title: "Design", body: "We craft the identity and every asset that carries it, then refine it with you." },
-  { title: "Deliver", body: "We hand over guidelines and print-ready files in SVG, PDF and PNG." },
+const getSteps = (t: T) => [
+  { title: t("Discover", "Découvrir"), body: t("We learn your business, your customers and the competitors you are up against.", "Nous apprenons à connaître votre entreprise, vos clients et vos concurrents.") },
+  { title: t("Define", "Définir"), body: t("We agree the direction: positioning, tone and the look the brand should own.", "Nous convenons de la direction : positionnement, ton et univers visuel que la marque doit incarner.") },
+  { title: "Design", body: t("We craft the identity and every asset that carries it, then refine it with you.", "Nous créons l’identité et chaque support qui la porte, puis nous l’affinons avec vous.") },
+  { title: t("Deliver", "Livrer"), body: t("We hand over guidelines and print-ready files in SVG, PDF and PNG.", "Nous remettons la charte et des fichiers prêts pour l’impression en SVG, PDF et PNG.") },
 ];
 
 function Plate({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -18,12 +19,13 @@ function Plate({ children, className }: { children: React.ReactNode; className?:
 
 /** 1: words pinned to a board, one struck out. */
 function Words() {
+  const t = useT();
   const words = [
-    { w: "Warm", c: "left-[8%] top-[14%] -rotate-3" },
-    { w: "Local", c: "left-[52%] top-[10%] rotate-2" },
-    { w: "Trusted", c: "left-[30%] top-[40%] rotate-1" },
-    { w: "Coastal", c: "left-[6%] top-[66%] rotate-2" },
-    { w: "Loud", c: "left-[58%] top-[62%] -rotate-2", out: true },
+    { w: t("Warm", "Chaleureux"), c: "left-[8%] top-[14%] -rotate-3" },
+    { w: t("Local", "Local"), c: "left-[52%] top-[10%] rotate-2" },
+    { w: t("Trusted", "De confiance"), c: "left-[30%] top-[40%] rotate-1" },
+    { w: t("Coastal", "Côtier"), c: "left-[6%] top-[66%] rotate-2" },
+    { w: t("Loud", "Criard"), c: "left-[58%] top-[62%] -rotate-2", out: true },
   ];
   return (
     <Plate>
@@ -46,6 +48,7 @@ function Words() {
 
 /** 2: a direction board, colour and type side by side. */
 function Direction() {
+  const t = useT();
   return (
     <Plate className="grid grid-cols-[1fr_1fr] gap-2">
       <div className="grid grid-rows-[2fr_1fr] gap-2">
@@ -58,9 +61,9 @@ function Direction() {
       <div className="flex flex-col justify-between rounded-[6px] bg-surface p-2.5 ring-1 ring-line">
         <span className="text-[34px] leading-none text-fg">Aa</span>
         <span className="font-mono text-[9px] leading-snug text-faint">
-          Serif for headlines
+          {t("Serif for headlines", "Serif pour les titres")}
           <br />
-          Sans for body
+          {t("Sans for body", "Sans pour le texte")}
         </span>
       </div>
     </Plate>
@@ -95,6 +98,7 @@ function Construct() {
 
 /** 4: the handover folder. */
 function Files() {
+  const t = useT();
   const files = [
     { n: "logo-primary.svg", s: "12 KB" },
     { n: "logo-mark.png", s: "84 KB" },
@@ -108,7 +112,7 @@ function Files() {
         <svg viewBox="0 0 24 24" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
           <path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
         </svg>
-        Brand handover
+        {t("Brand handover", "Remise de la marque")}
       </div>
       <ul className="grid">
         {files.map((f, i) => (
@@ -125,6 +129,8 @@ function Files() {
 const visuals = [<Words key="w" />, <Direction key="d" />, <Construct key="c" />, <Files key="f" />];
 
 export function DesignSteps() {
+  const t = useT();
+  const steps = getSteps(t);
   return (
     <RevealGroup as="ol" className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((step, i) => (

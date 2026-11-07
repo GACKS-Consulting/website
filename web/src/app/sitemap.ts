@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
 import { articlePath, sortedArticles } from "@/lib/blog";
+import { localePath } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site";
 
-// Static routes plus every published article. Priorities are relative hints
-// within our own site — the home page and the money pages outrank the blog.
+// Static routes plus every published article, each listed in English and in
+// French with hreflang alternates. Priorities are relative hints within our
+// own site: the home page and the money pages outrank the blog.
 
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1, changeFrequency: "monthly" },
@@ -18,21 +20,27 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
 ];
 
+const LOCALES = ["en", "fr"] as const;
+
+/** One sitemap entry per language, each pointing at its translations. */
+function entries(path: string, lastModified: Date, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"], priority: number) {
+  const languages = { en: absoluteUrl(path), fr: absoluteUrl(localePath(path, "fr")) };
+  return LOCALES.map((locale) => ({
+    url: absoluteUrl(localePath(path, locale)),
+    lastModified,
+    changeFrequency,
+    priority,
+    alternates: { languages },
+  }));
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
   return [
-    ...STATIC_ROUTES.map((route) => ({
-      url: absoluteUrl(route.path),
-      lastModified: now,
-      changeFrequency: route.changeFrequency,
-      priority: route.priority,
-    })),
-    ...sortedArticles.map((article) => ({
-      url: absoluteUrl(articlePath(article.slug)),
-      lastModified: new Date(`${article.updatedAt}T00:00:00Z`),
-      changeFrequency: "monthly" as const,
-      priority: 0.75,
-    })),
+    ...STATIC_ROUTES.flatMap((route) => entries(route.path, now, route.changeFrequency, route.priority)),
+    ...sortedArticles.flatMap((article) =>
+      entries(articlePath(article.slug), new Date(`${article.updatedAt}T00:00:00Z`), "monthly", 0.75),
+    ),
   ];
 }

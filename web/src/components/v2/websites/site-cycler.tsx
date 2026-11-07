@@ -48,7 +48,7 @@ export function SiteCycler() {
     if (reduce || paused) return;
     const next = window.setTimeout(() => setIndex((i) => (i + 1) % liveSites.length), HOLD_MS);
     return () => window.clearTimeout(next);
-  }, [index, paused, reduce]);
+  }, [index, paused, reduce, liveSites.length]);
 
   const loaded = typed.length >= host.length;
 

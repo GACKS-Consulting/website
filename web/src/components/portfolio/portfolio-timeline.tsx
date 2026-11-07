@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -14,6 +15,8 @@ import {
   useTransform,
 } from "framer-motion";
 import Image from "next/image";
+import { useLocale } from "next-intl";
+import { useT } from "@/lib/i18n";
 import { easeOut } from "@/lib/motion";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { TagChips } from "@/components/v2/tag-chips";
@@ -187,10 +190,65 @@ const TOP_RULE_GAP = 24;
 const SLOT_HEIGHT = `min(760px, calc(100vh - ${64 + 24 + TOP_RULE_GAP + 1 + 24}px))`;
 
 // The artboard has one year band; the stepped behaviour walks its projects.
-const { year, projects } = timeline[0];
+const { year, projects: baseProjects } = timeline[0];
 
 /** The software projects, for counts elsewhere (portfolio header). */
-export const softwareProjects = projects;
+export const softwareProjects = baseProjects;
+
+// French blurb, tags and description, keyed by project name.
+const fr: Record<string, { blurb: string; tags: string[]; description: string }> = {
+  Fishly: {
+    blurb: "Plateforme de fruits de mer de bout en bout",
+    tags: ["ERP", "Mobile", "Tableau de bord web", "Intégration IA"],
+    description:
+      "Fishly est une plateforme de chaîne d’approvisionnement et d’achats qui réunit en un seul endroit l’inventaire, les commandes, les bons de commande, la facturation, les livraisons, les fournisseurs, les clients, la flotte et la gestion des entrepôts. Le routage en temps réel, les analyses et des outils d’achat intelligents offrent aux équipes une meilleure visibilité et des décisions plus rapides et plus sûres.",
+  },
+  Buzz: {
+    blurb: "Des données énergétiques pour de meilleures habitudes",
+    tags: ["Énergie", "Mobile", "Tableau de bord web", "Intégration IA"],
+    description:
+      "Buzz aide les particuliers et les organisations à comprendre, suivre et améliorer leur consommation d’énergie. Des analyses claires et des actions concrètes facilitent la réduction du gaspillage, la prise de meilleures décisions et l’adoption d’habitudes plus durables au fil du temps.",
+  },
+  Gently: {
+    blurb: "Application compagnon pour la santé mentale",
+    tags: ["Mobile", "Chat IA", "Détection des émotions", "React Native"],
+    description:
+      "Gently est une application mobile de soutien à la santé mentale qui combine suivi de l’humeur, journal, discussion communautaire, soutien par IA et détection des émotions pour aider les utilisateurs à comprendre et à gérer leur bien-être.",
+  },
+  AgreeCult: {
+    blurb: "CRM IA pour l’agriculture",
+    tags: ["Salesforce", "Agentforce", "Data Cloud", "Agent IA"],
+    description:
+      "Un CRM et assistant agricole intelligent basé sur l’IA, construit sur l’écosystème Salesforce pour aider les entreprises agricoles à gérer leurs clients, commandes, livraisons et recommandations de culture.",
+  },
+  TripAlly: {
+    blurb: "Planificateur de voyages tout-en-un",
+    tags: ["Mobile", "Réservations", "Planificateur IA", "Cartes"],
+    description:
+      "TripAlly est une application de voyage qui aide à organiser ses voyages de A à Z. Les utilisateurs peuvent chercher où séjourner, planifier leurs destinations, discuter avec d’autres voyageurs et conserver les souvenirs de leurs voyages. Elle dispose aussi d’un espace distinct pour gérer les réservations, les hébergements et les messages : toute l’expérience de voyage reste au même endroit et se gère plus facilement.",
+  },
+  MauGuard: {
+    blurb: "Signalement des infrastructures à Maurice",
+    tags: ["Mobile", "Tableau de bord web", "Mapbox", "Civic tech"],
+    description:
+      "MauGuard transforme les usagers du quotidien en un réseau de signalement des infrastructures défectueuses. Repérez un nid-de-poule, un câble défectueux ou une inondation, prenez une photo, et un signalement est créé et envoyé à l’autorité compétente. De l’autre côté, un tableau de bord regroupe les incidents par service public et calcule des itinéraires de réparation optimisés pour les équipes de la CWA, de la CEB et de la RDA.",
+  },
+  Servis: {
+    blurb: "Place de marché de services à la demande",
+    tags: ["Mobile", "Place de marché", "Réservations", "Avis"],
+    description:
+      "Servis met en relation clients et freelances grâce à une expérience de recrutement simplifiée. Les utilisateurs peuvent explorer des services et des opportunités, consulter des profils, publier ou postuler à des offres, gérer leurs discussions et leurs plannings, et accéder à une assistance par IA dans une seule application sécurisée.",
+  },
+};
+
+/** The projects with their text in the visitor's language. */
+function useProjects(): Project[] {
+  const locale = useLocale();
+  return useMemo(
+    () => (locale === "fr" ? baseProjects.map((p) => ({ ...p, ...(fr[p.name] ?? {}) })) : baseProjects),
+    [locale],
+  );
+}
 
 // How long one step takes. Input is swallowed for this long so a single wheel
 // gesture advances exactly one project.
@@ -220,6 +278,7 @@ function ProjectCard({
   project: Project;
   fillSlot?: boolean;
 }) {
+  const t = useT();
   const shots = project.shots;
 
   return (
@@ -271,7 +330,7 @@ function ProjectCard({
                   <Image
                     key={shot.src}
                     src={shot.src}
-                    alt={`${project.name} screen`}
+                    alt={t(`${project.name} screen`, `Écran de ${project.name}`)}
                     width={shot.width}
                     height={shot.height}
                     quality={95}
@@ -340,6 +399,7 @@ function TimelineRail({
    */
   scrollHeight?: string;
 }) {
+  const projects = useProjects();
   const listRef = useRef<HTMLUListElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -470,6 +530,7 @@ function TimelineRail({
 }
 
 export function PortfolioTimeline() {
+  const projects = useProjects();
   const reduceMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -490,7 +551,7 @@ export function PortfolioTimeline() {
   const trackY = useTransform(
     progress,
     [0, 1],
-    ["0%", `-${((projects.length - 1) / projects.length) * 100}%`],
+    ["0%", `-${((baseProjects.length - 1) / baseProjects.length) * 100}%`],
   );
 
   // Latest index, readable from the (non-reactive) wheel/key listeners.
@@ -522,7 +583,7 @@ export function PortfolioTimeline() {
       const travel = el.offsetHeight - window.innerHeight;
       const containerTop = window.scrollY + el.getBoundingClientRect().top;
       const top =
-        containerTop + (travel * index) / Math.max(projects.length - 1, 1);
+        containerTop + (travel * index) / Math.max(baseProjects.length - 1, 1);
 
       activeRef.current = index;
       setActive(index);
@@ -561,7 +622,7 @@ export function PortfolioTimeline() {
 
       const next = activeRef.current + direction;
       // Past the first/last project: release, so the page keeps scrolling.
-      if (next < 0 || next > projects.length - 1) return;
+      if (next < 0 || next > baseProjects.length - 1) return;
 
       event.preventDefault();
       goToStep(next);
@@ -611,7 +672,7 @@ export function PortfolioTimeline() {
 
       if (lockedRef.current) return;
 
-      const index = Math.round(ratio * (projects.length - 1));
+      const index = Math.round(ratio * (baseProjects.length - 1));
       activeRef.current = index;
       setActive(index);
     };
@@ -655,7 +716,7 @@ export function PortfolioTimeline() {
     <div
       ref={containerRef}
       className="relative"
-      style={{ height: `${projects.length * 100}vh` }}
+      style={{ height: `${baseProjects.length * 100}vh` }}
     >
       <div className="sticky top-16 flex h-[calc(100vh-4rem)] items-start overflow-hidden">
         {/* Pinned, the panel drops the centred 1440 column and runs the full

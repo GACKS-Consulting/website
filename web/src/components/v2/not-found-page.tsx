@@ -3,6 +3,7 @@
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n";
 import { routes } from "@/lib/navigation";
 import { buttonClass } from "./ui";
 
@@ -67,6 +68,7 @@ export function BeachScene() {
 }
 
 export function NotFoundPage() {
+  const t = useT();
   const router = useRouter();
   const [left, setLeft] = useState(SECONDS);
   const [stay, setStay] = useState(false);
@@ -77,8 +79,8 @@ export function NotFoundPage() {
       router.push(routes.home);
       return;
     }
-    const t = window.setTimeout(() => setLeft((s) => s - 1), 1000);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => setLeft((s) => s - 1), 1000);
+    return () => window.clearTimeout(timer);
   }, [left, stay, router]);
 
   return (
@@ -89,30 +91,30 @@ export function NotFoundPage() {
         {/* Message, centred in the sky */}
         <div className="relative flex min-h-[max(64dvh,440px)] flex-col items-center justify-center px-6 pt-20 text-center">
           <h1 className="rise text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-fg sm:text-[56px]">
-            This page went to the <span className="text-brand-display">beach</span>
+            {t("This page went to the", "Cette page est partie à la")} <span className="text-brand-display">{t("beach", "plage")}</span>
           </h1>
           <p className="rise mt-5 max-w-[540px] text-[17px] leading-[1.6] text-pretty text-muted" style={{ animationDelay: "60ms" }}>
-            The link may be old or mistyped. Everything else is still here.
+            {t("The link may be old or mistyped. Everything else is still here.", "Le lien est peut-être ancien ou mal saisi. Tout le reste est toujours là.")}
           </p>
 
           <div className="rise mt-8 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: "120ms" }}>
             <Link href={routes.home} data-analytics-label="404_home" className={buttonClass("primary", "lg")}>
-              Back to home
+              {t("Back to home", "Retour à l’accueil")}
             </Link>
             {!stay ? (
               <button type="button" onClick={() => setStay(true)} className={buttonClass("secondary", "lg")}>
-                Stay here
+                {t("Stay here", "Rester ici")}
               </button>
             ) : null}
           </div>
 
           <div className="rise mt-6 w-full max-w-[240px]" style={{ animationDelay: "160ms" }} aria-live="polite">
             {stay ? (
-              <p className="text-sm text-faint">Staying put. Take your time.</p>
+              <p className="text-sm text-faint">{t("Staying put. Take your time.", "On reste ici. Prenez votre temps.")}</p>
             ) : (
               <>
                 <p className="text-sm text-muted">
-                  Taking you home in <span className="font-mono text-fg tabular-nums">{left}s</span>
+                  {t("Taking you home in", "Retour à l’accueil dans")} <span className="font-mono text-fg tabular-nums">{left} {t("s", "s")}</span>
                 </p>
                 <div className="mt-2 h-0.5 overflow-hidden rounded-full bg-line">
                   <div className="h-full origin-left bg-brand-display" style={{ animation: `identity-progress ${SECONDS}s linear forwards` }} />

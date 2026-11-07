@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Reveal, RevealItem } from "@/components/ui/reveal";
+import { useT, type T } from "@/lib/i18n";
 import { easeOut } from "@/lib/motion";
 
 // Concept work — Figma directions that were not shipped, kept separate from the
@@ -128,6 +128,30 @@ export const concepts: Concept[] = [
   },
 ];
 
+// French category and note, keyed by title. Titles are product names.
+const fr: Record<string, { category: string; note: string }> = {
+  Aether: { category: "SaaS de maison connectée", note: "Domotique et sécurité, présentées sous le signe du calme plutôt que de la gadgétisation." },
+  Capalyze: { category: "Analyse par IA", note: "Une refonte pour un agent IA qui répond aux questions sur les données avec des graphiques." },
+  Spectra: { category: "Cybersécurité", note: "Sécurité d’entreprise, avec la surface de menace racontée comme une seule histoire." },
+  Frill: { category: "Notes de réunion par IA", note: "Une prise de notes qui s’efface devant la conversation." },
+  Opsly: { category: "Plateforme d’opérations", note: "Tâches, incidents et passations pour les équipes qui fonctionnent avec des checklists." },
+  "Freshly Dropped": { category: "Application de planification de repas", note: "Des box de recettes et une application compagnon, vendues sur le plaisir de manger." },
+  "TripAlly Landing": { category: "Plateforme de voyage", note: "Le premier concept de page d’atterrissage complète pour le planificateur de voyages IA." },
+  "Deluxe Interiors": { category: "Design d’intérieur", note: "Un traitement éditorial pour le portfolio d’un studio primé." },
+  ReplyGuard: { category: "Contrôle qualité du support", note: "Chaque réponse du support est relue avant d’atteindre le client." },
+  "Brew House": { category: "Café", note: "Une torréfaction de quartier, présentée par le lieu plutôt que par la carte." },
+  "TripAlly Refresh": { category: "Plateforme de voyage", note: "Une deuxième approche du même brief, s’ouvrant sur la destination." },
+};
+
+/** The concept list with category and note in the visitor's language. */
+export function getConcepts(t: T): Concept[] {
+  return concepts.map((c) => {
+    const f = fr[c.title];
+    if (!f) return c;
+    return { ...c, category: t(c.category, f.category), note: c.note ? t(c.note, f.note) : c.note };
+  });
+}
+
 // Below this width-to-height ratio a frame is a full-page mockup rather than a
 // single screen, so the lightbox says it scrolls.
 const TALL_RATIO = 0.9;
@@ -146,6 +170,7 @@ export function Lightbox({
   onClose: () => void;
   onStep: (delta: number) => void;
 }) {
+  const t = useT();
   const reduceMotion = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
   const concept = items[index];
@@ -192,7 +217,7 @@ export function Lightbox({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label={`${concept.title} — concept design`}
+        aria-label={t(`${concept.title} — concept design`, `${concept.title} — concept de design`)}
         tabIndex={-1}
         // Clicks inside the panel must not fall through to the backdrop.
         onClick={(event) => event.stopPropagation()}
@@ -207,7 +232,7 @@ export function Lightbox({
         >
           <Image
             src={concept.src}
-            alt={`${concept.title} concept design by GACKS`}
+            alt={t(`${concept.title} concept design by GACKS`, `Concept de design ${concept.title} par GACKS`)}
             width={concept.width}
             height={concept.height}
             sizes="(min-width: 1100px) 1100px, 92vw"
@@ -238,7 +263,7 @@ export function Lightbox({
             ) : null}
             {concept.width / concept.height < TALL_RATIO ? (
               <p className="mt-1.5 font-geist text-xs text-white/40">
-                Scroll the frame to see the full page.
+                {t("Scroll the frame to see the full page.", "Faites défiler le cadre pour voir la page entière.")}
               </p>
             ) : null}
           </div>
@@ -250,7 +275,7 @@ export function Lightbox({
             <button
               type="button"
               onClick={() => onStep(-1)}
-              aria-label="Previous concept"
+              aria-label={t("Previous concept", "Concept précédent")}
               className="grid size-10 place-items-center rounded-lg border border-white/20 text-white transition-colors hover:border-white hover:bg-white hover:text-[#111] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <Chevron className="rotate-180" />
@@ -258,7 +283,7 @@ export function Lightbox({
             <button
               type="button"
               onClick={() => onStep(1)}
-              aria-label="Next concept"
+              aria-label={t("Next concept", "Concept suivant")}
               className="grid size-10 place-items-center rounded-lg border border-white/20 text-white transition-colors hover:border-white hover:bg-white hover:text-[#111] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <Chevron />
@@ -270,7 +295,7 @@ export function Lightbox({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={t("Close", "Fermer")}
         className="absolute top-4 right-4 grid size-10 place-items-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:top-6 sm:right-6"
       >
         <svg
@@ -303,132 +328,5 @@ function Chevron({ className = "" }: { className?: string }) {
     >
       <path d="M7.5 4.5 13 10l-5.5 5.5" />
     </svg>
-  );
-}
-
-export function Concepts() {
-  const [open, setOpen] = useState<number | null>(null);
-  const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  const close = useCallback(() => {
-    setOpen((current) => {
-      // Hand focus back to the tile that opened the overlay.
-      if (current !== null) tileRefs.current[current]?.focus();
-      return null;
-    });
-  }, []);
-
-  const step = useCallback((delta: number) => {
-    setOpen((current) => {
-      if (current === null) return current;
-      const next = (current + delta + concepts.length) % concepts.length;
-      return next;
-    });
-  }, []);
-
-  if (concepts.length === 0) return null;
-
-  return (
-    <section className="bg-[#fbfbfa] py-20 sm:py-28">
-      <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-12 lg:px-16">
-        <Reveal>
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="font-sans text-sm font-bold tracking-[0.1em] text-[#111]/45 uppercase">
-                -Concepts
-              </p>
-              <h2 className="mt-4 max-w-[640px] font-sans text-[clamp(2rem,3.33vw,3rem)] leading-[1.05] font-medium tracking-[-0.05em] text-[#111]">
-                Ideas we&rsquo;d love to{" "}
-                <span className="tracking-[-0.02em] text-[#1B46F4]">
-                  build.
-                </span>
-              </h2>
-            </div>
-
-            <p className="max-w-[343px] font-geist text-[clamp(1rem,1.25vw,1.125rem)] leading-relaxed tracking-[-0.03em] text-[#111]/50 lg:text-right">
-              Directions we explored in Figma and never shipped — some from
-              client briefs, some purely ours. Tap any frame to see the full
-              page.
-            </p>
-          </div>
-        </Reveal>
-
-        <Reveal
-          stagger
-          className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {concepts.map((concept, index) => (
-            <RevealItem key={concept.src}>
-              <button
-                type="button"
-                ref={(node) => {
-                  tileRefs.current[index] = node;
-                }}
-                onClick={() => setOpen(index)}
-                aria-label={`View the ${concept.title} concept full size`}
-                className="group block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-[#111]/10 bg-white text-left transition-colors duration-300 ease-out hover:border-[#1B46F4]/40 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111]"
-              >
-                <div className={`relative ${TILE_ASPECT} overflow-hidden`}>
-                  {/* Optimized, not unoptimized: a tile is ~448px wide and the
-                      sources are full-page mockups up to 549KB, so serving the
-                      originals here would pull ~2.7MB for eleven thumbnails.
-                      No `priority` anywhere in this section — it sits far below
-                      the fold, so every tile must stay lazy and out of the LCP
-                      candidate set. */}
-                  <Image
-                    src={concept.src}
-                    alt={`${concept.title} concept design by GACKS`}
-                    fill
-                    quality={85}
-                    sizes="(min-width: 1024px) 448px, (min-width: 640px) 46vw, 88vw"
-                    loading="lazy"
-                    className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between gap-4 px-5 py-4">
-                  <div className="min-w-0">
-                    <p className="font-geist text-xs font-semibold tracking-[0.08em] text-[#111]/40 uppercase">
-                      {concept.category}
-                    </p>
-                    <h3 className="mt-1 truncate font-sans text-xl font-medium tracking-[-0.04em] text-[#111]">
-                      {concept.title}
-                    </h3>
-                  </div>
-
-                  <span
-                    aria-hidden="true"
-                    className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#111]/10 text-[#111]/40 transition-colors duration-300 ease-out group-hover:border-[#1B46F4] group-hover:bg-[#1B46F4] group-hover:text-white"
-                  >
-                    <svg
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="size-4"
-                    >
-                      <path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6" />
-                    </svg>
-                  </span>
-                </div>
-              </button>
-            </RevealItem>
-          ))}
-        </Reveal>
-      </div>
-
-      <AnimatePresence>
-        {open !== null ? (
-          <Lightbox
-            concepts={concepts}
-            index={open}
-            onClose={close}
-            onStep={step}
-          />
-        ) : null}
-      </AnimatePresence>
-    </section>
   );
 }

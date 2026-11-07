@@ -3,6 +3,7 @@
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { useT, type T } from "@/lib/i18n";
 import { Container, cx } from "../ui";
 
 // Shared header for /portfolio and /portfolio/software. It lives in the
@@ -11,30 +12,39 @@ import { Container, cx } from "../ui";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-const views = {
-  "/portfolio": {
-    label: "Websites",
-    title: (
-      <>
-        Real websites, <span className="text-brand-display">running today</span>
-      </>
-    ),
-    sub: "Every site below is live for a Mauritian business. Open any of them, then browse the design directions we explored along the way.",
-  },
-  "/portfolio/software": {
-    label: "Software & apps",
-    title: (
-      <>
-        Platforms built around <span className="text-brand-display">real operations</span>
-      </>
-    ),
-    sub: "ERPs, dashboards and mobile apps shaped around how a business actually runs. Scroll through them one at a time.",
-  },
-} as const;
+const getViews = (t: T) =>
+  ({
+    "/portfolio": {
+      label: t("Websites", "Sites web"),
+      title: (
+        <>
+          {t("Real websites,", "De vrais sites web,")} <span className="text-brand-display">{t("running today", "en ligne aujourd’hui")}</span>
+        </>
+      ),
+      sub: t(
+        "Every site below is live for a Mauritian business. Open any of them, then browse the design directions we explored along the way.",
+        "Chaque site ci-dessous est en ligne pour une entreprise mauricienne. Ouvrez-en un, puis parcourez les pistes de design que nous avons explorées en chemin.",
+      ),
+    },
+    "/portfolio/software": {
+      label: t("Software & apps", "Logiciels et applications"),
+      title: (
+        <>
+          {t("Platforms built around", "Des plateformes bâties autour de")} <span className="text-brand-display">{t("real operations", "vraies opérations")}</span>
+        </>
+      ),
+      sub: t(
+        "ERPs, dashboards and mobile apps shaped around how a business actually runs. Scroll through them one at a time.",
+        "Des ERP, des tableaux de bord et des applications mobiles conçus autour du fonctionnement réel d’une entreprise. Parcourez-les un par un.",
+      ),
+    },
+  }) as const;
 
-type ViewPath = keyof typeof views;
+type ViewPath = "/portfolio" | "/portfolio/software";
 
 export function PortfolioHeader() {
+  const t = useT();
+  const views = getViews(t);
   const pathname = usePathname();
   const path: ViewPath = pathname.startsWith("/portfolio/software") ? "/portfolio/software" : "/portfolio";
   const view = views[path];
@@ -63,7 +73,7 @@ export function PortfolioHeader() {
           </div>
 
           <div className="mt-8 border-t border-line pt-6">
-            <nav aria-label="Portfolio sections" className="inline-flex rounded-[10px] bg-surface p-1 ring-1 ring-line">
+            <nav aria-label={t("Portfolio sections", "Sections du portfolio")} className="inline-flex rounded-[10px] bg-surface p-1 ring-1 ring-line">
               {(Object.keys(views) as ViewPath[]).map((href) => {
                 const active = href === path;
                 return (

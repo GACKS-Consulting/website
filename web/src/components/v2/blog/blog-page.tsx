@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { articlePath, formatArticleDate, sortedArticles, type Article } from "@/lib/blog";
+import { useLocale } from "next-intl";
+import { articlePath, formatArticleDate, getSortedArticles, type Article } from "@/lib/blog";
+import { useT } from "@/lib/i18n";
 import { FinalCta } from "../home/sections";
 import { RevealGroup, RevealItem, Reveal } from "../reveal";
 import { Container, Marker, cx } from "../ui";
@@ -29,7 +31,13 @@ const COVERS: Record<string, Cover> = {
   },
 };
 
+const COVER_ALT_FR: Record<string, string> = {
+  "ai-generated-design-isnt-a-brand-strategy": "Cartes de visite, papeterie et emballages de marque créés par GACKS",
+  "your-business-shouldnt-adapt-to-its-software": "Votre entreprise ne devrait pas avoir à s’adapter à son logiciel",
+};
+
 function CoverImage({ article, sizes, className }: { article: Article; sizes: string; className?: string }) {
+  const locale = useLocale();
   const cover = COVERS[article.slug];
   if (!cover) {
     return (
@@ -41,7 +49,7 @@ function CoverImage({ article, sizes, className }: { article: Article; sizes: st
   return (
     <Image
       src={cover.src}
-      alt={cover.alt}
+      alt={locale === "fr" ? (COVER_ALT_FR[article.slug] ?? cover.alt) : cover.alt}
       width={cover.width}
       height={cover.height}
       sizes={sizes}
@@ -52,19 +60,22 @@ function CoverImage({ article, sizes, className }: { article: Article; sizes: st
 }
 
 function Meta({ article }: { article: Article }) {
+  const t = useT();
+  const locale = useLocale();
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-faint">
-      <time dateTime={article.publishedAt}>{formatArticleDate(article.publishedAt)}</time>
+      <time dateTime={article.publishedAt}>{formatArticleDate(article.publishedAt, locale)}</time>
       <span aria-hidden>·</span>
-      <span>{article.readMinutes} min read</span>
+      <span>{article.readMinutes} {t("min read", "min de lecture")}</span>
     </p>
   );
 }
 
 function ReadLink() {
+  const t = useT();
   return (
     <span className="inline-flex items-center gap-1.5 text-sm font-medium text-fg">
-      Read the article
+      {t("Read the article", "Lire l’article")}
       <span aria-hidden className="text-muted transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-fg">
         →
       </span>
@@ -73,7 +84,10 @@ function ReadLink() {
 }
 
 export function BlogPage() {
-  const categories = useMemo(() => [...new Set(sortedArticles.map((a) => a.category))], []);
+  const t = useT();
+  const locale = useLocale();
+  const sortedArticles = useMemo(() => getSortedArticles(locale), [locale]);
+  const categories = useMemo(() => [...new Set(sortedArticles.map((a) => a.category))], [sortedArticles]);
   const [category, setCategory] = useState<string | null>(null);
 
   const visible = category ? sortedArticles.filter((a) => a.category === category) : sortedArticles;
@@ -86,19 +100,21 @@ export function BlogPage() {
       <section className="pt-28 pb-10 sm:pt-32 sm:pb-12">
         <Container>
           <h1 className="rise max-w-[820px] text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-fg sm:text-[56px] lg:text-[64px]">
-            Field notes from the <span className="text-brand-display">GACKS team</span>
+            {t("Field notes from the", "Notes de terrain de l’")} <span className="text-brand-display">{t("GACKS team", "équipe GACKS")}</span>
           </h1>
           <p
             className="rise mt-6 max-w-[560px] text-[17px] leading-[1.6] text-muted sm:text-lg dark:text-fg/80"
             style={{ animationDelay: "60ms" }}
           >
-            How we think about software, websites and brands for Mauritian businesses, written from the projects
-            we work on.
+            {t(
+              "How we think about software, websites and brands for Mauritian businesses, written from the projects we work on.",
+              "Notre regard sur les logiciels, les sites web et les marques pour les entreprises mauriciennes, écrit à partir des projets sur lesquels nous travaillons.",
+            )}
           </p>
 
           {categories.length > 1 ? (
             <div className="rise mt-8 border-t border-line pt-6" style={{ animationDelay: "120ms" }}>
-              <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
+              <div role="group" aria-label={t("Filter by category", "Filtrer par catégorie")} className="flex flex-wrap gap-2">
                 {[null, ...categories].map((c) => {
                   const active = category === c;
                   return (
@@ -114,7 +130,7 @@ export function BlogPage() {
                           : "text-muted ring-1 ring-line hover:text-fg",
                       )}
                     >
-                      {c ?? "All articles"}
+                      {c ?? t("All articles", "Tous les articles")}
                       <span className="font-mono text-xs text-faint tabular-nums">
                         {c ? sortedArticles.filter((a) => a.category === c).length : sortedArticles.length}
                       </span>
@@ -146,7 +162,7 @@ export function BlogPage() {
                 <div className="flex flex-col p-6 sm:p-10">
                   <p className="flex items-center gap-2 text-sm text-muted">
                     <Marker />
-                    {featured.featured ? "Featured" : "Latest"}
+                    {featured.featured ? t("Featured", "À la une") : t("Latest", "Dernier article")}
                     <span aria-hidden className="text-faint">·</span>
                     <span className="text-faint">{featured.category}</span>
                   </p>
@@ -169,7 +185,7 @@ export function BlogPage() {
       {rest.length ? (
         <section className="pb-24 sm:pb-32">
           <Container>
-            <p className="mb-4 text-sm text-faint">More articles</p>
+            <p className="mb-4 text-sm text-faint">{t("More articles", "Plus d’articles")}</p>
             <RevealGroup as="ul" className="border-t border-line">
               {rest.map((article) => (
                 <RevealItem as="li" key={article.slug} className="border-b border-line">
@@ -179,9 +195,9 @@ export function BlogPage() {
                   >
                     <p className="self-start pt-1 font-mono text-xs leading-5 text-faint max-sm:hidden">
                       <time dateTime={article.publishedAt} className="block">
-                        {formatArticleDate(article.publishedAt)}
+                        {formatArticleDate(article.publishedAt, locale)}
                       </time>
-                      <span className="block">{article.readMinutes} min read</span>
+                      <span className="block">{article.readMinutes} {t("min read", "min de lecture")}</span>
                     </p>
                     <div>
                       <p className="text-[13px] text-faint">{article.category}</p>

@@ -172,7 +172,7 @@ const frSites: Record<string, { kind: string; oneLiner: string; alt: string }> =
     alt: "Site de lancement de TripAlly",
   },
   "servis-site": {
-    kind: "Page de présentation d’application",
+    kind: "Présentation d’application",
     oneLiner: "Une place de marché mauricienne pour électriciens, plombiers et menuisiers.",
     alt: "Page de présentation de l’application Servis",
   },

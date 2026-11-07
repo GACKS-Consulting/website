@@ -1,107 +1,46 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { setRequestLocale } from "next-intl/server";
 import { ArticleView } from "./article-view";
-import { articlePath, getArticle } from "@/lib/blog";
-import { absoluteUrl, organization, siteName } from "@/lib/site";
+import { ArticleViewFr } from "./article-view-fr";
+import { getArticle } from "@/lib/blog";
+import { absoluteUrl } from "@/lib/site";
+import { articleJsonLd, articleMetadata } from "@/lib/seo";
 
 const SLUG = "ai-generated-design-isnt-a-brand-strategy";
-const article = getArticle(SLUG);
-const url = absoluteUrl(articlePath(SLUG));
-const ogImage = absoluteUrl("/design/hero-collage.png");
+const seo = (locale: string) => ({
+  locale,
+  slug: SLUG,
+  ogImage: absoluteUrl("/design/hero-collage.png"),
+  ogSize: { width: 1440, height: 724 },
+  wordCount: 650,
+  about: [
+    ["Brand strategy", "Stratégie de marque"],
+    ["Graphic design", "Design graphique"],
+    ["Artificial intelligence", "Intelligence artificielle"],
+  ] as [string, string][],
+});
 
-export const metadata: Metadata = article
-  ? {
-      title: article.metaTitle,
-      description: article.description,
-      keywords: article.keywords,
-      authors: [{ name: article.author.name, url: absoluteUrl("/about") }],
-      category: article.category,
-      alternates: { canonical: url },
-      openGraph: {
-        type: "article",
-        url,
-        siteName,
-        title: article.metaTitle,
-        description: article.description,
-        publishedTime: article.publishedAt,
-        modifiedTime: article.updatedAt,
-        authors: [article.author.name],
-        tags: article.keywords,
-        images: [
-          {
-            url: ogImage,
-            width: 1440,
-            height: 724,
-            alt: article.coverLabel,
-          },
-        ],
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: article.metaTitle,
-        description: article.description,
-        images: [ogImage],
-      },
-    }
-  : {};
+type Props = { params: Promise<{ locale: string }> };
 
-export default function Page() {
-  if (!article) notFound();
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  return articleMetadata(seo(locale));
+}
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BlogPosting",
-        "@id": `${url}#article`,
-        headline: article.metaTitle,
-        name: article.title,
-        description: article.description,
-        image: [ogImage],
-        datePublished: article.publishedAt,
-        dateModified: article.updatedAt,
-        inLanguage: "en",
-        articleSection: article.category,
-        keywords: article.keywords.join(", "),
-        wordCount: 650,
-        timeRequired: `PT${article.readMinutes}M`,
-        mainEntityOfPage: { "@type": "WebPage", "@id": url },
-        author: {
-          "@type": "Organization",
-          name: organization.name,
-          url: organization.url,
-        },
-        publisher: {
-          "@type": "Organization",
-          name: organization.name,
-          url: organization.url,
-          logo: { "@type": "ImageObject", url: organization.logo },
-        },
-        about: [
-          { "@type": "Thing", name: "Brand strategy" },
-          { "@type": "Thing", name: "Graphic design" },
-          { "@type": "Thing", name: "Artificial intelligence" },
-        ],
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${url}#breadcrumbs`,
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
-          { "@type": "ListItem", position: 2, name: "Blog", item: absoluteUrl("/blog") },
-          { "@type": "ListItem", position: 3, name: article.title, item: url },
-        ],
-      },
-    ],
-  };
+export default async function Page({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  if (!getArticle(SLUG)) notFound();
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        // Server-rendered constant, no user input in the graph.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd(seo(locale))) }}
       />
-      <ArticleView />
+      {locale === "fr" ? <ArticleViewFr /> : <ArticleView />}
     </>
   );
 }

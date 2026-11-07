@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useLocale } from "next-intl";
+import { useT } from "@/lib/i18n";
 import { cx } from "../ui";
 import { lamer, moriva, piko } from "./brand-fonts";
 import { SelectionFrame } from "./selection-frame";
@@ -200,11 +202,52 @@ function Board({ label, meta, className, children }: { label: string; meta?: str
 
 const tween = "transition-[background-color,color] duration-500 ease-[cubic-bezier(0.2,0,0,1)]";
 
+// French text for the sample brands, keyed by brand id. Names, colours and
+// contact details are the brands' own and stay as they are.
+const frBrand: Record<string, { kind: string; swatches: string[]; role: string; headline: string; cta: string }> = {
+  piko: {
+    kind: "Boutique lifestyle",
+    swatches: ["Rose poudré", "Bleu Piko", "Soleil", "Encre"],
+    role: "Cofondatrice",
+    headline: "Petits détails, jours meilleurs",
+    cta: "J’achète",
+  },
+  lamer: {
+    kind: "Restaurant de fruits de mer",
+    swatches: ["Bleu marine", "Corail", "Sable", "Lagon"],
+    role: "Chef de cuisine",
+    headline: "La côte est servie",
+    cta: "Réserver une table",
+  },
+  moriva: {
+    kind: "Promoteur immobilier",
+    swatches: ["Forêt", "Lin", "Pierre", "Charbon"],
+    role: "Conseillère immobilière",
+    headline: "Trouvez où vous appartenez",
+    cta: "Voir les maisons",
+  },
+};
+
+function localizeBrand(b: Brand, locale: string): Brand {
+  if (locale !== "fr") return b;
+  const f = frBrand[b.id];
+  if (!f) return b;
+  return {
+    ...b,
+    kind: f.kind,
+    swatches: b.swatches.map((s, i) => ({ ...s, name: f.swatches[i] ?? s.name })) as Brand["swatches"],
+    card: { ...b.card, role: f.role },
+    post: { ...b.post, headline: f.headline, cta: f.cta },
+  };
+}
+
 export function IdentitySwitcher() {
+  const t = useT();
+  const locale = useLocale();
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(true);
   const [paused, setPaused] = useState(false);
-  const brand = brands[index];
+  const brand = localizeBrand(brands[index], locale);
 
   useEffect(() => {
     if (!auto || paused) return;
@@ -230,8 +273,9 @@ export function IdentitySwitcher() {
     >
       {/* Toolbar: one tab per identity */}
       <div className="flex items-center gap-1 border-b border-line px-2 py-2 sm:px-3">
-        <div role="tablist" aria-label="Sample identities" className="flex min-w-0 gap-1 overflow-x-auto">
-          {brands.map((b, i) => {
+        <div role="tablist" aria-label={t("Sample identities", "Identités d’exemple")} className="flex min-w-0 gap-1 overflow-x-auto">
+          {brands.map((raw, i) => {
+            const b = localizeBrand(raw, locale);
             const active = i === index;
             return (
               <button
@@ -280,7 +324,7 @@ export function IdentitySwitcher() {
             <div className={cx("relative grid aspect-[16/10] place-items-center rounded-[12px]", tween)} style={{ backgroundColor: brand.logoBoard.bg }}>
               <div key={brand.id} className="rise relative px-6 py-5">
                 <Logo brand={brand} fg={brand.logoBoard.fg} accent={brand.logoBoard.accent} className="text-[44px] sm:text-[72px] lg:text-[80px]" />
-                <SelectionFrame className="inset-0" tag={brand.id === "piko" ? "Wordmark" : "Emblem + wordmark"} />
+                <SelectionFrame className="inset-0" tag={brand.id === "piko" ? t("Wordmark", "Logotype") : t("Emblem + wordmark", "Emblème + logotype")} />
               </div>
               {/* Collaborator cursor, the yellow GACKS pop */}
               <span
@@ -298,7 +342,7 @@ export function IdentitySwitcher() {
 
           {/* Palette + type */}
           <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1 lg:grid-rows-[auto_1fr]">
-            <Board label="Colour" meta="4 swatches">
+            <Board label={t("Colour", "Couleurs")} meta={t("4 swatches", "4 nuances")}>
               <div className="grid grid-cols-4 overflow-hidden rounded-[12px] ring-1 ring-line">
                 {sw.map((s) => (
                   <div key={s.name} className="min-w-0">
@@ -311,14 +355,14 @@ export function IdentitySwitcher() {
                 ))}
               </div>
             </Board>
-            <Board label="Typography" meta={brand.fontName}>
+            <Board label={t("Typography", "Typographie")} meta={brand.fontName}>
               <div key={brand.id} className={cx("rise flex flex-1 flex-col justify-between gap-4 rounded-[12px] bg-canvas px-5 py-4 ring-1 ring-line", brand.font)}>
                 <div className="flex items-end justify-between gap-4">
                   <span className="text-[72px] leading-[0.85] text-fg">Aa</span>
                   <span className="pb-1 text-right font-mono text-[11px] leading-relaxed text-faint">
-                    Headline 48
+                    {t("Headline 48", "Titre 48")}
                     <br />
-                    Body 16
+                    {t("Body 16", "Texte 16")}
                   </span>
                 </div>
                 <p className="text-[15px] leading-snug break-all text-muted">
@@ -331,7 +375,7 @@ export function IdentitySwitcher() {
           </div>
 
           {/* Business card, front over back */}
-          <Board label="Business card" meta="85 × 55 mm" className="lg:col-span-7">
+          <Board label={t("Business card", "Carte de visite")} meta="85 × 55 mm" className="lg:col-span-7">
             <div className="relative grid flex-1 place-items-center rounded-[12px] bg-canvas px-4 py-10 ring-1 ring-line sm:py-12">
               <div className="relative w-[78%] max-w-[380px]">
                 <div
@@ -364,7 +408,7 @@ export function IdentitySwitcher() {
           </Board>
 
           {/* Social post */}
-          <Board label="Social post" meta="1080 × 1350" className="lg:col-span-5">
+          <Board label={t("Social post", "Publication sociale")} meta="1080 × 1350" className="lg:col-span-5">
             <div className="grid flex-1 place-items-center rounded-[12px] bg-canvas px-4 py-6 ring-1 ring-line">
               <div className="w-full max-w-[200px] overflow-hidden sm:max-w-[260px] rounded-[12px] bg-surface ring-1 ring-line">
                 <div className="flex items-center gap-2 px-3 py-2">

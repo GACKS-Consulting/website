@@ -2,36 +2,41 @@
 
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
+import { useLocale } from "next-intl";
+import { useT } from "@/lib/i18n";
 import { StartProjectButton } from "../start-project";
 import { BrowserFrame } from "../ui";
 
 // The empty slot at the end of the gallery: a browser frame whose address bar
 // types out the visitor's future site, over a faint wireframe being sketched.
 
-const DOMAINS = ["yourbusiness.mu", "yourshop.mu", "yoursalon.mu", "yourrestaurant.mu", "yourbrand.mu"];
+const DOMAINS = {
+  en: ["yourbusiness.mu", "yourshop.mu", "yoursalon.mu", "yourrestaurant.mu", "yourbrand.mu"],
+  fr: ["votreentreprise.mu", "votreboutique.mu", "votresalon.mu", "votrerestaurant.mu", "votremarque.mu"],
+};
 
-function useTypedDomain() {
+function useTypedDomain(domains: string[]) {
   const reduce = useReducedMotion();
-  const [text, setText] = useState(DOMAINS[0]);
+  const [text, setText] = useState(domains[0]);
 
   useEffect(() => {
     if (reduce) return;
     let word = 0;
-    let len = DOMAINS[0].length;
+    let len = domains[0].length;
     let deleting = true;
     let timer: number;
     const tick = () => {
-      const target = DOMAINS[word];
+      const target = domains[word];
       if (deleting) {
         len -= 1;
         if (len <= 0) {
           deleting = false;
-          word = (word + 1) % DOMAINS.length;
+          word = (word + 1) % domains.length;
         }
       } else {
         len += 1;
       }
-      const current = DOMAINS[word];
+      const current = domains[word];
       setText(current.slice(0, Math.max(0, len)));
       let delay = deleting ? 45 : 85;
       if (!deleting && len >= current.length) {
@@ -43,7 +48,7 @@ function useTypedDomain() {
     };
     timer = window.setTimeout(tick, 2200);
     return () => window.clearTimeout(timer);
-  }, [reduce]);
+  }, [reduce, domains]);
 
   return text;
 }
@@ -85,7 +90,9 @@ function Wireframe() {
 }
 
 export function NextSiteCard({ index }: { index: number }) {
-  const domain = useTypedDomain();
+  const t = useT();
+  const locale = useLocale();
+  const domain = useTypedDomain(locale === "fr" ? DOMAINS.fr : DOMAINS.en);
   return (
     <div className="group">
       <BrowserFrame
@@ -106,14 +113,12 @@ export function NextSiteCard({ index }: { index: number }) {
         <span className="pt-1 font-mono text-xs text-faint">{String(index).padStart(2, "0")}</span>
         <div>
           <p className="text-[17px] font-medium text-fg">
-            Your website <span className="text-muted">could be next</span>
+            {t("Your website", "Votre site web")} <span className="text-muted">{t("could be next", "pourrait être le prochain")}</span>
           </p>
           <p className="mt-1.5 text-[15px] leading-relaxed text-muted">
-            Designed, built and live in a few weeks, then looked after by us.
+            {t("Designed, built and live in a few weeks, then looked after by us.", "Conçu, développé et en ligne en quelques semaines, puis suivi par nos soins.")}
           </p>
-          <StartProjectButton location="portfolio-slot" service="websites" className="mt-5">
-            Start a project
-          </StartProjectButton>
+          <StartProjectButton location="portfolio-slot" service="websites" className="mt-5" />
         </div>
       </div>
     </div>
