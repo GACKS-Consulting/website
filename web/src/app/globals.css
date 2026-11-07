@@ -201,3 +201,30 @@ html {
     animation: none;
   }
 }
+
+/* Data flowing along the lines in the /software hero. */
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.flow-dash {
+  animation: flow-dash 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-dash {
+    animation: none;
+  }
+}
+
+/* Time left before the /design identity switcher moves on. */
+@keyframes identity-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

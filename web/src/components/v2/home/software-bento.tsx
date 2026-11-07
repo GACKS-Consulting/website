@@ -165,7 +165,7 @@ export function SoftwareBento() {
                   From discovery to rollout, in four phases
                 </h3>
               </div>
-              <StartProjectButton location="bento-custom" service="custom" step="form" variant="secondary" className="self-start sm:self-auto">
+              <StartProjectButton location="bento-custom" service="custom" variant="secondary" className="self-start sm:self-auto">
                 Discuss a project
               </StartProjectButton>
             </div>

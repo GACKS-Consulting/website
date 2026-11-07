@@ -536,7 +536,7 @@ export function FinalCta() {
               Tell us what you need. We usually reply the same working day.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <StartProjectButton location="final-cta" step="form" size="lg">
+              <StartProjectButton location="final-cta" size="lg">
                 Fill in a short form
               </StartProjectButton>
               <a

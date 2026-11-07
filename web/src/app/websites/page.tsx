@@ -5,7 +5,7 @@ import { absoluteUrl, siteName } from "@/lib/site";
 const url = absoluteUrl("/websites");
 const title = "Websites";
 const description =
-  "GACKS designs, develops and hosts websites that turn visitors into paying customers, fitted for all business needs.";
+  "Hand-made websites and online stores for Mauritian businesses, designed, built and looked after by GACKS.";
 
 export const metadata: Metadata = {
   title,
@@ -21,11 +21,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ hero?: string | string[] }>;
-}) {
-  const { hero } = await searchParams;
-  return <WebsitesView heroVariant={hero === "carousel" ? "carousel" : "image"} />;
+export default function Page() {
+  return <WebsitesView />;
 }

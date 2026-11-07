@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import { Header } from "@/components/v2/header";
 import { Footer } from "@/components/v2/footer";
-import { StartProjectProvider } from "@/components/v2/start-project";
 import { themeScript } from "@/components/v2/theme-toggle";
 import { ContactFab } from "@/components/layout/contact-fab";
 import { absoluteUrl, organization, siteName, siteUrl } from "@/lib/site";
@@ -78,7 +77,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="relative flex min-h-screen flex-col font-sans antialiased">
-        <StartProjectProvider>
+        <>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-RTCHD8GD76"
           strategy="afterInteractive"
@@ -101,7 +100,7 @@ export default function RootLayout({
         <Footer />
         {/* Old pages only: v2 pages have WhatsApp in the header and final CTA. */}
         <ContactFab />
-        </StartProjectProvider>
+        </>
       </body>
     </html>
   );

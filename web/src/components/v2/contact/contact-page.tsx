@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { organization, whatsappUrl } from "@/lib/site";
 import { ProjectForm } from "../project-form";
 import { serviceOptions, WhatsAppIcon, type ServiceId } from "../start-project";
@@ -26,17 +27,24 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
+/** Follows ?service= in the URL, including when a link changes it while the
+ *  page is already open. In Suspense so the page itself stays static. */
+// Asteli and Reservli are products with their own demo flow, so they are not
+// offered as tags. A link like ?service=asteli still selects and shows its tag.
+const productIds: ServiceId[] = ["asteli", "reservli"];
+
+function ServiceFromUrl({ onService }: { onService: (id: ServiceId) => void }) {
+  const requested = useSearchParams().get("service");
+  useEffect(() => {
+    const match = serviceOptions.find((option) => option.id === requested);
+    if (match) onService(match.id);
+  }, [requested, onService]);
+  return null;
+}
+
 export function ContactPage({ faq }: { faq: ReactNode }) {
   const [service, setService] = useState<ServiceId>("unsure");
   const [sentTo, setSentTo] = useState<string | null>(null);
-
-  // Read ?service= after mount (keeps the page static).
-  useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("service");
-    const match = serviceOptions.find((option) => option.id === requested);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from the URL
-    if (match) setService(match.id);
-  }, []);
 
   const selected = serviceOptions.find((option) => option.id === service)!;
   const phone = organization.telephone.replace(/^\+230(\d{4})(\d{4})$/, "+230 $1 $2");
@@ -77,6 +85,9 @@ export function ContactPage({ faq }: { faq: ReactNode }) {
 
   return (
     <div data-v2 className="bg-canvas text-fg">
+      <Suspense fallback={null}>
+        <ServiceFromUrl onService={setService} />
+      </Suspense>
       <section className="pt-28 pb-20 sm:pt-32 sm:pb-28">
         <Container className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_560px] lg:gap-16">
           <div>
@@ -100,9 +111,9 @@ export function ContactPage({ faq }: { faq: ReactNode }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-analytics-label="whatsapp_click:contact-page"
-                className={buttonClass("secondary", "lg")}
+                className={buttonClass("whatsapp", "lg")}
               >
-                <WhatsAppIcon className="size-4 text-[#25D366]" />
+                <WhatsAppIcon className="size-[18px] text-white" />
                 Message us on WhatsApp
               </a>
             </div>
@@ -133,7 +144,9 @@ export function ContactPage({ faq }: { faq: ReactNode }) {
                 <fieldset className="mt-6">
                   <legend className="text-sm text-muted">What do you need?</legend>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {serviceOptions.map((option) => (
+                    {serviceOptions
+                      .filter((option) => !productIds.includes(option.id) || option.id === service)
+                      .map((option) => (
                       <button
                         key={option.id}
                         type="button"

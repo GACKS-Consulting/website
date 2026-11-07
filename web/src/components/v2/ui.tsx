@@ -1,11 +1,11 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { Reveal } from "./reveal";
 
 // v2 primitives. Colours come only from theme tokens (globals.css), so every
 // component here works in dark and light without a dark: variant.
 //
-// Craft rules (see the unslop pass): weights 400–500, sentence case, no
+// Craft rules (see the unslop pass): weights 400â€“500, sentence case, no
 // uppercase tracked labels, blue used rarely, depth from surface steps and
 // hairlines rather than shadows.
 
@@ -81,6 +81,7 @@ export function SectionHeading({
   intro,
   action,
   className,
+  wide,
 }: {
   label?: string;
   title: ReactNode;
@@ -88,6 +89,7 @@ export function SectionHeading({
   intro?: ReactNode;
   action?: ReactNode;
   className?: string;
+  wide?: boolean;
 }) {
   return (
     <Reveal
@@ -96,7 +98,7 @@ export function SectionHeading({
         className,
       )}
     >
-      <div className="max-w-[680px]">
+      <div className={wide ? "max-w-[960px]" : "max-w-[680px]"}>
         {label ? <Label className="mb-4">{label}</Label> : null}
         <h2 className="text-[32px] leading-[1.1] font-medium tracking-[-0.025em] text-balance text-fg sm:text-[44px]">
           {title}
@@ -124,6 +126,8 @@ const buttonVariants = {
   onBrand: "bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/15",
   secondary: "bg-surface-2 text-fg shadow-[var(--highlight)] ring-1 ring-line hover:bg-surface-2/70",
   ghost: "text-muted hover:text-fg",
+  // WhatsApp green with a white icon and label.
+  whatsapp: "bg-[#128C7E] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.16)] hover:bg-[#0F7A6E]",
 } as const;
 
 const buttonSizes = {
@@ -170,7 +174,7 @@ export function ArrowLink({
     >
       {children}
       <span aria-hidden className="text-muted">
-        {external ? "↗" : "→"}
+        {external ? "â†—" : "â†’"}
       </span>
     </Link>
   );

@@ -5,7 +5,7 @@ import { absoluteUrl, siteName } from "@/lib/site";
 const url = absoluteUrl("/software");
 const title = "Software";
 const description =
-  "Custom software built for every industry: ERP, CRM, e-commerce and bespoke systems designed around how your business actually runs.";
+  "Custom software for companies that have outgrown spreadsheets: ERPs, CRMs, dashboards and apps built around how your business runs, delivered in phases.";
 
 export const metadata: Metadata = {
   title,

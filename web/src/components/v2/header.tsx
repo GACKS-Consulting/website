@@ -8,9 +8,9 @@ import { routes, serviceMenu, simpleLinks } from "@/lib/navigation";
 import { asteli, reservli } from "@/lib/products";
 import { whatsappUrl } from "@/lib/site";
 import { ThemeToggle } from "./theme-toggle";
-import { StartProjectButton, WhatsAppIcon, useStartProject } from "./start-project";
+import { StartProjectButton, WhatsAppIcon } from "./start-project";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { buttonClass, cx, Marker, Wordmark } from "./ui";
+import { buttonClass, cx, Wordmark } from "./ui";
 import { ReservliMark } from "./reservli-mock";
 
 type Panel = "services" | "products" | null;
@@ -30,7 +30,6 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeTimer = useRef<number | undefined>(undefined);
   const openTimer = useRef<number | undefined>(undefined);
-  const openDialog = useStartProject();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -178,16 +177,13 @@ export function Header() {
                               </ul>
                               <MenuFooter>
                                 <span>Not sure what you need?</span>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setPanel(null);
-                                    openDialog?.();
-                                  }}
+                                <Link
+                                  href={routes.contact}
+                                  onClick={() => setPanel(null)}
                                   className="font-medium text-fg transition-colors duration-150 hover:text-brand-text"
                                 >
                                   Start a project →
-                                </button>
+                                </Link>
                               </MenuFooter>
                             </>
                           ) : (
@@ -208,15 +204,6 @@ export function Header() {
                                   description={reservli.oneLiner}
                                 />
                               </ul>
-                              <MenuFooter>
-                                <span className="flex items-center gap-2">
-                                  <Marker />
-                                  <span className="text-fg">New</span> Asteli early access is open
-                                </span>
-                                <Link href={routes.asteli} className="font-medium text-fg transition-colors duration-150 hover:text-brand-text">
-                                  Learn more →
-                                </Link>
-                              </MenuFooter>
                             </>
                           )}
                         </motion.div>
@@ -294,7 +281,7 @@ export function Header() {
               <WhatsAppIcon className="size-4 text-[#25D366]" />
               Message on WhatsApp
             </a>
-            <StartProjectButton location="mobile-menu" step="form" size="lg">
+            <StartProjectButton location="mobile-menu" size="lg">
               Fill in a form
             </StartProjectButton>
           </div>

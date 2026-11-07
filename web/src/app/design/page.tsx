@@ -5,7 +5,7 @@ import { absoluteUrl, siteName } from "@/lib/site";
 const url = absoluteUrl("/design");
 const title = "Design";
 const description =
-  "Branding, business materials, and digital & print design from GACKS Consulting.";
+  "Logos, brand identities, business documents, social and print design for Mauritian businesses: one look, carried to every place a customer meets you.";
 
 export const metadata: Metadata = {
   title,
