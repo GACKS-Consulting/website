@@ -178,7 +178,7 @@ export function Header() {
                                     href={item.href}
                                     icon={<MenuIcon tone={SERVICE_TONES[i]}>{SERVICE_ICONS[i]}</MenuIcon>}
                                     title={item.label}
-                                    meta={item.tag}
+                                    meta={item.href === routes.design ? item.tag : undefined}
                                     description={item.description}
                                   />
                                 ))}
@@ -261,7 +261,7 @@ export function Header() {
         <nav aria-label={t("Mobile", "Mobile")} className="flex min-h-full flex-col px-4 pt-4 pb-8">
           <MobileGroup title="Services">
             {serviceMenu.map((item) => (
-              <MobileLink key={item.href} href={item.href} label={item.label} hint={item.tag} />
+              <MobileLink key={item.href} href={item.href} label={item.label} hint={item.href === routes.design ? item.tag : undefined} />
             ))}
           </MobileGroup>
           <MobileGroup title={t("Products", "Produits")}>

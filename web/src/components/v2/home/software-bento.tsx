@@ -161,12 +161,22 @@ export function SoftwareBento() {
             </h3>
             <div className="mt-8 overflow-hidden rounded-[10px] ring-1 ring-line">
               <Image
-                src={fishly.shot.src}
-                alt={fishly.shot.alt}
-                width={fishly.shot.width}
-                height={fishly.shot.height}
+                src="/v2/generated/fishly-dashboard-abstract.webp"
+                alt={t("Abstract dashboard illustration with skeleton panels and blue charts", "Illustration abstraite de tableau de bord avec blocs simplifiés et graphiques bleus")}
+                width={1586}
+                height={992}
                 sizes="(min-width: 1024px) 760px, 100vw"
-                className="w-full"
+                quality={95}
+                className="block w-full dark:hidden"
+              />
+              <Image
+                src="/v2/generated/fishly-dashboard-abstract-dark.webp"
+                alt={t("Abstract dashboard illustration with skeleton panels and blue charts", "Illustration abstraite de tableau de bord avec blocs simplifiés et graphiques bleus")}
+                width={1585}
+                height={992}
+                sizes="(min-width: 1024px) 760px, 100vw"
+                quality={95}
+                className="hidden w-full dark:block"
               />
             </div>
             <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">

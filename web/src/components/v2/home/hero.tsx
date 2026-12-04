@@ -1,11 +1,10 @@
-import Image from "next/image";
-import { Link } from "@/i18n/navigation";
 import { routes } from "@/lib/navigation";
 import { useT } from "@/lib/i18n";
 import { AsteliMock } from "../asteli-mock";
 import { Aurora } from "../aurora";
 import { StartProjectButton } from "../start-project";
 import { BrowserFrame, ButtonLink, Container } from "../ui";
+import { AsteliComingSoon } from "./asteli-coming-soon";
 
 export function Hero() {
   const t = useT();
@@ -35,15 +34,7 @@ export function Hero() {
         speed={0.5}
       />
       <Container>
-        <Link
-          href={routes.asteli}
-          className="rise inline-flex h-8 items-center gap-2 rounded-lg bg-surface/60 px-3 text-sm text-muted ring-1 ring-line backdrop-blur-sm transition-[color,box-shadow] duration-150 hover:text-fg hover:ring-line-strong dark:text-fg/75"
-        >
-          <Image src="/v2/asteli-icon.png" alt="" width={16} height={16} className="size-4 rounded-[4px]" />
-          <span className="text-fg">{t("New", "Nouveau")}</span>
-          {t("Asteli early access", "Asteli en accès anticipé")}
-          <span aria-hidden>→</span>
-        </Link>
+        <AsteliComingSoon />
 
         <h1
           className="rise mt-6 max-w-[860px] text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-fg sm:text-[56px] lg:text-[64px]"

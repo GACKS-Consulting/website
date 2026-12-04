@@ -11,7 +11,6 @@ import { routing } from "@/i18n/routing";
 import { pick } from "@/lib/i18n";
 import { absoluteUrl, organization, siteName, siteUrl } from "@/lib/site";
 import "../globals.css";
-import { WebsiteTracker } from "@/components/analytics/website-tracker";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -113,7 +112,6 @@ export default async function LocaleLayout({
           </Script>
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
           <Header />
-          <WebsiteTracker />
           <main id="main" className="flex-1">
             {children}
           </main>

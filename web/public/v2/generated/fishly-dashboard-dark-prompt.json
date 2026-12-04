@@ -1,0 +1,6 @@
+{
+  "tool": "built-in image_gen",
+  "asset": "fishly-dashboard-abstract-dark.webp",
+  "reference": "fishly-dashboard-abstract.webp",
+  "prompt": "Edit this exact dashboard illustration into its matching dark-mode variant. Preserve every panel, shape, icon, skeleton bar, chart curve, sidebar item, alignment, crop and relative dimension precisely. This is a colour/theme edit only. Change the pale background to deep cool graphite #0c0d10, sidebar and cards to #121317 and #1a1b20, borders to subtle cool grey, skeleton bars to muted medium grey, icons to light grey. Retain cobalt blue chart accents, lift blue slightly where necessary for clear dark-background contrast. The line chart area fill should become a subtle dark navy blue, donut track and bar tracks dark grey. Sophisticated restrained contrast consistent with the GACKS website dark theme. No text, no numbers, no added details, no gradients, no glow, no shadows, no perspective or device. Preserve original landscape aspect ratio and sharpness."
+}

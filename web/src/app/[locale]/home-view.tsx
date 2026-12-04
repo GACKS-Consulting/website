@@ -7,7 +7,6 @@ import {
   ProofBar,
   SelectedWork,
   ServicesOverview,
-  Testimonials,
   Websites,
   WhyGacks,
 } from "@/components/v2/home/sections";
@@ -23,9 +22,9 @@ export function HomeView() {
       <SoftwareBento />
       <Websites />
       <SelectedWork />
-      {/* Colour break: these two sections flip to the opposite theme. */}
+      {/* Client reviews are temporarily hidden; Testimonials remains available in sections.tsx. */}
+      {/* Colour break: this section flips to the opposite theme. */}
       <div className="band-invert">
-        <Testimonials />
         <WhyGacks />
       </div>
       <FromTheBlog />

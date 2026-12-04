@@ -16,28 +16,28 @@ export type Stat = {
 
 export const stats: Stat[] = [
   {
-    value: "25+",
+    value: "7",
     label: "projects delivered",
     definition:
       "Websites, apps and platforms launched for clients and for ourselves.",
-    asOf: "November 2026",
-    placeholder: true,
+    asOf: "December 2026",
+    placeholder: false,
   },
   {
-    value: "120k",
+    value: "65k",
     label: "page views served",
     definition:
       "Page views across client websites we built and host, since launch.",
-    asOf: "November 2026",
-    placeholder: true,
+    asOf: "December 2026",
+    placeholder: false,
   },
   {
-    value: "3,400",
-    label: "leads & orders",
+    value: "500+",
+    label: "orders",
     definition:
-      "Enquiries, bookings and orders our systems captured for clients.",
-    asOf: "November 2026",
-    placeholder: true,
+      "Orders our systems captured for clients.",
+    asOf: "December 2026",
+    placeholder: false,
   },
 ];
 
@@ -57,9 +57,9 @@ const fr: Record<string, { label: string; definition: string }> = {
     label: "pages vues servies",
     definition: "Pages vues sur les sites clients que nous avons créés et hébergeons, depuis leur lancement.",
   },
-  "leads & orders": {
-    label: "demandes et commandes",
-    definition: "Demandes, réservations et commandes capturées par nos systèmes pour nos clients.",
+  "orders": {
+    label: "commandes",
+    definition: "Commandes capturées par nos systèmes pour nos clients.",
   },
 };
 

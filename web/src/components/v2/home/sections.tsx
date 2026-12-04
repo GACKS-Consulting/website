@@ -8,7 +8,7 @@ import { routes } from "@/lib/navigation";
 import { organization, whatsappGreeting, whatsappUrl } from "@/lib/site";
 import { getVisibleStats } from "@/lib/stats";
 import { visibleTestimonials } from "@/lib/testimonials";
-import { getFishly, getLiveSites, getSelectedWork } from "@/lib/work";
+import { getLiveSites, getSelectedWork } from "@/lib/work";
 import { AsteliMock } from "../asteli-mock";
 import { ReservliPhone } from "../reservli-mock";
 import { Reveal, RevealGroup, RevealItem } from "../reveal";
@@ -71,8 +71,29 @@ export function ProofBar() {
               <div key={stat.label} title={`${stat.definition} ${t("As of", "Au")} ${stat.asOf}.`}>
                 <dt className="sr-only">{stat.label}</dt>
                 <dd>
-                  <span className="block text-[22px] leading-none font-medium tracking-[-0.025em] text-fg tabular-nums sm:text-[28px]">
+                  <span className="flex items-center gap-1.5 text-[22px] leading-none font-medium tracking-[-0.025em] text-fg tabular-nums sm:text-[28px]">
                     <CountUp value={stat.value} />
+                    {stat.label === t("page views served", "pages vues servies") ? (
+                      <span className="group relative inline-flex">
+                        <button
+                          type="button"
+                          aria-label={t("Page views: last updated December 2026", "Pages vues : dernière mise à jour en décembre 2026")}
+                          aria-describedby="page-views-updated"
+                          className="flex size-6 cursor-help items-center justify-center rounded-full text-faint transition-colors hover:text-fg focus:text-fg"
+                        >
+                          <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" className="size-3.5">
+                            <circle cx="10" cy="10" r="7" /><path d="M10 9v5m0-8v1" />
+                          </svg>
+                        </button>
+                        <span
+                          id="page-views-updated"
+                          role="tooltip"
+                          className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-44 -translate-x-1/2 rounded-lg border border-line-strong bg-surface px-3 py-2 text-center text-xs leading-relaxed font-normal tracking-normal text-fg opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+                        >
+                          {t("Last updated December 2026", "Dernière mise à jour : décembre 2026")}
+                        </span>
+                      </span>
+                    ) : null}
                   </span>
                   <span className="mt-2 block text-xs text-faint sm:text-[13px]">{stat.label}</span>
                 </dd>
@@ -93,7 +114,6 @@ export function ProofBar() {
 export function ServicesOverview() {
   const t = useT();
   const liveSites = getLiveSites(t);
-  const fishly = getFishly(t);
   const cards = [
     {
       href: routes.websites,
@@ -111,7 +131,8 @@ export function ServicesOverview() {
           alt={liveSites[1].shot.alt}
           width={liveSites[1].shot.width}
           height={liveSites[1].shot.height}
-          sizes="(min-width: 768px) 560px, 100vw"
+          sizes="(min-width: 1024px) 820px, 150vw"
+          quality={95}
           className="absolute top-0 left-6 w-[150%] max-w-none rounded-tl-[10px] ring-1 ring-line-strong lg:w-[170%]"
         />
       ),
@@ -149,12 +170,13 @@ export function ServicesOverview() {
       ),
       visual: (
         <Image
-          src={fishly.shot.src}
-          alt={fishly.shot.alt}
-          width={fishly.shot.width}
-          height={fishly.shot.height}
-          sizes="(min-width: 768px) 560px, 100vw"
-          className="absolute top-0 left-6 w-[130%] max-w-none rounded-tl-[10px] ring-1 ring-line-strong"
+          src="/v2/generated/custom-development-abstract.webp"
+          alt={t("Abstract modular software panels connected in blue and white", "Illustration abstraite de modules logiciels connectés en bleu et blanc")}
+          width={1536}
+          height={1024}
+          sizes="(min-width: 1024px) 700px, 100vw"
+          quality={90}
+          className="absolute inset-0 h-full w-full object-contain px-4"
         />
       ),
     },
@@ -170,12 +192,13 @@ export function ServicesOverview() {
       ),
       visual: (
         <Image
-          src="https://assets.gacksconsulting.com/home/service-04-brand.webp"
-          alt={t("Tripally brand guideline card designed by GACKS", "Carte de charte graphique Tripally conçue par GACKS")}
-          width={289}
-          height={267}
-          sizes="320px"
-          className="absolute top-0 left-1/2 w-[62%] max-w-[300px] -translate-x-1/2 rounded-t-lg"
+          src="/v2/generated/design-kit-abstract.webp"
+          alt={t("Abstract GACKS identity kit with logo, construction grid, palette and typography", "Kit d’identité GACKS abstrait avec logo, grille de construction, palette et typographie")}
+          width={1536}
+          height={1024}
+          sizes="(min-width: 1024px) 500px, 100vw"
+          quality={90}
+          className="absolute inset-0 h-full w-full object-contain px-4"
         />
       ),
     },

@@ -9,10 +9,10 @@ import { Container, Label } from "../ui";
 // in English and French. DRAFT: every <Fill> below is a detail only GACKS can
 // supply. Fill them in and have both versions reviewed before relying on them.
 // It describes what the site actually does today: the contact form (to a
-// Google Sheet via Apps Script), first-party analytics, Google Analytics 4 and
+// Google Sheet via Apps Script), Google Analytics 4 and
 // WhatsApp links.
 
-export const PRIVACY_UPDATED = { en: "7 November 2026", fr: "7 novembre 2026" };
+export const PRIVACY_UPDATED = { en: "4 December 2026", fr: "4 décembre 2026" };
 
 /** A detail still to be supplied. Highlighted so it can't be missed. */
 function Fill({ children }: { children: ReactNode }) {
@@ -147,14 +147,8 @@ export function PrivacyPage() {
             <UL>
               <LI>
                 {t(
-                  "Our own analytics records the pages you view, the buttons you click, how long you stay, the site that sent you here, your type of device and your country. It is tied to a random identifier stored in your browser, not to your name.",
-                  "Nos propres statistiques enregistrent les pages que vous consultez, les boutons sur lesquels vous cliquez, la durée de votre visite, le site qui vous a envoyé ici, votre type d’appareil et votre pays. Elles sont liées à un identifiant aléatoire stocké dans votre navigateur, pas à votre nom.",
-                )}
-              </LI>
-              <LI>
-                {t(
-                  "Google Analytics uses cookies to do something similar and processes your IP address to work out an approximate location.",
-                  "Google Analytics utilise des cookies pour un usage similaire et traite votre adresse IP pour déterminer une localisation approximative.",
+                  "Google Analytics uses cookies to measure how the site is used and processes your IP address to work out an approximate location.",
+                  "Google Analytics utilise des cookies pour mesurer l’utilisation du site et traite votre adresse IP pour déterminer une localisation approximative.",
                 )}
               </LI>
             </UL>
@@ -239,7 +233,7 @@ export function PrivacyPage() {
               <LI>
                 <Strong>{t("Our hosting provider", "Notre hébergeur")}</Strong>,{" "}
                 <Fill>{t("hosting provider and server location", "hébergeur et emplacement du serveur")}</Fill>,{" "}
-                {t("which runs the website and our analytics server.", "qui fait fonctionner le site web et notre serveur de statistiques.")}
+                {t("which runs the website.", "qui fait fonctionner le site web.")}
               </LI>
               <LI>
                 <Strong>Meta</Strong>, {t("when you choose to contact us on WhatsApp.", "lorsque vous choisissez de nous contacter sur WhatsApp.")}
@@ -277,7 +271,6 @@ export function PrivacyPage() {
                     "Pendant toute la durée de notre collaboration, puis 5 ans pour respecter les règles comptables et fiscales",
                   ),
                 ],
-                [t("Our own analytics", "Nos propres statistiques"), t("24 months", "24 mois")],
                 [
                   "Google Analytics",
                   t("14 months, as set in our Google Analytics account", "14 mois, selon le paramétrage de notre compte Google Analytics"),
@@ -292,19 +285,9 @@ export function PrivacyPage() {
               head={[t("Name", "Nom"), t("What it does", "Rôle"), t("How long", "Durée")]}
               rows={[
                 [
-                  <code key="t" className="font-mono text-sm">gacks-theme</code>,
-                  t("Remembers whether you chose the light or dark theme", "Mémorise si vous avez choisi le thème clair ou sombre"),
+                  <code key="t" className="font-mono text-sm">gacks-theme-preference</code>,
+                  t("Remembers your System, Light or Dark theme preference", "Mémorise votre préférence de thème : système, clair ou sombre"),
                   t("Until you clear it", "Jusqu’à ce que vous l’effaciez"),
-                ],
-                [
-                  <code key="v" className="font-mono text-sm">gacks_visitor</code>,
-                  t("Random identifier for our own analytics", "Identifiant aléatoire pour nos propres statistiques"),
-                  t("Until you clear it", "Jusqu’à ce que vous l’effaciez"),
-                ],
-                [
-                  <code key="s" className="font-mono text-sm">gacks_session</code>,
-                  t("Groups the pages of one visit for our own analytics", "Regroupe les pages d’une même visite pour nos propres statistiques"),
-                  t("Until you close the tab", "Jusqu’à la fermeture de l’onglet"),
                 ],
                 [
                   <code key="g" className="font-mono text-sm">_ga, _ga_*</code>,

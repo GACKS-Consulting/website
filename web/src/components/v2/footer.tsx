@@ -148,7 +148,7 @@ export function Footer() {
             {t("Privacy policy", "Politique de confidentialité")}
           </Link>
         </p>
-        <ThemeToggle />
+        <ThemeToggle placement="top" />
       </Container>
 
       {/* The wordmark, cut by the bottom of the page */}

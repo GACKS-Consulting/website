@@ -259,7 +259,7 @@ function Receipt() {
 
 /* --------------------------------- Modules --------------------------------- */
 
-// Flat, muted product swatches standing in for product photos.
+// Demo catalogue with generated product photography for the featured items.
 const products = [
   ["Linen shirt", "Rs 1,950", "#b9ab95"],
   ["Ceramic mug", "Rs 450", "#8d9bb5"],
@@ -269,7 +269,9 @@ const products = [
   ["Rattan lamp", "Rs 3,400", "#a98563"],
 ];
 
-function Swatch({ color, className }: { color: string; className?: string }) {
+function Swatch({ color, name, className }: { color: string; name: string; className?: string }) {
+  const photo = name === "Linen shirt" ? "linen-shirt" : name === "Ceramic mug" ? "ceramic-mug" : null;
+  if (photo) return <Image src={`/v2/generated/${photo}.webp`} alt={name} width={480} height={360} sizes="(min-width: 1024px) 280px, 45vw" className={cx("w-full rounded-md object-cover", className)} />;
   return <div className={cx("rounded-md", className)} style={{ background: color }} />;
 }
 
@@ -286,7 +288,7 @@ function Store() {
       <div className="grid grid-cols-2 gap-3 @min-[560px]:grid-cols-3">
         {products.map(([name, price, color]) => (
           <Panel key={name} className="p-2">
-            <Swatch color={color} className="aspect-[4/3]" />
+            <Swatch color={color} name={name} className="aspect-[4/3]" />
             <p className="mt-2 px-1 text-[13px]">{name}</p>
             <p className="px-1 pb-1 text-xs text-muted tabular-nums">{price}</p>
           </Panel>
@@ -302,7 +304,7 @@ function Pos() {
       <div className="grid grid-cols-3 gap-2">
         {products.map(([name, price, color]) => (
           <Panel key={name} className="p-2">
-            <Swatch color={color} className="h-12" />
+            <Swatch color={color} name={name} className="h-12" />
             <p className="mt-2 truncate text-xs">{name}</p>
             <p className="text-[11px] text-muted tabular-nums">{price}</p>
           </Panel>
