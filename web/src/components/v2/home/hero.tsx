@@ -10,7 +10,7 @@ export function Hero() {
   const t = useT();
   return (
     <section className="relative isolate overflow-hidden pt-28 sm:pt-32">
-      {/* A slight, slow gradient behind the copy: brand blue on dark, soft grey on light. Faded out before the product view. */}
+      {/* A slight, slow gradient behind the copy: brand blue on dark, pale blue tint on light. Faded out before the product view. */}
       <Aurora
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-[560px] opacity-45 [mask-image:linear-gradient(to_bottom,black_20%,transparent)] dark:block"
         amplitude={0.9}
@@ -26,12 +26,23 @@ export function Hero() {
         blend={0.4}
         speed={0.23}
       />
+      {/* Light mode: the same two layers as pale tints, so they lift the page
+          toward brand colour instead of greying it. */}
       <Aurora
-        colorStops={["#aab0bb", "#d3d7de", "#aab0bb"]}
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] opacity-25 [mask-image:linear-gradient(to_bottom,black_20%,transparent)] dark:hidden"
+        light
+        colorStops={["#c9d4ff", "#e3e9ff", "#c9d4ff"]}
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] opacity-60 [mask-image:linear-gradient(to_bottom,black_20%,transparent)] dark:hidden"
         amplitude={0.9}
         blend={0.6}
         speed={0.5}
+      />
+      <Aurora
+        light
+        colorStops={["#fff3a8", "#ffec80", "#fff3a8"]}
+        className="pointer-events-none absolute top-0 right-0 -z-10 h-[460px] w-[55%] opacity-35 [mask-image:radial-gradient(ellipse_70%_60%_at_70%_20%,black,transparent)] dark:hidden"
+        amplitude={1.3}
+        blend={0.4}
+        speed={0.23}
       />
       <Container>
         <AsteliComingSoon />

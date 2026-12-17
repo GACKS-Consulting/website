@@ -20,6 +20,7 @@ export const routes = {
   fishly: "/portfolio/software", // → "/work/fishly"
   about: "/about",
   blog: "/blog",
+  caseStudies: "/case-studies",
   contact: "/contact",
 } as const;
 
@@ -80,7 +81,7 @@ export function getSimpleLinks(t: T) {
   return [
     { href: routes.work, label: t("Work", "Réalisations") },
     { href: routes.about, label: t("About", "À propos") },
-    { href: routes.blog, label: "Blog" },
+    { href: routes.caseStudies, label: t("Case studies", "Études de cas") },
   ];
 }
 
@@ -106,7 +107,7 @@ export function getFooterColumns(t: T) {
       links: [
         { href: routes.work, label: t("Work", "Réalisations") },
         { href: routes.about, label: t("About", "À propos") },
-        { href: routes.blog, label: "Blog" },
+        { href: routes.caseStudies, label: t("Case studies", "Études de cas") },
         { href: routes.contact, label: "Contact" },
       ],
     },

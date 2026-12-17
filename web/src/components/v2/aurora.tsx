@@ -22,6 +22,7 @@ uniform float uAmplitude;
 uniform vec3 uColorStops[3];
 uniform vec2 uResolution;
 uniform float uBlend;
+uniform float uLight;
 
 out vec4 fragColor;
 
@@ -69,7 +70,10 @@ void main() {
 
   float midPoint = 0.20;
   float alpha = smoothstep(midPoint - uBlend * 0.5, midPoint + uBlend * 0.5, intensity);
-  fragColor = vec4(intensity * rampColor * alpha, alpha);
+  // On a light page, scaling by intensity darkens the background, so light
+  // mode only tints: the full colour, faded by alpha.
+  vec3 color = mix(intensity * rampColor, rampColor, uLight);
+  fragColor = vec4(color * alpha, alpha);
 }`;
 
 type AuroraProps = {
@@ -77,6 +81,8 @@ type AuroraProps = {
   amplitude?: number;
   blend?: number;
   speed?: number;
+  /** Tint instead of glow, for light backgrounds. */
+  light?: boolean;
   className?: string;
 };
 
@@ -85,6 +91,7 @@ export function Aurora({
   amplitude = 1,
   blend = 0.5,
   speed = 0.6,
+  light = false,
   className,
 }: AuroraProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -131,6 +138,7 @@ export function Aurora({
         },
         uResolution: { value: [1, 1] },
         uBlend: { value: blend },
+        uLight: { value: light ? 1 : 0 },
       },
     });
     const mesh = new Mesh(gl, { geometry, program });
@@ -179,7 +187,7 @@ export function Aurora({
       if (gl.canvas.parentNode === container) container.removeChild(gl.canvas);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [amplitude, blend, speed, stops]);
+  }, [amplitude, blend, speed, stops, light]);
 
   return <div ref={ref} aria-hidden className={className} />;
 }
