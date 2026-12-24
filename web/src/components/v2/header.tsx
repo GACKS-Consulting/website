@@ -344,7 +344,7 @@ function MenuItem({
   href: string;
   icon: React.ReactNode;
   title: string;
-  meta: string;
+  meta?: string;
   description: string;
 }) {
   return (
@@ -357,7 +357,7 @@ function MenuItem({
         <span>
           <span className="flex items-baseline gap-2">
             <span className="text-sm font-medium text-fg">{title}</span>
-            <span className="text-xs text-faint">{meta}</span>
+            {meta && <span className="text-xs text-faint">{meta}</span>}
           </span>
           <span className="mt-0.5 block text-[13px] leading-relaxed text-muted">{description}</span>
         </span>
