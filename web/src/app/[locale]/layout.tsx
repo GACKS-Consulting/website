@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -12,13 +12,15 @@ import { pick } from "@/lib/i18n";
 import { absoluteUrl, organization, siteName, siteUrl } from "@/lib/site";
 import "../globals.css";
 
-const geist = Geist({
-  subsets: ["latin"],
+const geist = localFont({
+  src: "../../fonts/geist/geist.woff2",
+  weight: "100 900",
   variable: "--font-geist",
 });
 
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
+const geistMono = localFont({
+  src: "../../fonts/geist-mono/geist-mono.woff2",
+  weight: "100 900",
   variable: "--font-geist-mono",
 });
 

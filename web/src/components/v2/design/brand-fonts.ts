@@ -1,8 +1,19 @@
-import { Cormorant_Garamond, Marcellus, Outfit } from "next/font/google";
+import localFont from "next/font/local";
 
 // Typefaces for the sample identities shown on /design. They belong to those
 // brands, not to the GACKS site, so they are only loaded on this page.
 
-export const piko = Outfit({ subsets: ["latin"], weight: ["500", "700"], display: "swap" });
-export const lamer = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600"], display: "swap" });
-export const moriva = Marcellus({ subsets: ["latin"], weight: "400", display: "swap" });
+export const piko = localFont({
+  src: "../../../fonts/outfit/outfit.woff2",
+  weight: "100 900",
+});
+export const lamer = localFont({
+  src: "../../../fonts/cormorant-garamond/cormorant-garamond.woff2",
+  weight: "300 700",
+  adjustFontFallback: "Times New Roman",
+});
+export const moriva = localFont({
+  src: "../../../fonts/marcellus/marcellus.woff2",
+  weight: "400",
+  adjustFontFallback: "Times New Roman",
+});
