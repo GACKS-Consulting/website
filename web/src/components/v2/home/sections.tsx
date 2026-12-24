@@ -623,8 +623,22 @@ export function FinalCta() {
               {t("Have a project in mind?", "Un projet en tête ?")}
             </h2>
             <p className="mt-4 max-w-[440px] text-[17px] leading-[1.6] text-muted">
-              {t("Tell us what you need. We usually reply the same working day.", "Dites-nous ce dont vous avez besoin. Nous répondons en général le jour ouvré même.")}
+              {t("Tell us what you need. We usually reply the same working day, and the first steps are on us.", "Dites-nous ce dont vous avez besoin. Nous répondons en général le jour ouvré même, et les premières étapes sont offertes.")}
             </p>
+            <ul className="mt-6 grid gap-2.5 text-[15px] text-fg/85">
+              {[
+                t("Free consultation", "Consultation gratuite"),
+                t("Free analysis of how you work today", "Analyse gratuite de votre fonctionnement actuel"),
+                t("Free proof of concept", "Preuve de concept gratuite"),
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <Icon className="mt-0.5 size-4 shrink-0 text-brand-text">
+                    <path d="m5 12 5 5L20 7" />
+                  </Icon>
+                  {item}
+                </li>
+              ))}
+            </ul>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <StartProjectButton location="final-cta" size="lg">
                 {t("Fill in a short form", "Remplir un court formulaire")}

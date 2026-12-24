@@ -44,25 +44,44 @@ export function ToolsToPlatform() {
   const fishly = getFishly(t);
   return (
     <div>
-    <div className="grid gap-6 lg:grid-cols-[260px_120px_minmax(0,1fr)] lg:items-stretch lg:gap-0">
-      <ul className="grid gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1 lg:h-full lg:grid-rows-5">
+    <div className="grid lg:grid-cols-[260px_120px_minmax(0,1fr)] lg:items-stretch">
+      {/* Below lg: a compact wrap of chips (name only) so the platform stays
+          the focus instead of a tall stack of cards. lg+: full cards column. */}
+      <ul className="flex flex-wrap justify-center gap-2 lg:grid lg:h-full lg:grid-rows-5 lg:gap-3">
         {tools.map((t) => (
           <li
             key={t.name}
-            className="flex items-center gap-3 self-center rounded-[12px] bg-surface px-3.5 py-3 ring-1 ring-line"
+            className="flex items-center gap-2 self-center rounded-full bg-surface py-1.5 pl-1.5 pr-3 ring-1 ring-line lg:gap-3 lg:rounded-[12px] lg:px-3.5 lg:py-3"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-surface-2 text-muted ring-1 ring-line">
-              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-2 text-muted ring-1 ring-line lg:size-8 lg:rounded-[8px]">
+              <svg viewBox="0 0 24 24" className="size-3.5 lg:size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 {t.icon}
               </svg>
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm text-fg">{t.name}</span>
-              <span className="block truncate font-mono text-[11px] text-faint">{t.meta}</span>
+              <span className="block truncate text-[13px] text-fg lg:text-sm">{t.name}</span>
+              <span className="hidden truncate font-mono text-[11px] text-faint lg:block">{t.meta}</span>
             </span>
           </li>
         ))}
       </ul>
+
+      {/* Below lg: lines funnel down from the chips into the window */}
+      <svg viewBox="0 0 500 56" preserveAspectRatio="none" className="h-14 w-full lg:hidden" fill="none" aria-hidden>
+        {[60, 155, 250, 345, 440].map((x) => (
+          <g key={x}>
+            <path d={`M${x} 0 C ${x} 28, 250 28, 250 56`} stroke="var(--line-strong)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <path
+              d={`M${x} 0 C ${x} 28, 250 28, 250 56`}
+              stroke="var(--brand-display)"
+              strokeWidth="1.5"
+              strokeDasharray="4 14"
+              vectorEffect="non-scaling-stroke"
+              className="flow-dash"
+            />
+          </g>
+        ))}
+      </svg>
 
       {/* Lines converging into the platform */}
       <svg viewBox="0 0 120 500" preserveAspectRatio="none" className="hidden h-full w-full lg:block" fill="none" aria-hidden>

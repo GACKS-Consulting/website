@@ -2,14 +2,13 @@
 import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import { routes } from "@/lib/navigation";
-import { whatsappUrl } from "@/lib/site";
 import { useT, type T } from "@/lib/i18n";
 import { getFishly, getSelectedWork } from "@/lib/work";
 import { FinalCta } from "../home/sections";
 import { Reveal, RevealGroup, RevealItem } from "../reveal";
-import { StartProjectButton, WhatsAppIcon } from "../start-project";
+import { StartProjectButton } from "../start-project";
 import { TagChips } from "../tag-chips";
-import { ArrowLink, ButtonLink, Container, Label, PhoneFrame, Section, SectionHeading, buttonClass, cx } from "../ui";
+import { ArrowLink, ButtonLink, Container, Label, PhoneFrame, Section, SectionHeading, cx } from "../ui";
 import { ModuleIndex } from "./module-index";
 import { ToolsToPlatform } from "./tools-to-platform";
 
@@ -358,16 +357,14 @@ export function SoftwarePage() {
               <Label>{t("Not sure where to start?", "Vous ne savez pas par où commencer ?")}</Label>
               <p className="mt-2 text-[15px] text-muted">{t("Tell us how your business runs today and we’ll suggest the first phase.", "Dites-nous comment votre entreprise fonctionne aujourd’hui et nous vous proposerons une première phase.")}</p>
             </div>
-            <a
-              href={whatsappUrl(t("Hi GACKS, I'd like to discuss a custom software project.", "Bonjour GACKS, j’aimerais discuter d’un projet de logiciel sur mesure."))}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-analytics-label="whatsapp_click:software-engagements"
-              className={buttonClass("secondary", "md", "shrink-0")}
+            <StartProjectButton
+              location="software-engagements-unsure"
+              service="custom"
+              variant="secondary"
+              className="shrink-0"
             >
-              <WhatsAppIcon className="size-4 text-[#25D366]" />
-              {t("Talk to us on WhatsApp", "Parlez-nous sur WhatsApp")}
-            </a>
+              {t("Get a suggested first phase", "Obtenir une première phase suggérée")}
+            </StartProjectButton>
           </Reveal>
         </Container>
       </Section>
